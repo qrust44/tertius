@@ -32,7 +32,7 @@ def clockback():
 def twice():
     """The same minute twice. The first time he waits under your lamp. The light drops, and the second time nobody is there."""
     s = third_street(lit=(1,), cafe=False); L = s['lamps'][1]; p = third(); look((1.2, -6.0, 1.5), (1.0, 2, 2.0), 28)
-    def up(t): k = 1 if t < 4.6 or t > 5.6 else (.9 if int(t * 12) % 3 == 1 else 0); L.power(k); p.hide(t > 5.0); p.pose(1.05, 1.0, 0, nod=-.35 if 1.6 < t < 4.2 else .1, lh=(-.10, .20, 1.05), rh=(.10, .22, 1.02)) if t <= 5 else None
+    def up(t): k = 1 if t < 4.6 or t > 5.6 else 0; L.power(k); p.hide(t > 5.0); p.pose(1.05, 1.0, 0, nod=-.35 if 1.6 < t < 4.2 else .1, lh=(-.10, .20, 1.05), rh=(.10, .22, 1.02)) if t <= 5 else None
     return up
 @shot(8)
 def twocourts():

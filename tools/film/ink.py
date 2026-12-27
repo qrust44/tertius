@@ -29,6 +29,10 @@ def draw(rgb, who, mask, gain=1., back=1., fig=1.):
     """rgb: 0..1, who: 1..127 people (eight parts each), 128.. things; mask: bits 1 outline, 2 crease, 4 inner side of an outline. Gives the level (0..4) and the ramp (0 grey, 1 red, 2 brown). back: how much the place steps back, fig: how much people are lit up against it."""
     a = np.clip(rgb * gain, 0, 1.5); a = np.where(a > .75, .75 + (a - .75) * .33, a); v = np.clip(a.max(-1), 0, 1); red = ((a[..., 0] - a[..., 1]) > .08) & (a[..., 1] < a[..., 0] * .66); brown = red & (a[..., 1] > a[..., 0] * .50); man = who < 128
     v = np.where(man, flat(v, who), flat(v, who, .13, (1, 1, 2, 4, 6, 3, 1))); v = np.clip(v + .55 * (v - blur(v, 9)) + .35 * (v - blur(v, 2.5)), 0, 1)
+    for h in np.unique(who[man & ((who - 1) % 8 == 1)]):   # a face under a lamp: the big shadow over the mouth looked like a mask, so little of it stays; eyes and mouth stay whole
+        ys, xs = np.where(who == h); a, b = ys.min(), ys.max() + 1; m = max(3, int((b - a) * .45)); face = np.zeros(who.shape, bool); face[a:b + m, max(0, xs.min() - 2):xs.max() + 3] = True; face &= who == h + 3
+        if face.sum() < 40: continue
+        k = face.astype(float); r = max(1.5, face.sum() ** .5 / 7); low = blur(v * k, r) / np.maximum(.02, blur(k, r)); v = np.where(face, np.clip(v + .85 * np.maximum(0, np.percentile(low[face], 75) - low), 0, 1), v)
     if man.sum() > 60:
         near = blur(man.astype(float), 14); near = np.clip(near / max(.05, near.max()) * 1.6, 0, 1)
         lo, hi = np.percentile(v[man], (6, 94)); u = np.clip((v - lo) / max(.12, hi - lo), 0, 1); who_ = .15 + .85 * u ** .85; who_ = .75 * fig * who_ + (1 - .75 * fig) * v

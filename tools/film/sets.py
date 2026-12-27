@@ -31,7 +31,7 @@ def office(night=True, lampon=True, tidy=True, desk=True, back=4.6):
     """Your office: window with blinds on the left, shelves, the door with frosted glass on the right, the desk in front."""
     room(6.4, back, 2.9, .26, .10, holes=[(-2.3, -.6, .85, 2.35), (1.35, 2.35, 0, 2.1)]); s = {}
     frame(-2.3, -.6, .85, 2.35, back, bars=(1, 0)); [box(-1.45, back - .13, .92 + i * .095, 1.72, .045, .008, .32, rx=.5) for i in range(15)]
-    s['door'], s['leaf'] = door(1.85, back - .02, m=WOOD(.12)); box(1.85, back - .08, 1.08, .56, .02, .72, mat(.55, .6, emit=.10)); text('ARBITER', 1.85, back - .10, 1.5, .10, .05).scale = (-1, 1, 1)
+    s['door'], s['leaf'] = door(1.85, back - .02, m=WOOD(.12)); box(1.85, back - .08, 1.08, .56, .02, .72, mat(.55, .6, emit=.10)); text('ARBITER', 1.85, back - .10, 1.5, .10, .05)
     shelf(.38, back - .28, 1.5, 2.2, seed=5); shelf(2.95, 2.6, 1.8, 2.2, seed=8, rz=-pi / 2); picture(-2.75, back - .12, 1.4, .4, .5, .5)
     skyline(26, 6, -30, 30); lamp(-3.4, back + 3.2, 3.8, 700, .15)
     office_things(back) if desk and tidy else None
