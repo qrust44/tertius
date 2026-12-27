@@ -1,13 +1,13 @@
 """python press.py [names…]   (python with bpy)
 The photographs of the evening paper: whole people standing where it happened, facing the camera or in profile, no expression. Written to img/press/ in the greys of the print."""
 import sys, os, math, numpy as np
-sys.path.insert(0, os.path.dirname(__file__)); import kit, shots
+sys.path.insert(0, os.path.dirname(__file__)); import kit, shots, framing, ink, shoot
 from days1 import *; from days1 import third
 from days2 import *
 from sets import *
 from PIL import Image, ImageFilter
 _look = look
-W, H = 312, 130   # the dots of the print, big enough to be seen
+W, H = 468, 195   # the dots of the print
 AIM = {}; PEOPLE = []
 def look(cam, at, lens): AIM.update(cam=cam, at=at); _look(cam, (at[0], at[1], at[2] - .24), lens - 2)
 def close(s):
@@ -166,14 +166,14 @@ def face(s, a):
         if b.size: g = min(g, .60 / max(1e-3, np.percentile(b, 88)))
     return float(g)
 
-def tone(a):
-    """The greys of the print: nothing quite black, nothing quite white, and the dots of a coarse screen."""
-    im = Image.fromarray(a).convert('L').resize((W, 131), Image.BOX).crop((0, 0, W, H)); v = np.asarray(im, float) / 255; f = np.asarray(im.filter(ImageFilter.GaussianBlur(1.6)), float) / 255; v = np.clip(v + .38 * (v - f), 0, 1); v = .10 + .90 * np.clip(v, 0, 1) ** .85
-    b = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - .47; b = np.tile(b, (33, 78))[:H]; C = np.array([(20, 20, 22), (66, 62, 58), (112, 106, 98), (158, 150, 138), (198, 189, 172), (226, 217, 198)]); n = len(C) - 1; k = np.clip(np.round(v * n + b * .42), 0, n).astype(int)
-    return Image.fromarray(C[k].astype('uint8')).quantize(8)
+INKS = np.array([(20, 20, 22), (78, 73, 67), (128, 121, 111), (180, 171, 155), (226, 217, 198)], 'uint8')
+def tone(a, who, line):
+    """The greys of the print, flat and with the same lines as in the films. There is no red in this paper."""
+    lv, _ = ink.draw(np.repeat(a.max(-1)[..., None], 3, -1), who, line, back=-1., fig=.75); return Image.fromarray(INKS[lv]).quantize(5)
 if __name__ == '__main__':
-    os.makedirs('img/press', exist_ok=True); bpy = kit.bpy; tmp = f'/tmp/press-{os.getpid()}.png'; exec(open(os.path.join(os.path.dirname(__file__), 'shoot.py')).read().split('def main')[0].split('import shots; ')[1].split('\n', 1)[1])
+    os.makedirs('img/press', exist_ok=True); bpy = kit.bpy; tmp = f'/tmp/press-{os.getpid()}'
     for n in sys.argv[1:] or P:
         try:
-            s = kit.reset(24, .03); PEOPLE.clear(); P[n](); close(s); kit.bpy.context.view_layer.update(); s.render.filepath = tmp; s.cycles.samples = 24; bpy.ops.render.render(write_still=True); a = np.asarray(Image.open(tmp).convert('RGB'), float) / 255; g = float(np.clip(.55 / max(1e-3, np.percentile(a.max(-1), 86)), .5, 4)); g = min(g, face(s, a)); tone(grade(a, g)).save(f'img/press/{n}.png', optimize=True); print(n, round(g, 2), flush=True)
+            s = kit.reset(12, .03); PEOPLE.clear(); framing.ALL.clear(); P[n](); close(s); v = bpy.context.view_layer; v.update(); f = s.render.filepath = tmp + '.png'; s.render.resolution_x, s.render.resolution_y = W, H; bpy.ops.render.render(write_still=True); a = np.asarray(Image.open(f).convert('RGB'), float) / 255; g = min(float(np.clip(.60 / max(1e-3, np.percentile(a.max(-1), 80)), .5, 4)), 1.25 * face(s, a)); framing.frame(framing.hold('', lambda t: None, 1)(0), framing.light('', g)) if framing.ALL else None
+            shoot.marks(); shoot.multilayer(s, v); s.render.filepath = tmp + '.exr'; v.update(); bpy.ops.render.render(write_still=True); a, who_, line = shoot.layers(tmp + '.exr', g); tone(a / 170., who_, line).save(f'img/press/{n}.png', optimize=True); print(n, round(g, 2), flush=True)
         except Exception: import traceback; traceback.print_exc()

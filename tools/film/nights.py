@@ -102,28 +102,38 @@ def n1_down():
         sh(t); on = t > 2.4 and not 4.4 < t < 4.6 and not 6.6 < t < 6.8
         for e in eyes: e.hide_render = not on
     return up
-@shot(9, spp=8)
+@shot(7.5, spp=8)
 def n1_hand():
-    """By the fuse board: out of the dark a hand with the last fuse."""
-    cellar(0, (0, 1, 2)); p = third(); f = group([fuse('', .11, worn=True)]); p.hold(f, 'r', (0, .02, .07), (0, 0, -.5)); c, l = flame(10); c.location = (6.18, 2.40, .37); rod((6.18, 2.4, .0), (6.18, 2.4, .37), .2, WOOD(.3)); sh = shiver(l, 10); lamp(5.6, .3, 2.0, 16, .3); look((5.75, -.35, 1.38), (5.42, 3, 1.30), 30)
+    """By the fuse board: out of the dark comes a hand with the last fuse. Nothing else of anybody."""
+    cellar(0, (0, 1, 2)); p = third(); f = group([fuse('', .11, worn=True)]); p.hold(f, 'r', (0, .02, .07), (0, 0, -.5)); c, l = flame(9); c.location = (6.62, 2.2, .98); box(6.62, 2.25, .62, .5, .3, .35, WOOD(.3)); sh = shiver(l, 9); lamp(5.9, .6, 2.0, 7, .3); look((6.0, .9, 1.46), (6.0, 3, 1.38), 32)
     def up(t):
-        u = ease(span(t, 1.2, 3.0)); k = ease(span(t, 7.6, 9)); p.pose(mix(3.75, 4.55, u), 2.05, pi / 2 + .25, lean=.05 + .06 * u, nod=.12, look=.25, lh=(-.24, .06, .84), rh=(.16, mix(.26, .62, u - k * .5), mix(1.0, 1.24, u))); sh(t)
+        u = ease(span(t, 1.8, 4.6)); p.pose(mix(4.2, 4.90, u), 2.42, pi / 2, lean=.10, nod=.1, lh=(-.24, .06, .84), rh=(.10, mix(.40, .74, u), mix(1.24, 1.34, u))); sh(t)
+        if 1.2 < t < 2.0: l.data.energy *= .45   # a breath of air before anything can be seen
+    return up
+@shot(6.5, spp=8)
+def n1_turn():
+    """The candle is turned round. The hem of a long coat and a heel go out of its light, and then there is only the cellar."""
+    cellar(0, (0, 1, 2)); p = third(); l = lamp(4.6, 1.0, 1.0, 26, .05); sh = shiver(l, 26); look((5.7, .55, 1.20), (1.5, 1.75, -.22), 30)
+    def up(t):
+        sh(t); u = span(t, .1, 2.9)
+        if t < 2.9: p.walk(2.9 - u * 3.0, 1.62, -pi / 2, t * 1.55, stride=.30)
+        else: p.pose(-9, 1.7, 0)
     return up
 @shot(8, spp=6)
 def n1_light():
-    """The light is back. All one still sees is a grey coat on the steps."""
-    s = cellar(70, (0, 1, 2, 3)); p = third(); la = ladder(1.9, .34, .5); p.hold(la, 'r', (.02, .0, -.55), (.45, 0, 0)); g = put(cat(.05), -4.3, 1.2, 0, .8, 1.25); look((-3.6, -2.1, 1.5), (-5.45, 3, 1.15), 25)
-    def up(t):
-        k = flick(t, .8, True); [setattr(l.data, 'energy', 70 * k) for l in s['l']]; [setattr(b, 'hide_render', k < .5) for b in s['bulbs']]
-        u = span(t, 0, 6.6); i = u * 6.2; p.walk(-6.72, .55 + i * .24, 0 if not 2.6 < t < 4.4 else .0, t * 1.35, stride=.16, z=max(0, .26 * (i - 1.0)), look=.9 * ease(span(t, 2.4, 2.9)) * (1 - ease(span(t, 4.2, 4.8))), rh=(.27, .12, 1.12))
+    """The light is back and nobody is there. Wet footprints lead to the wall where the ladder used to hang."""
+    s = cellar(60, (0, 1, 2, 3)); wet = mat(.62, .25)
+    for i in range(7):
+        x = 4.3 - i * .38; y = 1.35 + i * .13 + (.10 if i % 2 else -.10); g = group([rod((0, 0, 0), (0, 0, .003), .052, wet, n=16), rod((-.17, 0, 0), (-.17, 0, .003), .062, wet, n=16), box(-.10, 0, 0, .14, .095, .003, wet), rod((.08, 0, 0), (.08, 0, .003), .046, wet, n=16)]); put(g, x, y, .002, -.32, 1.25)
+    g = put(cat(.05), .55, 1.25, 0, -1.2, 1.3); look((2.9, -2.6, 1.75), (1.95, 3, .58), 27)
+    def up(t): k = flick(t, .8, True); [setattr(l.data, 'energy', 60 * k) for l in s['l']]; [setattr(b, 'hide_render', k < .5) for b in s['bulbs']]
     return up
 @shot(9, spp=6)
 def n1_lamp():
-    s = third_street(lit=(0, 2)); win = windows(s, 1); L = s['lamps'][1]; p = third(); la = ladder(2.7, c=.5); p.hold(la, 'r', (.0, -.9, .34), (pi / 2 - .12, 0, 0)); look((1.6, -7.4, 1.6), (1.35, 3, 2.35), 27)
+    """The lamp under the window is lit. A ladder leans on it, and once the light blinks there is none."""
+    s = third_street(lit=(0, 2)); win = windows(s, 1); L = s['lamps'][1]; la = ladder(3.1, c=.62); la.location = (1.62, -.42, 0); la.rotation_euler = (-.17, 0, 0); parts = la.children_recursive; look((1.6, -7.4, 1.6), (1.35, 3, 2.35), 27)
     def up(t):
-        L.power(flick(t, 1.3, True)); win(1)
-        if t < 2.8: p.pose(1.1, -.15, .35, nod=-.45, rh=(.30, .10, 1.42))
-        else: p.walk(1.1 + (t - 2.8) * .85, -.35, pi / 2, (t - 2.8) * 1.6, rh=(.30, .10, 1.42))
+        k = flick(t, 1.3, True) if t < 5 else 0 if t < 5.35 else .7 if t < 5.5 else 0 if t < 5.9 else 1; L.power(k); win(1); [setattr(o, 'hide_render', t > 5.35) for o in parts]
     return up
 
 # ---- the second night: after closing time

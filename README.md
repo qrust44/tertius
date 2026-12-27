@@ -27,7 +27,7 @@ No framework, no build step, no tracking. The game is saved only in your browser
 The films and the photographs in the paper are rendered in Blender (Cycles) by the scripts in `tools/film` and only the finished pictures are part of the game, on purpose in few and large pixels. To shoot them again: / Filmy a fotky v novinách kreslí Blender (Cycles) skripty v `tools/film`, ve hře jsou jen hotové obrázky, schválně z mála velkých bodů. Nové natočení:
 
 ```bash
-python3 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy numpy pillow scikit-image
+python3 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy numpy pillow scikit-image OpenEXR
 ```
 
 ```bash
@@ -35,14 +35,18 @@ mkdir -p /tmp/tertius-humans && curl -L https://registry.npmjs.org/ara3d-data/-/
 ```
 
 ```bash
-/tmp/bl/bin/python tools/film/shoot.py judge
+/tmp/bl/bin/python tools/film/shoot.py --out /tmp/raw judge
+```
+
+```bash
+python3 tools/film/develop.py /tmp/raw img/films judge
 ```
 
 ```bash
 /tmp/bl/bin/python tools/film/press.py cafe_dario
 ```
 
-The cellar, the fuse board and the cups of the night games come from `tools/film/stills.py` (`cellar 0 1`, `board`, `things`, `meta`, then `join`). / Sklep, rozvaděč a hrnky z nočních her dělá `tools/film/stills.py`.
+The cellar, the fuse board and the cups of the night games come from `tools/film/stills.py` (`cellar 0 1`, `board`, `things`, `meta`, `maps`, then `join`). / Sklep, rozvaděč a hrnky z nočních her dělá `tools/film/stills.py`.
 
 People in them are built from [MakeHuman](http://www.makehumancommunity.org) bodies, clothes and hair (CC0, public domain), as packed in the npm package `ara3d-data`. / Lidé v nich jsou z těl, šatů a vlasů projektu MakeHuman (CC0, volné dílo) z balíčku `ara3d-data`.
 

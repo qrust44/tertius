@@ -8,8 +8,8 @@ export const NIGHTS = {
   1: { name: t('Fuses', 'Pojistky'), face: 'n1_down', must: true, call: t('The light has gone out in the whole house. Ada is calling from the stairs.', 'V celém domě zhaslo. Ada volá ze schodů.'), go: t('Take the candle', 'Vzít svíčku'), morning: t('Light in the whole house. A jar of plums stands outside your door.', 'V celém domě se svítí. Za dveřmi stojí sklenice švestek.'),
     steps: [
       { film: [f('n1_dark', 8, { ...W, sfx: 'lampout', late: 3 }), f('n1_ada', 9, { sfx: 'creak' }), f('n1_down', 8, { sfx: 'creak', late: 3.6 })] },
-      { game: 'cellar' }, { game: 'board' }, { film: [f('n1_hand', 9)] }, { game: 'last' },
-      { film: [f('n1_light', 8, { sfx: 'steps', late: 1 }), f('n1_lamp', 9, { ...W, sfx: 'lampon', late: 1.2 })] },
+      { game: 'cellar' }, { game: 'board' }, { film: [f('n1_hand', 7.5, { sfx: 'creak', late: 1.4 }), f('n1_turn', 6.5, { sfx: 'steps', late: .3 })] }, { game: 'last' },
+      { film: [f('n1_light', 8), f('n1_lamp', 9, { ...W, sfx: 'lampon', late: 1.2 })] },
       { keep: 'fuse', pic: 'f0', name: t('A burnt fuse', 'Vyhořelá pojistka'), text: t('The old one, from the fourth socket. On its label somebody has written in pencil: lamp under the window.', 'Ta stará, ze čtvrté zdířky. Na štítku je tužkou napsáno: lampa pod oknem.') }] },
   2: { name: t('After closing time', 'Po zavíračce'), face: 'n2_apron', call: t('Ten at night. The café is closed, but there is still light in it. Iris is waving at you.', 'Deset večer. Kavárna má zavřeno, ale ještě se v ní svítí. Iris na tebe mává.'), go: t('Go over', 'Zajít tam'), morning: t('Your sleeves still smell of coffee.', 'Rukávy ještě voní po kávě.'),
     steps: [
@@ -18,11 +18,19 @@ export const NIGHTS = {
       { keep: 'slip', paper: t('1 coffee / for whoever comes last / PAID', '1 káva / pro toho, kdo přijde poslední / ZAPLACENO'), name: t('A slip from the café', 'Lístek z kavárny'), text: t('It lay under the cup. The same hand has written one for every evening, for a year.', 'Ležel pod hrnkem. Stejná ruka takový píše na každý večer, už rok.') }] },
 };
 const pic = (src) => { const i = new Image(); i.src = `img/nights/${src}`; return i; }, ready = (i) => i.complete && i.naturalWidth > 0, PICS = {}, get = (n) => PICS[n] ||= pic(n);
-export const soon = (d) => { for (const n of d === 1 ? ['cellar.webp', 'pieces.webp', 'board.webp', 'things.png'] : ['things.png']) get(n); };
+export const soon = (d) => { for (const n of d === 1 ? ['cellar.webp', 'pieces.webp', 'lines.png', 'board.webp', 'things.png'] : ['things.png']) get(n); };
 const THINGS = ['black', 'milk', 'tea', 'cocoa', 'water', 'f10', 'f6', 'f16', 'f0'], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 export const thing = (n, cls = '') => `<i class="thing ${cls}" style="background-position:calc(var(--t)*${-56 * THINGS.indexOf(n)}px) 0" aria-hidden="true"></i>`;
 const cv = globalThis.document?.createElement('canvas'), g = cv?.getContext('2d'); if (cv) { cv.width = 480; cv.height = 200; }   // the tests read this file without a browser
 
+/** The lines around things in the cellar: black ones where there is light, thin pale ones that show a shape even in the dark. Drawn anew only when something has been taken or opened. */
+const INKED = { key: '' };
+function inked(img, now) {
+  const key = JSON.stringify(now); if (INKED.key === key) return INKED; if (!INKED.src) { const c = document.createElement('canvas'); c.width = 960; c.height = 600; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(img, 0, 0); INKED.src = q.getImageData(0, 0, 960, 600).data; for (const k of ['black', 'pale']) { INKED[k] = document.createElement('canvas'); INKED[k].width = 960; INKED[k].height = 200; } }
+  const state = new Uint8Array(960 * 200); for (const [k, st] of now) { const [X, Y, w, h] = M.crops[k]; for (let y = Y; y < Y + h; y++) state.fill(st, y * 960 + X, y * 960 + X + w); }
+  for (const [k, ch, v] of [['black', 0, 0], ['pale', 1, 255]]) { const q = INKED[k].getContext('2d'), d = q.createImageData(960, 200); for (let i = 0; i < state.length; i++) if (INKED.src[(state[i] * 192000 + i) * 4 + ch] > 127) { d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; } q.putImageData(d, 0, 0); }
+  INKED.key = key; return INKED;
+}
 /** Ada stands at the top of the stairs and hears everything. */
 const ADA = {
   start: t('The spare ones must be down there somewhere! Three of them!', 'Náhradní tam někde musí být! Tři!'), draught: t('There’s a draught! Cover the flame with your hand!', 'Táhne tam! Schovejte plamen za ruku!'), out: t('It’s gone dark! You’ve got matches, haven’t you?', 'Ono vám to zhaslo! Sirky snad máte?'),
@@ -37,7 +45,7 @@ const REACH = { jars: 30, coal: 30, bike: 24, board: 34, window: 22, tools: 26, 
 
 /** x: { say(who, words, x), hush(), sfx, done(), still, at(clientX, clientY) -> the picture, spot(x, y) -> the window, c(words), t(key) } */
 function cellar(x) {
-  let now = 0, cam = 0, cx = 120, cy = 104, tx = 200, ty = 104, lit = true, cover = false, held = 0, wind = -1, next = 13, taught = false, strikes = 0, flash = 0, cat = true, gone = -1, open = false, got = [], since = 0, hinted = 0, hot = null, told = {}, over = false, root = null, keys = {};
+  let now = 0, cam = 0, cx = 120, cy = 104, tx = 200, ty = 104, lit = true, cover = false, held = 0, wind = -1, next = 13, taught = false, strikes = 0, flash = 0, cat = true, gone = -1, open = false, got = [], since = 0, hinted = 0, hot = null, told = {}, over = false, root = null, keys = {}, label = null, moved = 0, dark = 0;
   const A = M.at, spots = () => ({ fuse0: got.includes(0) ? null : A.fuse0, drawer: A.drawer, cat: got.includes(2) ? null : A.cat, jars: A.jars, bulbs: A.bulbs, clock: A.clock, coal: A.coal, chalk: A.chalk, ladder: A.ladder, bike: A.bike, tools: A.tools, red: A.red, window: A.window, steps: [22, 120], board: A.board });
   const ada = (k) => { told[k] = 1; x.say('ada', typeof k === 'string' ? ADA[k] : k, 0); }, take = (i) => { got.push(i); since = now; hinted = 0; x.sfx('clink'); ada(ADA.got[got.length - 1]); draw(); };
   const act = (id) => {
@@ -50,28 +58,31 @@ function cellar(x) {
   const strike = () => { strikes++; x.sfx('match'); flash = now + .25; if (strikes > 1) { strikes = 0; lit = true; wind = -1; next = now + rnd(15, 24); } };
   const near = (px, py) => { let best = null, d0 = 1; for (const [id, p] of Object.entries(spots())) if (p) { const d = Math.hypot(p[0] - px, p[1] - py) / REACH[id]; if (d < d0) { d0 = d; best = id; } } return best; };
   const time = (dt) => {
-    now += dt; const sp = 130 * dt; if (keys.ArrowLeft) tx -= sp; if (keys.ArrowRight) tx += sp; if (keys.ArrowUp) ty -= sp; if (keys.ArrowDown) ty += sp; tx = clamp(tx, 12, 948); ty = clamp(ty, 34, 178);
+    now += dt; if (!lit && !over && got.length && !moved && now - dark > 2.6) { moved = 1; x.sfx(open ? 'creak' : 'drawer'); if (!open) open = true; } const sp = 130 * dt; if (keys.ArrowLeft) tx -= sp; if (keys.ArrowRight) tx += sp; if (keys.ArrowUp) ty -= sp; if (keys.ArrowDown) ty += sp; tx = clamp(tx, 12, 948); ty = clamp(ty, 34, 178);
     const k = 1 - Math.exp(-dt * (cover ? 3 : 7)); cx += (tx - cx) * k; cy += (ty - cy) * k; const want = clamp(cx - 240 + clamp((cx - cam - 240) * .5, -60, 60), 0, 480), go = Math.abs(cx - cam - 240) > 90 ? 1 : 0; cam += (want - cam) * (1 - Math.exp(-dt * 2.4)) * go;
     if (over || !lit) return;
     if (wind < 0 && now > next) { wind = 0; x.sfx('gust'); if (!taught) ada('draught'); }
-    if (wind >= 0) { const was = wind; wind += dt; const at = taught ? 1.7 : 4.2; if (was < at && wind >= at && !cover) { lit = false; wind = -1; strikes = 0; x.sfx('puff'); setTimeout(() => !over && ada('out'), 700); taught = true; } else if (wind > at + 1) { wind = -1; taught = true; next = now + rnd(15, 26); } }
+    if (wind >= 0) { const was = wind; wind += dt; const at = taught ? 1.7 : 4.2; if (was < at && wind >= at && !cover) { lit = false; wind = -1; strikes = 0; dark = now; x.sfx('puff'); setTimeout(() => !over && ada('out'), 700); taught = true; } else if (wind > at + 1) { wind = -1; taught = true; next = now + rnd(15, 26); } }
     if (now - since > 32 + hinted * 6 && got.length < 3) { hinted++; since = now; ada(ADA.hint[[0, 1, 2].find((i) => !got.includes(i))]); }
   };
   const dot = (px, py, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(px), Math.round(py), w, h); };
   function paint(dt) {
-    time(dt); const all = get('cellar.webp'), some = get('pieces.webp'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, 480, 200); if (!ready(all) || !ready(some)) return;
+    time(dt); const all = get('cellar.webp'), some = get('pieces.webp'), lines = get('lines.png'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, 480, 200); if (!ready(all) || !ready(some) || !ready(lines)) return;
     const blow = wind >= 0 ? Math.min(1, wind * 1.4) : 0, flick = x.still ? 0 : .035 * Math.sin(now * 9) + .03 * Math.sin(now * 23), L = lit ? clamp((cover ? .55 : 1) + flick - (cover ? 0 : blow * (.22 + .16 * Math.sin(now * 31))), .1, 1) : flash > now ? .3 : .02, c0 = Math.round(cam);
     const n = M.cols.length, i = clamp(M.cols.findIndex((v) => v > cx) - 1, 0, n - 2), u = clamp((cx - M.cols[i]) / (M.cols[i + 1] - M.cols[i]), 0, 1), j = cy > M.rows[1] ? 0 : 1, v = clamp((M.rows[j] - cy) / (M.rows[j] - M.rows[j + 1]), 0, 1);
     const mix = [[j, i, (1 - u) * (1 - v)], [j, i + 1, u * (1 - v)], [j + 1, i, (1 - u) * v], [j + 1, i + 1, u * v]];
     g.globalCompositeOperation = 'lighter'; for (const [r, q, w] of mix) if (w * L > .004) { g.globalAlpha = w * L; g.drawImage(all, c0, (r * n + q) * 200, 480, 200, 0, 0, 480, 200); }
     const patch = (k, s) => { const [X, Y, w, h, y0] = M.crops[k]; if (X + w < c0 || X > c0 + 480) return; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(X - c0, Y, w, h); g.globalCompositeOperation = 'lighter'; for (const [r, q, a] of mix) if (a * L > .004) { g.globalAlpha = a * L; g.drawImage(some, s * M.wide, y0 + (r * n + q) * h, w, h, X - c0, Y, w, h); } };
 if (!got.includes(0)) patch('jar', 0); if (open) patch('drawer', got.includes(1) ? 1 : 0); if (cat) patch('cat', 1); else if (!got.includes(2)) patch('cat', 0);
+    const say = []; if (!got.includes(0)) say.push(['jar', 1]); if (open) say.push(['drawer', got.includes(1) ? 2 : 1]); if (cat) say.push(['cat', 2]); else if (!got.includes(2)) say.push(['cat', 1]);
+    const ink = inked(lines, say); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(ink.black, -c0, 0); g.globalCompositeOperation = 'lighten'; g.globalAlpha = lit ? .30 : .16; g.drawImage(ink.pale, -c0, 0);
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; const wx = A.window[0] - c0; if (!lit) for (let q = 0; q < 4; q++) dot(wx - 25 + q * 13, A.window[1] - 11, 10, 22, '#5a5a5a');
     // two lights in the dark: they stay, or go away along the floor
     if (cat && !lit) { const blink = now % 4 < .25; if (!blink) for (const q of [-4, 3]) dot(A.cat[0] - c0 + q, A.cat[1] - 24, 2, 2, '#fff'); }
     if (gone >= 0 && now - gone < 2.2) { const a = (now - gone) / 2.2, X = A.cat[0] + 30 + a * 170 - c0, Y = 172 - 14 * Math.abs(Math.sin(a * 16)); dot(X - 9, Y - 6, 15, 7, '#050505'); dot(X + 5, Y - 11, 7, 7, '#050505'); for (const q of [6, 10]) dot(X + q, Y - 8, 1, 1, '#fff'); }
     // what the light falls on and what can be touched gets four corners
-    hot = lit && !over ? near(cx, cy - 4) : null; if (hot) { const [X, Y] = spots()[hot], w = hot === 'fuse0' ? 9 : Math.min(20, REACH[hot] * .75); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { dot(X - c0 + a * w - (a > 0 ? 4 : 0), Y + b * w, 5, 1, '#fff'); dot(X - c0 + a * w, Y + b * w - (b > 0 ? 4 : 0), 1, 5, '#fff'); } }
+    hot = lit && !over ? near(cx, cy - 4) : null; if (hot) { const [X, Y] = spots()[hot], w = hot === 'fuse0' ? 9 : Math.min(20, REACH[hot] * .75); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { dot(X - c0 + a * w - (a > 0 ? 5 : 0), Y + b * w, 6, 2, '#c00000'); dot(X - c0 + a * w - (a > 0 ? 1 : 0), Y + b * w - (b > 0 ? 4 : 0), 2, 6, '#c00000'); } }
+    if (label) { label.hidden = !hot; if (hot) { const [X, Y] = spots()[hot], q = x.spot(X - c0, Math.min(188, Y + (hot === 'fuse0' ? 9 : Math.min(20, REACH[hot] * .75)) + 5)); label.textContent = x.c(NAMES[hot]); label.style.transform = `translate(${q.x}px,${q.y}px) translateX(-50%)`; } }
     // the candle itself
     const X = Math.round(cx - c0), Y = Math.round(cy); dot(X - 8, Y + 21, 17, 2, '#a9a294'); dot(X - 5, Y + 23, 11, 1, '#605e5b'); dot(X - 3, Y + 6, 6, 15, '#7a1420'); dot(X - 3, Y + 6, 2, 15, '#c2182b'); dot(X - 3, Y + 5, 6, 1, '#ec7a62'); dot(X, Y + 3, 1, 2, '#000');
     if (lit) { const lean = Math.round((cover ? 0 : blow * 5) + (x.still ? 0 : Math.sin(now * 11) * .7)), h = cover ? 5 : 8 - Math.round(blow * 3); for (let q = 0; q < h; q++) dot(X - (q > h - 3 ? 0 : 1) + Math.round(lean * q / h), Y + 3 - q, q > h - 3 ? 1 : 3, 1, '#fff'); if (cover) { dot(X + 5, Y - 6, 3, 17, '#c9c1b0'); dot(X + 8, Y - 4, 4, 17, '#a9a294'); for (let q = 0; q < 4; q++) dot(X + 4, Y - 5 + q * 4, 5, 1, '#605e5b'); } }
@@ -81,7 +92,7 @@ if (!got.includes(0)) patch('jar', 0); if (open) patch('drawer', got.includes(1)
   function draw() { if (!root) return; root.querySelector('.tray').innerHTML = [5, 6, 7].map((k, i) => `<li>${got.includes(i) ? thing(THINGS[k]) : '<i class="thing none" aria-hidden="true"></i>'}</li>`).join(''); }
   return { paint, state: () => ({ lit, cover, got: got.length, cat, open, cx, cy, cam, hot, wind }), act,
     mount(e) {
-      root = e; e.innerHTML = `<div class="stage"></div><ul class="tray few" aria-label="${x.t('nBag')}"></ul><p class="help">${x.t('nCellar')}</p><div class="hots">${Object.keys(NAMES).map((id) => `<button type="button" data-hot="${id}">${x.c(NAMES[id])}</button>`).join('')}</div>`; draw(); const st = e.querySelector('.stage'); let down = 0;
+      root = e; e.innerHTML = `<div class="stage"></div><span class="spotname" aria-hidden="true" hidden></span><ul class="tray few" aria-label="${x.t('nBag')}"></ul><p class="help">${x.t('nCellar')}</p><div class="hots">${Object.keys(NAMES).map((id) => `<button type="button" data-hot="${id}">${x.c(NAMES[id])}</button>`).join('')}</div>`; draw(); const st = e.querySelector('.stage'); label = e.querySelector('.spotname'); let down = 0;
       const to = (ev) => { const p = x.at(ev.clientX, ev.clientY); tx = p.x + cam; ty = p.y; };
       st.addEventListener('pointermove', to); st.addEventListener('pointerdown', (ev) => { to(ev); down = now; held = setTimeout(() => { cover = lit; }, 160); });
       const up = () => { if (!down) return; clearTimeout(held); const quick = !cover; cover = false; down = 0; if (!quick) return; if (!lit) return strike(); const id = near(tx, ty) || hot; if (id) act(id); }; st.addEventListener('pointerup', up); st.addEventListener('pointerleave', () => { clearTimeout(held); cover = false; down = 0; });
@@ -141,7 +152,7 @@ function cafe(x) {
   const hear = () => { clear(); const n = q.shift(); if (!n) { phase = 'serve'; x.hush(); return state(); } phase = 'listen'; state(); const len = speak(n.who, n.say); wait = setTimeout(hear, len); };
   const ask = () => { q = R().orders.filter((n) => !served.includes(n.who)); hear(); };
   const round = () => { served = []; ask(); };
-  const h = carry(x, { ready: () => phase === 'serve' && !over, help: () => x.t('nCafe'), goals: () => M.heads.map((p) => [p[0], p[1] + 32, 74, 108]), hurry: () => { if (phase === 'listen' && wait && q !== null && !dark) hear(); },
+  const h = carry(x, { ready: () => phase === 'serve' && !over, help: () => x.t('nCafe'), goals: () => M.heads.map((p) => [p[0], p[1] + 32, 74, 108]), hurry: () => { if (phase === 'listen' && wait && q !== null && dark < now) hear(); },
     put(id, i) { const who = R().seats[i], n = R().orders.find((y) => y.who === who); if (!n || served.includes(who)) return void speak(who, t('Nothing more for me, thank you.', 'Já už nic, děkuju.'));
       if (n.wants !== id) { wrong++; x.sfx('wrong'); return void speak(who, NOPE[who]); } served.push(who); x.sfx('clink'); const len = speak(who, THANKS[who]);
       if (served.length === R().orders.length) { phase = 'pause'; state(); wait = setTimeout(() => { if (r === ROUNDS.length - 1) { over = true; const z = x.say('iris', IRIS.end[wrong ? wrong < 5 ? 1 : 2 : 0], 0); wait = setTimeout(x.done, z); return; } if (ROUNDS[r + 1].dark) { dark = now + 2; x.hush(); x.sfx('lampout'); wait = setTimeout(() => { r++; served = []; wait = setTimeout(() => { const z = x.say('iris', IRIS.dark, 0); wait = setTimeout(round, z); }, 900); }, 1200); } else { r++; round(); } }, len); } } });

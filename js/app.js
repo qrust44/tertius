@@ -117,7 +117,7 @@ const coming = () => cs.arrival.filter((a) => R.on(s, a));
 const fatesOf = (x) => FATES.map((g, i) => [g.find(([f]) => R.on(x, { when: f })), FACES[i]]).filter(([f]) => f);
 const headline = (l) => HEADS[l.case].find(([e]) => l.events.includes(e));
 /** A photograph in the paper: a still from tools/film/press.py, already in the greys of the print. */
-const shotOf = (a) => `<figure class="press-photo" aria-hidden="true"><img src="img/press/${a.photo}.png" alt="" width="312" height="130"></figure>`;
+const shotOf = (a) => `<figure class="press-photo" aria-hidden="true"><img src="img/press/${a.photo}.png" alt="" width="468" height="195"></figure>`;
 /** Somebody who comes to the office without a case: the same table, whatever place today's case has. */
 const visit = (o) => { const v = facing({ props: [], ...o }); v.scene = { ...v.scene, place: 'office', sticker: false, office: { things: [], clips: s.log.length } }; return v; };
 /** Everything the evening paper of a day says, for the desk and for the picture somebody can keep. */

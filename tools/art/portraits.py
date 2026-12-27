@@ -1,7 +1,7 @@
 """Portraits are numbers, not drawings: a head model, one lamp and a dither. Add a line to CH for a new face."""
 import numpy as np, math, random
 from PIL import Image, ImageDraw
-from lib import smin,ell,cap,sm,ink
+from lib import smin,ell,cap,sm,ink,calm,blur,moved
 # characters: numbers, not drawings
 CH={
 'iris':dict(pin=1,hair='wave',jaw=.44,jawy=-.42,chin=.14,nose=.060,nosew=.85,cheek=.16,brow=.022,eye=1.12,lash=1,lips=.50,mane=.46),
@@ -148,7 +148,9 @@ FW,FH=140,132
 def frame(a):
     who,mood,i=a;t,l=SWAY[i%4];pose=dict(turn=t,tilt=l,**MOUTH[i//4])
     val,hit,zone=render(FW,FH,FW//2,62,42,who,mood,pose)
-    o=np.zeros((FH,FW,4),np.uint8);o[...,:3]=ink(np.clip(val,0,1.2)**.80,zone);o[...,3]=hit*255;return o
+    o=np.zeros((FH,FW,4),np.uint8);v=calm(np.clip(val,0,1.2)**.80,.09,(1,1));v=np.clip(v+.5*(v-blur(v,3)),0,1);v=np.where(zone>0,np.clip(val,0,1),v);q=hit&~(moved(hit,1,0)&moved(hit,0,1)&moved(hit,0,-1));q[-3:]=0;v[q&(v<.4)]=.5;o[...,:3]=ink(np.where(hit,np.maximum(v,.13),0),zone);e=hit.copy()
+    for y,x in((1,0),(-1,0),(0,1),(0,-1)):e|=moved(hit,y,x)   # a black line around the head
+    o[...,3]=e*255;return o
 def sheet(pool,who,mood):
     """16 frames: four sways across, rows = mouth shut, half open, open, blink."""
     f=pool.map(frame,[(who,mood,i) for i in range(16)])

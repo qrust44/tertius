@@ -55,18 +55,35 @@ def meta():
     s = kit.reset(1); N.cellar(); kit.look((6.0, .75, 1.46), (6.0, 3, 1.36), 40); m['sockets'] = [P(5.98 + x * .40, 2.88, 1.42) for x, _ in N.SOCK]
     s = kit.reset(1); kit.look((0, -2.35, 1.62), (0, 2.6, .98), 29); m['heads'] = [P(x, 2.62, 1.42) for x in N.SEATS]; m['cups'] = [P(x + d, 1.80, .76) for x, d in zip(N.SEATS, (.30, -.24, .16, .26, -.28))]
     json.dump(m, open(f'{OUT}/meta.json', 'w')); print(json.dumps(m))
+def maps():
+    """What belongs to what in the pictures above: from this come the outlines."""
+    import shoot; kit, bpy, N = scene(); f = f'{OUT}/_maps.exr'
+    def one(name):
+        s = bpy.context.scene; v = bpy.context.view_layer; s.cycles.samples = 1; shoot.marks(); shoot.multilayer(s, v); s.render.filepath = f; v.update(); bpy.ops.render.render(write_still=True); _, who, line = shoot.layers(f, 1.); big = {o.pass_index for o in bpy.data.objects if o.type == 'MESH' and (max(o.dimensions) > 2.6 or min(o.location.z + o.dimensions.z, 9) < .02)}; np.savez_compressed(f'{OUT}/map-{name}.npz', who=who, line=line, wall=np.isin(who, list(big)))
+    for st in STATES: s = wide(kit, bpy, 1); N.cellar(**STATES[st]); aim(kit); kit.lamp(0, 0, 1.5, 60, .3); one(st)
+    for nm, fs in (('none', ()), ('three', (0, 1, 2)), ('all', (0, 1, 2, 3))): s = kit.reset(1, .3); N.cellar(0, fs); kit.look((6.0, .75, 1.46), (6.0, 3, 1.36), 40); one('board-' + nm)
+def surface(png, m):
+    """One lit picture made calm: smooth surfaces, things lighter than the wall they stand at. Red keeps its hue."""
+    import ink; a = np.asarray(Image.open(png).convert('RGB'), float) / 255; v = a.max(-1); red = a[..., 0] - a[..., 1] > .12; w = ink.flat(ink.flat(v, m['who'], .16, (1, 1, 2, 4, 3, 1)), m['who'], .3, (1, 1)); w = np.clip(w + .45 * (w - ink.blur(w, 9)), 0, 1); big = ink.flat(w, m['who'], .45, (2, 4, 7, 4, 2, 1)); w = np.clip(np.where(m['wall'], big * .82, w ** .88 * 1.26), 0, 1); w[red] = np.minimum(w[red], .78); o = np.repeat(w[..., None], 3, -1); o[red] *= (1, 0, 0); return (np.clip(o, 0, 1) * 255).astype('uint8')
+def strokes(m):
+    """The lines as a picture to be laid over it: red channel black lines, green channel the thin light edge that shows a thing even in the dark."""
+    import ink; l = m['line']; out, cre, inn = l & 1 > 0, l & 2 > 0, l & 4 > 0; d = ink.blur((out | cre).astype(float), 5) > .34; o = np.zeros((*l.shape, 3), 'uint8'); o[(out | cre) & ~d | out & ~m['wall'], 0] = 255; o[inn & ~d & ~m['wall'], 1] = 255; return o
 HEX = [['0b0b0d', '26262b', '605e5b', 'a9a294', 'f0e9d8'], ['0b0b0d', '3a0d12', '7a1420', 'c2182b', 'ec7a62']]
 def join():
     os.makedirs(DST, exist_ok=True); m = json.load(open(f'{OUT}/meta.json')); C = np.array([[[int(h[i:i + 2], 16) for i in (0, 2, 4)] for h in r] for r in HEX], 'uint8')
-    A = [np.asarray(Image.open(f'{OUT}/a-{j}-{i}.png')) for j in range(3) for i in range(12)]; Image.fromarray(np.concatenate(A)).save(f'{DST}/cellar.webp', quality=60, method=6); y = 0; rows = []; W = max(c[2] for c in m['crops'].values()) * 2
+    mp = {k: np.load(f'{OUT}/map-{k}.npz') for k in ('a', 'b', 'c', 'board-none', 'board-three', 'board-all')}; mp = {k: {q: v[q] for q in v.files} for k, v in mp.items()}
+    P = {(st, j, i): surface(f'{OUT}/{st}-{j}-{i}.png', mp[st]) for st in STATES for j in range(3) for i in range(12)}; Image.fromarray(np.concatenate([P['a', j, i] for j in range(3) for i in range(12)])).save(f'{DST}/cellar.webp', quality=66, method=6); y = 0; rows = []; W = max(c[2] for c in m['crops'].values()) * 2
     m['wide'] = W // 2
     for k, (x, y0, w, h) in m['crops'].items():   # left: with the fuse, right: after it has been taken (the cat: still sitting)
-        m['crops'][k] += [y]
+        m['crops'][k] = [x, y0, w, h, y]
         for j in range(3):
-            for i in range(12): r = np.zeros((h, W, 3), 'uint8'); r[:, :w] = np.asarray(Image.open(f'{OUT}/b-{j}-{i}.png'))[y0:y0 + h, x:x + w]; r[:, W // 2:W // 2 + w] = np.asarray(Image.open(f'{OUT}/c-{j}-{i}.png'))[y0:y0 + h, x:x + w]; rows.append(r)
+            for i in range(12): r = np.zeros((h, W, 3), 'uint8'); r[:, :w] = P['b', j, i][y0:y0 + h, x:x + w]; r[:, W // 2:W // 2 + w] = P['c', j, i][y0:y0 + h, x:x + w]; rows.append(r)
         y += h * 36
-    Image.fromarray(np.concatenate(rows)).save(f'{DST}/pieces.webp', quality=72, method=6)
-    Image.fromarray(np.concatenate([np.asarray(Image.open(f'{OUT}/board-{n}.png')) for n in ('none', 'three', 'all', 'lit')])).save(f'{DST}/board.webp', quality=82, method=6)
+    Image.fromarray(np.concatenate(rows)).save(f'{DST}/pieces.webp', quality=76, method=6)
+    Image.fromarray(np.concatenate([strokes(mp[k]) for k in 'abc'])).quantize(4).save(f'{DST}/lines.png', optimize=True)
+    B = []
+    for n in ('none', 'three', 'all', 'lit'): q = mp['board-' + ('all' if n == 'lit' else n)]; a = surface(f'{OUT}/board-{n}.png', q); l = strokes(q); a[l[..., 1] > 0] = np.maximum(a[l[..., 1] > 0], 70); a[l[..., 0] > 0] = 0; B.append(a)
+    Image.fromarray(np.concatenate(B)).save(f'{DST}/board.webp', quality=90, method=6)
     T = ['black', 'milk', 'tea', 'cocoa', 'water', 'f10', 'f6', 'f16', 'f0']; o = np.zeros((56, 56 * len(T), 4), 'uint8')
     for i, n in enumerate(T):
         a = np.asarray(Image.open(f'{OUT}/thing-{n}.png').convert('RGBA'), float); v = np.clip(a[..., :3].max(-1) / 255 * (1.6 if i < 5 else 1.15), 0, 1); f = np.asarray(Image.fromarray((v * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.4)), float) / 255; q = np.clip(np.floor(np.clip(v + .5 * (v - f), 0, 1) * 4 + .5), 0, 4).astype(int); red = (a[..., 0] - a[..., 1] > 40) & (a[..., 1] < a[..., 0] * .6); c = C[red.astype(int), q]; al = a[..., 3] > 110
@@ -77,4 +94,4 @@ def test():
     kit, bpy, N = scene(); o = []
     for st, i, j in (('a', 2, 1), ('c', 5, 0), ('b', 9, 1), ('b', 11, 2)): wide(kit, bpy, 12); N.cellar(**STATES[st]); aim(kit); l = kit.lamp(XS[i], CY, ZS[j] + .06, POWER, .04); o.append(shoot(bpy, None, GAIN))
     Image.fromarray(np.concatenate(o)).save(f'{OUT}/test.png')
-if __name__ == '__main__': a = sys.argv[1:]; dict(cellar=lambda: cellar(int(a[1]), int(a[2])), board=board, things=things, meta=meta, join=join, test=lambda: test())[a[0]]()
+if __name__ == '__main__': a = sys.argv[1:]; dict(cellar=lambda: cellar(int(a[1]), int(a[2])), board=board, things=things, meta=meta, maps=maps, join=join, test=lambda: test())[a[0]]()

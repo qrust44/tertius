@@ -20,16 +20,28 @@ def cap(p,a,b,r1,r2):
 def sm(p):
     q=p.copy();q[...,0]=np.sqrt(q[...,0]**2+1e-4);return q
 def bayer(w,h):return np.tile(B8,(h//8+1,w//8+1))[:h,:w]
-def dither(v,pal=PA):
-    h,w=v.shape;n=len(pal);x=np.clip(v,0,1)*(n-1);lo=np.floor(x)
-    return np.array([hx(p) for p in pal],dtype=np.uint8)[np.clip(lo+((x-lo)>bayer(w,h)),0,n-1).astype(int)]
-
+SOFT=.26
+def dither(v,pal=PA,soft=None):
+    """Flat greys. Dots only where one grey turns into the next, never over a whole wall: that looked like fog."""
+    h,w=v.shape;n=len(pal);x=np.clip(v,0,1)*(n-1);lo=np.floor(x);k=SOFT if soft is None else soft
+    return np.array([hx(p) for p in pal],dtype=np.uint8)[np.clip(lo+((x-lo)>.5+(bayer(w,h)-.5)*k),0,n-1).astype(int)]
+def moved(a,y,x):
+    h,w=a.shape[:2];return a[np.clip(np.arange(h)-y,0,h-1)][:,np.clip(np.arange(w)-x,0,w-1)]
+def calm(v,near=.10,steps=(1,2,1)):
+    """Smooths a surface and stops at its edges."""
+    for d in steps:
+        s=np.zeros_like(v);k=np.zeros_like(v)
+        for y in(-d,0,d):
+            for x in(-d,0,d):
+                q=moved(v,y,x);g=np.exp(-((q-v)/near)**2);s+=q*g;k+=g
+        v=s/k
+    return v
 def ink(v,zone):
     """Dither with a ramp per zone: 0 grey, 1 red, 2 brown."""
     o=dither(v,PA)
     for z,pal in((1,RE),(2,BR)):
         m=zone==z
-        if m.any():o[m]=dither(v,pal)[m]
+        if m.any():o[m]=dither(v*.86 if z==1 else v,pal)[m]   # red stays red, it doesn't turn pink where the light is strong
     return o
 
 def blur(v,r):
@@ -37,5 +49,5 @@ def blur(v,r):
     for a in(0,1):v=np.apply_along_axis(lambda q:np.convolve(np.pad(q,3*r,mode="edge"),k,"valid"),a,v)
     return v
 def clear(v,gamma=.74):
-    """A picture in which every thing can be told apart: dark corners are lifted, edges stand out and flat areas carry fewer dots."""
-    v=np.clip(v,0,1)**gamma;w=np.clip(v+.75*(v-blur(v,2))+.45*(v-blur(v,9)),0,1);x=w*4;lo=np.floor(x);u=np.clip((x-lo-.5)*1.75+.5,0,1);return(lo+u)/4
+    """A picture in which every thing can be told apart: calm surfaces, real black, real white and edges that stand out."""
+    v=calm(np.clip(v,0,1)**gamma,.12,(1,2,3,1));w=np.clip(v+.85*(v-blur(v,2))+.40*(v-blur(v,12)),0,1);return np.clip(w+.10*np.sin((w-.5)*2*np.pi)-.03,0,1)

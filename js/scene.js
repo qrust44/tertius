@@ -244,12 +244,12 @@ const glows = (x, y) => !now.day && LAMPS.some((l, i) => Math.abs(x - l) < 3 + (
 function lamps() {
   LAMPS.forEach((x, i) => {
     if (x < cam.x - 40 || x > cam.x + cam.w + 40) return; const on2 = burns(i); box(x, 220, 1, 53, G[2]); box(x + 1, 220, 1, 53, G[1]); box(x - 1, 262, 4, 11, G[2]); box(x - 2, 273, 6, 1, G[0]); box(x - 2, 219, 6, 1, G[2]); box(x - 3, 210, 8, 1, G[2]); box(x - 1, 207, 4, 3, G[2]); box(x - 2, 211, 6, 8, on2 ? G[4] : G[0]); box(x - 3, 211, 1, 8, G[2]); box(x + 4, 211, 1, 8, G[2]);
-    if (!on2) return; for (let y = 200; y < 292; y++) { const w = y < 219 ? Math.sqrt(Math.max(0, 260 - (y - 215) ** 2)) : 4 + (y - 219) * .42; for (let j = -w | 0; j <= w; j++) { const a = y < 219 ? 1 - Math.hypot(j, y - 215) / 17 : (1 - Math.abs(j) / (w + 1)) * (y > 272 ? .8 : .62 - (y - 219) / 190); if (a > .05 && (j + 200) * 7 % 11 / 11 * .5 + ((y * 5) % 7) / 7 * .5 < a * .62) box(x + 1 + j, y, 1, 1, a > .5 ? G[3] : G[2]); } } box(x - 2, 211, 6, 8, G[4]);
+    if (!on2) return; g.fillStyle = G[4]; for (const [k, al] of [[1, .09], [.6, .10], [.3, .12]]) { g.globalAlpha = al; for (let y = 200; y < 292; y++) { const w = Math.round(k * (y < 219 ? Math.sqrt(Math.max(0, 260 - (y - 215) ** 2)) : 4 + (y - 219) * .42)); if (w > 0) g.fillRect(x + 1 - w, y, w * 2 + 1, 1); } } g.globalAlpha = 1; box(x - 2, 211, 6, 8, G[4]);
   });
 }
 /** Where no lamp burns, the front of the street sinks into the dark. */
 function gloom() {
-  g.save(); g.beginPath(); LAMPS.forEach((x, i) => { if (!burns(i)) { const a = i ? (LAMPS[i - 1] + x) >> 1 : 0, b = i < 13 ? (LAMPS[i + 1] + x) >> 1 : SW; g.rect(a, (now.lit ?? 14) < 3 ? 96 : 176, b - a, 124 + 96); } }); g.clip(); g.beginPath(); g.rect(0, 0, SW, SH); for (const [x0, y0, x1, y1] of ROOMS) g.rect(x0, y0, x1 - x0, y1 - y0); g.fillStyle = net(); g.fill('evenodd'); g.restore();
+  g.save(); g.beginPath(); LAMPS.forEach((x, i) => { if (!burns(i)) { const a = i ? (LAMPS[i - 1] + x) >> 1 : 0, b = i < 13 ? (LAMPS[i + 1] + x) >> 1 : SW; g.rect(a, (now.lit ?? 14) < 3 ? 96 : 176, b - a, 124 + 96); } }); g.clip(); g.beginPath(); g.rect(0, 0, SW, SH); for (const [x0, y0, x1, y1] of ROOMS) g.rect(x0, y0, x1 - x0, y1 - y0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#7a7a7a'; g.fill('evenodd'); g.restore();
 }
 function street() {
   const [far, near, front, wreck] = pic, W = SW, px = Math.round(cam.x * .8);
@@ -337,7 +337,7 @@ function room() {
   if (blink > 0) blink--; else if (rnd() < 1 / (FPS * 3.4)) blink = 2;
   const IN = 13, e = calm.matches ? 1 : Math.min(1, since / IN), x = 116 + Math.round((1 - e) * (1 - e) * 190), y = e < 1 ? [0, 1, 2, 1][since % 4] : (t / 18 | 0) % 2;
   const col = calm.matches ? 1 : SWAY[(t / 7 | 0) % 6], row = blink ? 3 : now.talk && e === 1 ? [1, 2, 1, 0, 2, 1, 0][(t * 5 + (t >> 2)) % 7] : 0;
-  if (sheet) g.drawImage(sheet, col * 140, row * 132, 140, 132, x, y, 140, 132);
+  if (sheet) { veil(.62 + .38 * (1 - e)); g.drawImage(sheet, col * 140, row * 132, 140, 132, x, y, 140, 132); }
   g.drawImage(front, 0, 0); if (cam.x < 0) g.drawImage(front, 0, 130, 40, 50, -40, 130, 40, 50);
   const end = cam.y + cam.h; for (let y0 = 180; y0 < end; y0 += 24) g.drawImage(front, 0, 156, 400, 24, 0, y0, 400, 24);
   if (cam.x < 0) for (let y0 = 180; y0 < end; y0 += 24) g.drawImage(front, 0, 156, 40, 24, -40, y0, 40, 24);
@@ -364,11 +364,10 @@ function presents() { for (const k in STAND) if (has(now, k)) { const i = GIFTS.
 const PROPS = ['tea', 'bill', 'keys', 'doorlet', 'rule', 'remote', 'money', 'tome', 'lock', 'envelope', 'floppy', 'leg', 'rope', 'shell', 'pad', 'branch', 'jam', 'sticker', 'folder'], SEAT = [[186, 148], [116, 156]];
 function putDown() { now.props.forEach(([k, seat], i) => { const [x, y] = SEAT[seat], e = now.props.fresh && i === now.props.length - 1 && !calm.matches ? Math.min(1, Math.max(0, (t - laid - (since < 16 ? 14 : 4)) / 7)) : 1, a = now.props.fresh && !calm.matches && i === now.props.length - 1 && since < 13; if (!a) g.drawImage(art.props, PROPS.indexOf(k) * 56, 0, 56, 40, x - 28 + Math.round((1 - e) * 8 * (seat ? 5 : 1)), y - 30 - Math.round((1 - e * e) * 26), 56, 40); }); }
 
+/** Flat dark over what has been drawn so far: k of its light is left. No dots, they looked like fog. */
+function veil(k) { g.globalCompositeOperation = 'multiply'; const v = Math.round(255 * k); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(cam.x, cam.y, cam.w, cam.h); g.globalCompositeOperation = 'source-over'; }
 /** A dark room: every other pixel out. */
-let mesh = [];
-/** Every other pixel black; with more, the ones between them too. */
-function net(more = false) { return mesh[+more] ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 2; const q = c.getContext('2d'); q.fillStyle = G[0]; q.fillRect(+more, 0, 1, 1); if (!more) q.fillRect(1, 1, 1, 1); return g.createPattern(c, 'repeat'); })(); }
-function dusk() { g.fillStyle = net(); g.fillRect(cam.x, cam.y, cam.w, cam.h); }
+function dusk() { veil(.42); }
 // The candle burns down with the questions. When they run out, so does the wick.
 const WICK = { 42: [31, 25, 18, 8], 40: [23, 20, 16, 11] };
 let low = 0;
