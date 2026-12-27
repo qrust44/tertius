@@ -62,7 +62,7 @@ export const COMMON = {
   'appeal-pennywatch': { from: 'Pennywatch', text: t('We have taken your verdict to Codex. We had to borrow the fee, so that you see we mean it.', 'Váš verdikt jsme předložili Codexu. Na poplatek jsme si půjčili, abyste viděli, že to myslíme vážně.') },
   'codex-upholds': { from: 'Codex', text: t('We would have reasoned it differently, but we reach the same result. The verdict stands.', 'Odůvodnili bychom to jinak, ale docházíme ke stejnému výsledku. Verdikt platí.') },
   turned: { from: t('Street News', 'Pouliční noviny'), text: t('In the case “{old}” the arbiter gave one reason, today another one. Nobody explained to anybody what had changed.', 'V případu {old} platil jeden důvod, dneska jiný. Co se změnilo, nikdo nikomu nevysvětlil.') },
-  'turned-weak': { from: t('Street News', 'Pouliční noviny'), text: t('The arbiter explained why today’s verdict differs from the case “{old}”. Those who read it say they understand it less than before.', 'Rozhodce vysvětlil, proč se dnešní verdikt liší od případu {old}. Kdo to četl, rozumí tomu prý míň než předtím.') },
+  'turned-weak': { from: t('Street News', 'Pouliční noviny'), text: t('The arbiter explained why today’s verdict differs from the case “{old}”. Those who read it say they understand it less than before.', 'U dnešního verdiktu stojí, proč se liší od případu {old}. Kdo to četl, rozumí tomu prý míň než předtím.') },
   'turned-explained': { from: t('Street News', 'Pouliční noviny'), text: t('Today’s verdict differs from the case “{old}”, and it says why. People argue about it, but at least they know what about.', 'Dnešní verdikt se liší od případu {old} a stojí v něm proč. Lidé se o to přou, ale aspoň vědí o co.') },
 };
 export const ENDINGS = {

@@ -1,6 +1,6 @@
-// All sound is made here on the spot, there are no recordings: rain, a dozen quiet pieces of music and the noises of an office.
+// All sound is made here on the spot, there are no recordings: rain, fifteen quiet pieces of music and the noises of an office.
 // Browsers allow sound only after the first click or key, so nothing plays before it.
-let ac = null, master, music, fx, rainGain, rainTone, noise, want = { rain: 0, inside: false }, next = 0;
+let ac = null, master, music, speaker, fx, rainGain, rainTone, noise, want = { rain: 0, inside: false }, next = 0;
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 export const off = { music: store.get('tertius.music') === 'off', sound: store.get('tertius.sound') === 'off' };
 const R = (a, b) => a + Math.random() * (b - a), hz = (n) => 440 * 2 ** ((n - 69) / 12);
@@ -11,7 +11,7 @@ export function wake() {
   ac = new AC(); master = ac.createDynamicsCompressor(); master.connect(ac.destination);
   noise = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate); const d = noise.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = .97 * b + .03 * w; d[i] = w * .35 + b * 2.4; }
   const gain = (v) => { const g = ac.createGain(); g.gain.value = v; g.connect(master); return g; };
-  music = gain(off.music ? 0 : .5); fx = gain(off.sound ? 0 : 1);
+  music = gain(off.music ? 0 : .5); speaker = ac.createBiquadFilter(); speaker.type = 'highpass'; speaker.frequency.value = 130; { const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 3400; speaker.connect(l).connect(music); } fx = gain(off.sound ? 0 : 1);
   const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; rainTone = ac.createBiquadFilter(); rainTone.type = 'lowpass'; rainTone.frequency.value = 900; rainGain = ac.createGain(); rainGain.gain.value = 0; s.connect(rainTone).connect(rainGain).connect(fx); s.start();
   next = ac.currentTime + .6; setInterval(tick, 200); weather(want.rain, want.inside);
 }
@@ -29,7 +29,7 @@ function tone(f, o = {}) {
 }
 function hiss(o = {}) {
   const { at = 0, len = .2, vol = .3, f = 2000, to = f, q = .8, type = 'bandpass', attack = .01, out = fx } = o, t = Math.max(ac.currentTime, o.when || 0) + at, s = ac.createBufferSource(), l = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = noise; l.type = type; l.Q.value = q; l.frequency.setValueAtTime(f, t); if (to !== f) l.frequency.exponentialRampToValueAtTime(to, t + len);
+  s.buffer = noise; s.loop = true; l.type = type; l.Q.value = q; l.frequency.setValueAtTime(f, t); if (to !== f) l.frequency.exponentialRampToValueAtTime(to, t + len);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(l).connect(g).connect(out); s.start(t, R(0, 3)); s.stop(t + len + .05);
 }
 
@@ -48,18 +48,21 @@ const NOISES = {
   steps: () => { hiss({ len: .22, vol: .1, f: 380, to: 900, q: 6 }); for (let i = 0; i < 4; i++) { tone(92, { to: 50, at: .16 + i * .24, len: .09, vol: .32 }); hiss({ at: .16 + i * .24, len: .04, vol: .16, f: 900 }); } },
   ring: () => { for (const s of [0, .55]) for (let i = 0; i < 10; i++) tone(i % 2 ? 1180 : 940, { at: s + i * .04, len: .06, vol: .06, type: 'square', cut: 2600 }); },
   pickup: () => { hiss({ len: .05, vol: .5, f: 1500 }); tone(180, { to: 90, len: .06, vol: .3 }); tone(350, { at: .12, len: .5, vol: .04, attack: .02 }); tone(440, { at: .12, len: .5, vol: .04, attack: .02 }); },
-  train: () => { hiss({ len: 9, attack: 4, vol: .32, f: 160, to: 110, q: .7 }); for (let i = 0; i < 16; i++) { const v = .13 * Math.sin((i + 1) / 17 * Math.PI); for (const j of [0, .13]) hiss({ at: 1 + i * .5 + j, len: .07, vol: v, f: 420 }); } },
+  train: () => { hiss({ len: 9, attack: 4, vol: .24, f: 160, to: 110, q: .7 }); for (let i = 0; i < 16; i++) { const v = .13 * Math.sin((i + 1) / 17 * Math.PI); for (const j of [0, .13]) hiss({ at: 1 + i * .5 + j, len: .07, vol: v, f: 420 }); } },
   thunder: () => { hiss({ at: .9, len: 4.5, attack: .35, vol: .9, f: 130, to: 50, type: 'lowpass' }); hiss({ at: 1.5, len: 3, attack: .5, vol: .5, f: 90, type: 'lowpass' }); },
   // what an old house does at night: nothing loud, nothing sudden
   creak: () => { for (let i = 0; i < 7; i++) hiss({ at: i * .09 + R(0, .05), len: .05, vol: .14 + i * .02, f: 300 + i * 34, q: 14 }); },
   sag: () => { tone(98, { to: 82, len: 1.5, attack: .3, vol: .09, type: 'sawtooth', cut: 240 }); tone(49, { len: 1.8, attack: .3, vol: .12 }); },
   horn: () => { for (const [at, len] of [[0, 2.4], [3.4, 3.6]]) { tone(87, { at, len, attack: .7, vol: .07, type: 'triangle', cut: 260 }); tone(92.5, { at, len, attack: .9, vol: .045, type: 'triangle', cut: 220 }); } },
+  // the radio: a turn of the dial, and somebody reading the news through a small speaker
+  tune: () => { hiss({ len: .5, vol: .14, f: 1200, to: 3400, q: 1.2 }); hiss({ at: .3, len: .35, vol: .1, f: 3000, to: 1700, q: 2 }); tone(620, { to: 1500, at: .1, len: .3, vol: .02 }); },
+  news: () => { for (const [i, n] of [79, 76, 72].entries()) tone(hz(n), { at: i * .22, len: .4, vol: .05, type: 'triangle' }); let at = 1; for (let i = 0; i < 34; i++) { const f = R(132, 178); tone(f, { to: f * R(.85, 1.08), at, len: .1, vol: .06, type: 'sawtooth', cut: R(700, 1500) }); at += R(0, 1) < .16 ? .42 : R(.11, .17); } },
   hush: () => { rainGain.gain.cancelScheduledValues(ac.currentTime); rainGain.gain.setTargetAtTime(0, ac.currentTime, .09); tone(55, { len: 2.4, attack: .5, vol: .16 }); setTimeout(() => weather(want.rain, want.inside), 1500); },
   van: () => { hiss({ len: 2, attack: .9, vol: .3, f: 180, to: 300, q: 1.2 }); tone(48, { to: 70, len: 1.8, attack: .7, vol: .16, type: 'sawtooth', cut: 260 }); hiss({ at: 1.5, len: .35, vol: .06, f: 2600, to: 1900, q: 9 }); },
 };
 export function sfx(name, arg) { if (!ac || off.sound || ac.state !== 'running') return; NOISES[name]?.(arg); }
 
-/* ---- music: fourteen short pieces, all in the same few keys. Every screen has a mood; a piece plays through, then there is only rain for a while, then another one. ---- */
+/* ---- music: fifteen short pieces, all in the same few keys. Every screen has a mood; a piece plays through, then there is only rain for a while, then another one. ---- */
 /** bpm, beats in a bar, chords (bass first), top (notes to improvise with), lead and back (instruments), feel (how the bar is played), bars (how long the piece is). */
 const SONGS = {
   lamp: { bpm: 54, chords: [[38, 53, 57, 60, 64], [34, 50, 53, 57, 60], [31, 53, 58, 62, 65], [33, 49, 55, 58, 64], [38, 53, 57, 60, 65], [41, 52, 55, 57, 60], [34, 50, 53, 57, 64], [33, 50, 52, 55, 61]], top: [69, 72, 74, 76, 77, 81], lead: 'keys', feel: 'slow', bars: 16 },
@@ -72,20 +75,29 @@ const SONGS = {
   smoke: { bpm: 76, chords: [[34, 53, 56, 62], [39, 55, 61, 65], [34, 53, 56, 62], [41, 57, 63, 67]], top: [70, 73, 75, 76, 77, 80], lead: 'keys', feel: 'swing', bars: 24 },
   marble: { bpm: 50, chords: [[38, 50, 57, 62, 65], [36, 52, 55, 60, 67], [34, 50, 58, 62, 65], [33, 52, 57, 61, 64]], top: [74, 76, 77, 81], lead: 'organ', back: 'organ', feel: 'float', bars: 12 },
   wire: { bpm: 63, chords: [[26, 53, 57], [26, 53, 58], [26, 52, 57], [25, 53, 56]], top: [77, 80, 81, 86], lead: 'bell', back: 'pad', feel: 'pulse', bars: 16 },
+  count: { bpm: 60, len: 24, chords: [[62], [62]], top: [74], feel: 'count', bars: 2 },   // somebody counts, up and down
   // two that never quite come home: a music box with one tooth bent, and something under the floor
   hollow: { bpm: 52, len: 3, chords: [[38, 62, 65, 69], [38, 61, 65, 69], [34, 62, 65, 70], [33, 61, 64, 68], [38, 62, 65, 69], [31, 58, 62, 67], [33, 61, 64, 70], [33, 61, 64, 69]], top: [74, 75, 77, 81, 86, 87], lead: 'box', feel: 'waltz', bars: 24 },
   under: { bpm: 40, chords: [[26, 50, 57], [26, 51, 57], [26, 50, 56], [25, 49, 56]], top: [69, 70, 74, 75], lead: 'far', back: 'pad', feel: 'float', bars: 10 },
   morning: { bpm: 58, chords: [[41, 57, 60, 64, 67], [36, 55, 60, 64], [38, 57, 60, 65], [34, 53, 57, 62], [41, 57, 60, 65], [43, 58, 62, 65], [36, 53, 58, 62], [36, 52, 58, 60]], top: [72, 74, 76, 77, 79, 81, 84], lead: 'keys', feel: 'roll', bars: 16 },
   stairs: { bpm: 48, chords: [[34, 53, 57, 62], [36, 55, 60, 64], [33, 52, 57, 60], [38, 53, 57, 60], [31, 50, 58, 62], [36, 52, 58, 60], [41, 53, 57, 60], [41, 53, 57, 60]], top: [69, 72, 74, 77, 81], lead: 'keys', back: 'pad', feel: 'slow', bars: 24 },
 };
-const MOODS = { title: ['lamp', 'river'], film: ['river', 'hollow'], night: ['under'], office: ['lamp', 'ink', 'hollow'], desk: ['papers', 'waltz', 'ink', 'hollow'], home: ['kettle', 'waltz'], bar: ['corner', 'smoke'], hall: ['marble'], tense: ['wire', 'under'], street: ['morning', 'river'], end: ['stairs'] };
+/** The radio in the office: what plays there is up to whoever sits there. [frequency, name, pieces]. The last one belongs to nobody. */
+export const STATIONS = { corner: ['88.4', 'Corner', ['corner', 'smoke']], city: ['92.1', 'City Radio', ['lamp', 'papers', 'waltz', 'ink', 'hollow']], parlour: ['97.6', 'Parlour', ['kettle', 'waltz', 'morning']], marble: ['101.3', 'Marble', ['marble', 'stairs', 'river']], nobody: ['107.9', '. . .', ['count', 'under']], off: ['', '', []] };
+export let station = Object.hasOwn(STATIONS, store.get('tertius.radio') || '') ? store.get('tertius.radio') : 'city';
+const MOODS = { title: ['lamp', 'river'], film: ['river', 'hollow'], night: ['under'], radio: null, booth: ['lamp', 'ink', 'hollow'], studio: ['papers', 'waltz', 'hollow'], home: ['kettle', 'waltz'], bar: ['corner', 'smoke'], hall: ['marble'], tense: ['wire', 'under'], street: ['morning', 'river'], end: ['stairs'] };
 let want2 = 'title', song = null, bars = 0, step = 0, heard = '', tape = null;
 /** Which kind of music belongs to this screen. The one that plays fades out within a bar and the next one waits a moment. */
 export function mood(m) {
-  if (m === want2) return; want2 = m; if (!ac || !song || MOODS[m].includes(song)) return;
+  if (m === want2) return; want2 = m; if (!ac || !song || pieces().includes(song)) return;
   tape.gain.setTargetAtTime(0, ac.currentTime, .7); song = null; next = ac.currentTime + 2.6;
 }
 export const playing = () => song;
+const pieces = () => (want2 === 'radio' ? STATIONS[station][2] : MOODS[want2]);
+export function tune(id) {
+  station = id; store.set('tertius.radio', id); if (off.music && id !== 'off') toggle('music'); sfx('tune'); if (!ac || want2 !== 'radio') return;
+  if (song) tape.gain.setTargetAtTime(0, ac.currentTime, .06); song = null; next = ac.currentTime + .7;
+}
 const INSTRUMENTS = {
   keys: (n, when, vol, len) => { tone(hz(n), { when, len, vol, out: tape, attack: .012, cut: 1300 }); tone(hz(n) * 2.004, { when, len: len * .45, vol: vol * .22, out: tape, attack: .006 }); tone(hz(n) * .998, { when, len, vol: vol * .4, type: 'triangle', out: tape, attack: .03, cut: 700 }); },
   vibes: (n, when, vol, len) => { tone(hz(n), { when, len: len * 1.3, vol: vol * 1.1, out: tape, attack: .004 }); tone(hz(n) * 4, { when, len: len * .3, vol: vol * .18, out: tape, attack: .002 }); tone(hz(n) * 1.003, { when, len: len * 1.2, vol: vol * .4, out: tape, attack: .02 }); },
@@ -100,6 +112,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 /** One bar of a song from time w. */
 function measure(o, c, w, beat, n) {
   const len = o.len || 4, L = beat * len, lead = INSTRUMENTS[o.lead], back = INSTRUMENTS[o.back || o.lead], bass = (f, at, l, vol = .3) => tone(hz(f), { when: w, at, len: l, vol, out: tape, attack: .025, cut: 320 }), brush = (at, vol, f = 5200, l = .06) => hiss({ when: w, at, len: l, vol, f, out: tape }), up = c.slice(1);
+  if (o.feel === 'count') { hiss({ when: w, len: L, attack: 2, vol: .05, f: 2400, q: .5, out: tape }); for (let i = 0; i < 13 + n % 2; i++) tone(hz(n % 2 ? 72 : 74), { when: w, at: 3 + i * 1.2, len: .22, vol: .07, out: tape, attack: .02 }); return; }
   if (o.back) up.forEach((x, i) => back(x, w + .02 * i, .07, L));
   if (o.feel === 'slow') { bass(c[0], 0, beat * 3.4); if (!o.back) up.forEach((x, i) => lead(x, w + .03 * i + R(0, .02), .085, L)); if (!o.back && Math.random() < .6) up.slice(1).forEach((x, i) => lead(x, w + beat * 2.5 + .02 * i, .04, beat * 1.8)); }
   if (o.feel === 'float') bass(c[0], 0, L * 1.1, .2);
@@ -118,7 +131,8 @@ function measure(o, c, w, beat, n) {
 function tick() {
   if (!ac || ac.state !== 'running' || off.music) { if (ac) next = Math.max(next, ac.currentTime + .3); return; }
   while (next < ac.currentTime + .8) {
-    if (!song) { const all = MOODS[want2], rest = all.filter((x) => x !== heard); song = heard = pick(rest.length ? rest : all); bars = SONGS[song].bars; step = 0; tape = ac.createGain(); tape.gain.value = 1; tape.connect(music); }
+    if (!song && !pieces().length) { next = ac.currentTime + 1; return; }
+    if (!song) { const all = pieces(), rest = all.filter((x) => x !== heard); song = heard = pick(rest.length ? rest : all); bars = SONGS[song].bars; step = 0; tape = ac.createGain(); tape.gain.value = 1; tape.connect(want2 === 'radio' ? speaker : music); }
     const o = SONGS[song], beat = 60 / o.bpm; measure(o, o.chords[step % o.chords.length], next, beat, step); next += beat * (o.len || 4); step++;
     if (step >= bars) { next += R(7, 14); song = null; }      // and then only the rain
   }

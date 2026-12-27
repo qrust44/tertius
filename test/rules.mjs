@@ -1,7 +1,9 @@
 // Walks every reachable state of every case and every verdict in it, then plays thousands of whole games. Run: npm test
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import cases from '../js/cases/index.js';
 import * as story from '../js/story.js';
+import * as paper from '../js/paper.js';
 import people from '../js/people.js';
 import * as R from '../js/rules.js';
 
@@ -9,7 +11,7 @@ import * as R from '../js/rules.js';
 let texts = 0;
 const pair = (o, path) => { assert.ok(o.en?.trim() && o.cs?.trim(), `missing language at ${path}`); texts++; const m = (s) => [...s.matchAll(/\[\[(\w+)\|/g)].map((x) => x[1]).join(), v = (s) => [...s.matchAll(/\{\w+\}/g)].map((x) => x[0]).sort().join(); assert.equal(m(o.en), m(o.cs), path); assert.equal(v(o.en), v(o.cs), path); };
 const walk = (o, path) => { if (!o || typeof o !== 'object') return; if ('en' in o || 'cs' in o) return pair(o, path); for (const k in o) walk(o[k], `${path}.${k}`); };
-cases.forEach((c) => walk(c, c.id)); walk(story, 'story'); walk(people, 'people');
+cases.forEach((c) => walk(c, c.id)); walk(story, 'story'); walk(paper, 'paper'); walk(people, 'people');
 
 const ONLY = process.argv[2], SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const total = { states: 0, ends: 0 };
@@ -47,25 +49,37 @@ for (const [n, cs] of cases.entries()) {
   total.states += seen.size;
 }
 // Whole games: random players, every one of them gets to an ending, and every ending can be reached.
-const ends = {}, commons = new Set(), fates = new Set(), parts = { you: {}, street: {}, power: {} }, whole = new Set(), things = new Set(); let turned = 0, broke = 0;
+const ends = {}, commons = new Set(), fates = new Set(), parts = { you: {}, street: {}, power: {} }, whole = new Set(), things = new Set(), printed = new Set(), aired = new Set(), said = new Set(); let looked = 0, otherwise = 0, turned = 0, broke = 0;
 if (!ONLY || ONLY === 'games') for (let g = 0; g < 6000; g++) {
   let s = R.newGame(g * 7919), r = 0; const rnd = (n) => Math.floor(R.roll(g, `p${r++}`) * n), style = g % 6;
   for (let step = 0; s.phase !== 'end'; step++) {
     assert.ok(step < 900, 'endless'); const cs = cases[s.n]; let a;
     if (s.phase === 'arrival' && s.n && story.BETWEEN[cases[s.n - 1].id] && cases[s.n - 1].day === cs.day) { const l = story.BETWEEN[cases[s.n - 1].id].filter((q) => R.on(s, q)); assert.ok(l.length >= 1, `nothing between ${cases[s.n - 1].id} and ${cs.id}`); l.forEach((q) => shots.add(q)); }
+    if (s.phase === 'arrival' && R.quoted(s, cases)) { const q = paper.QUOTED[cs.id]; assert.ok(q, `nobody quotes in ${cs.id}`); assert.ok(cs.arrival.some((x) => x.who === q.who && R.on(s, x))); said.add(cs.id); }
     if (s.phase === 'arrival') { const who = cs.arrival.filter((x) => R.on(s, x)); assert.ok(who.length >= 3 && who.length <= 7, `${cs.id}: ${who.length} lines`); for (const x of waits.keys()) if (R.on(s, x)) heard.add(x); R.office(s).things.forEach((x) => things.add(x)); assert.ok(R.questions(s, cs).length >= cs.seats.length - 1, `${cs.id}: nothing to ask`); }
-    if (s.phase === 'verdict') { const vs = [...R.verdicts(s, cs)], pick = () => vs[rnd(vs.length)]; let best = pick(); if (style < 4) for (let i = 0; i < 30; i++) { const v = pick(); if (R.reasoning({ ...s, verdict: v }, cs).points > R.reasoning({ ...s, verdict: best }, cs).points) best = v; } a = { t: 'verdict', ...best }; }
+    if (s.phase === 'verdict') { const l = paper.AIR[cs.id].find(([f]) => !f || R.on(s, { when: f })); assert.ok(l, cs.id); aired.add(l); const vs = [...R.verdicts(s, cs)], pick = () => vs[rnd(vs.length)]; let best = pick(); if (style < 4) for (let i = 0; i < 30; i++) { const v = pick(); if (R.reasoning({ ...s, verdict: v }, cs).points > R.reasoning({ ...s, verdict: best }, cs).points) best = v; } a = { t: 'verdict', ...best, ...(g % 3 ? { words: `case ${s.n}` } : {}) }; }
     else { let as = R.actions(s, cases); if (!(style === 5 && s.phase === 'arrival' && rnd(2))) as = as.filter((x) => x.t !== 'decline'); if (style === 3) as = as.filter((x) => x.t !== 'offer' || x.o === 'later'); if (style === 2) as = as.filter((x) => x.t !== 'offer' || x.o === 'tell'); const links = as.filter((x) => ['link', 'look', 'ask'].includes(x.t)); a = style < 4 && links.length && rnd(4) ? links[rnd(links.length)] : as[rnd(as.length)]; }
     s = R.act(s, a, cases); assert.ok(R.valid(JSON.parse(JSON.stringify(s)), cases)); if (s.phase === 'explain') turned++; if (s.result) s.result.events.forEach((e) => story.COMMON[e] && commons.add(e));
   }
   const f = R.fate(s); for (const k in f) parts[k][f[k]] = (parts[k][f[k]] || 0) + 1; whole.add(Object.values(f).join());
   assert.equal(s.log.length, cases.length); for (const l of s.log) { assert.ok(l.events.length); assert.equal(!l.verdict, l.declined); } const e = R.ending(s); ends[e] = (ends[e] || 0) + 1; if (s.money < 0) broke++;
+  for (const l of s.log) { const h = paper.HEADS[l.case].find(([e]) => l.events.includes(e)); assert.ok(h, `no headline: ${l.case} ${l.events}`); printed.add(h); }
+  // looking back: the same verdict again has to lead to the very same end, a different one to some end
+  if (g % 4 === 0) { const i = rnd(cases.length), old = s.log[i], same = (x) => JSON.stringify({ ...x, seen: 0 }), redo = (v) => { let b = R.act(R.rewind(s, i), old.declined ? { t: 'decline' } : { t: 'verdict', ...v }, cases); if (b.phase === 'explain') b = R.act(b, { t: 'explain', how: old.at.how || 'silent' }, cases); return R.onwards(b, s.log, cases); }, before = same(s);
+    { const e = redo(old.verdict); if (process.env.DIFF) e.log.forEach((l, j) => { for (const k in l) if (JSON.stringify(l[k]) !== JSON.stringify(s.log[j][k])) console.log(j, k, JSON.stringify(l[k]), JSON.stringify(s.log[j][k])); }); }
+    assert.equal(same(redo(old.verdict)), before, `game ${g}, case ${i}: the same verdict, another end`); if (!old.declined) { const b = R.rewind(s, i), vs = [...R.verdicts(b, cases[i])], e = redo(vs[rnd(vs.length)]); assert.equal(e.phase, 'end'); assert.equal(e.log.length, cases.length); if (same(e) !== before) otherwise++; } assert.equal(same(s), before); looked++; }
   for (const group of story.FATES) { const l = group.find(([f]) => R.on(s, { when: f })); if (l) fates.add(l[0]); }
 }
 if (!ONLY || ONLY === 'games') { for (const e in story.ENDINGS) assert.ok(ends[e] > 20, `ending ${e} is out of reach: ${JSON.stringify(ends)}`); for (const e in story.COMMON) assert.ok(commons.has(e), `${e} never happens`); for (const f of story.FATES.flat()) assert.ok(fates.has(f[0]), `fate ${f[0]} never happens`); assert.ok(turned > 1000);
+  for (const [k, l] of Object.entries(paper.HEADS)) for (const h of l) assert.ok(printed.has(h), `never printed: ${k} ${h[0]}`);
+  for (const [k, l] of Object.entries(paper.AIR)) for (const x of l) assert.ok(aired.has(x), `never on the air: ${k} ${x[0]}`);
+  assert.equal(said.size, Object.keys(paper.QUOTED).length); assert.ok(looked > 1000 && otherwise > looked * .5, `${otherwise} of ${looked}`);
   for (const [x, name] of waits) assert.ok(heard.has(x), `never heard: ${name}`);
   for (const [k, all] of [['street', story.STREETS], ['power', story.POWERS]]) for (const e in all) { assert.ok(parts[k][e] > 40, `${k} ${e}: ${JSON.stringify(parts[k])}`); assert.ok(story.FILMS[e] && story.LATER[e]); }
   for (const [k, l] of Object.entries(story.BETWEEN)) for (const q of l) assert.ok(shots.has(q), `never shown after ${k}: ${q.when} ${q.text?.en}`);
   for (const x of Object.keys(story.MORNING)) assert.ok(x === 'none' || things.has(x), `${x} never stands in the office`); assert.ok(whole.size > 60, `only ${whole.size} different endings`); }
+assert.equal(R.words('  a\n b '), 'a b.'); assert.equal(R.words('Why?'), 'Why?'); assert.equal(R.words(null), ''); assert.ok(R.words('ř'.repeat(300)).length <= R.WORDS + 1); assert.deepEqual(Object.keys(paper.SMALL).map(Number), [...new Set(cases.map((c) => c.day))]);
+{ const src = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'), map = src.slice(src.indexOf('mood(name ==='), src.indexOf("'end' ? 'end' : 'street')")), moods = readFileSync(new URL('../js/sound.js', import.meta.url), 'utf8').match(/const MOODS = \{(.*)\};/)[1];
+  const used = [...map.matchAll(/(?:\? |: |\()'(\w+)'/g)].map((m) => m[1]); assert.ok(used.length > 12); for (const m of used) assert.ok(new RegExp(`\\b${m}: `).test(moods), `no music for the mood ${m}`); }
 assert.throws(() => R.act(R.newGame(1), { t: 'verdict', coat: 'milo', loss: 'none', reason: 'proof' }, cases));
 console.log(`ok: ${texts} texts in both languages, ${cases.length} cases, ${total.states} states, ${total.ends} verdicts, endings ${JSON.stringify(ends)}, in debt ${broke}, ${whole.size} whole endings, ${JSON.stringify(parts)}`);

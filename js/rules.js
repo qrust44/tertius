@@ -36,6 +36,12 @@ export const doneToday = (s, cases) => cases.slice(0, s.n).filter((c) => c.day =
 /** An earlier verdict in a similar case that people will hold the arbiter to. */
 export const echo = (s, cs) => { const e = cs.echo && s.log.find((l) => l.case === cs.echo && l.p); return e && cs.reasons.some((r) => r.p === e.p) ? e : null; };
 
+/** A sentence of the player's own: one line, no longer than fits on a wall, always with a full stop. */
+export const WORDS = 90;
+export const words = (x) => { const w = typeof x === 'string' ? [...x.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, WORDS).join('').trim() : ''; return !w || /[.!?…]["“”'’‘)]?$/.test(w) ? w : `${w}.`; };
+/** The newest sentence of their own, for whoever comes in the morning; after the very first verdict already in the next case. */
+export const quoted = (s, cases) => (s.n === 1 || (s.n && cases[s.n]?.day !== cases[s.n - 1].day) ? [...s.log].reverse().find((l) => l.verdict?.words)?.verdict.words : '') || '';
+
 /** Every legal action except the many combinations of a verdict. */
 export function actions(s, cases) {
   const cs = cases[s.n], out = [];
@@ -73,7 +79,7 @@ export function act(state, a, cases) {
     case 'ask': s.asked.push(a.q); s.talk = a.q; break;
     case 'close': s.phase = cs.offer ? 'offer' : 'verdict'; break;
     case 'offer': s.offer = a.o; s.phase = 'verdict'; break;
-    case 'verdict': { s.verdict = v; const e = echo(s, cs); if (e && e.p !== principle(cs, v)) s.phase = 'explain'; else finish(s, cases, 'settle'); break; }
+    case 'verdict': { v.words = words(v.words); if (!v.words) delete v.words; s.verdict = v; const e = echo(s, cs); if (e && e.p !== principle(cs, v)) s.phase = 'explain'; else finish(s, cases, 'settle'); break; }
     case 'explain': finish(s, cases, 'settle', a.how); break;
     case 'next': s.n++; Object.assign(s, fresh()); if (!cases[s.n]) s.phase = 'end'; else if (cases[s.n].day !== cs.day) s.world = { theo: s.flags.theoOut ? 'dark' : 'lit', cafe: 'lit' }; break;
   }
@@ -106,7 +112,7 @@ function kit(s, cs, res) {
   return k;
 }
 function finish(s, cases, how, explained) {
-  const cs = cases[s.n], before = { money: s.money, trust: { ...s.trust } }, res = { events: [], income: 0, living: 0, vars: {}, overturned: false, declined: how === 'refuse' }, k = kit(s, cs, res);
+  const cs = cases[s.n], before = { money: s.money, trust: { ...s.trust } }, at = copy({ money: s.money, trust: s.trust, flags: s.flags, world: s.world, found: s.found, asked: s.asked, bought: s.bought, offer: s.offer, how: explained || null }), res = { events: [], income: 0, living: 0, vars: {}, overturned: false, declined: how === 'refuse' }, k = kit(s, cs, res);
   if (explained) {
     const e = echo(s, cs), good = explained === 'explain' && k.why.points >= 2; res.vars.old = e.case;
     k.ev(good ? 'turned-explained' : explained === 'explain' ? 'turned-weak' : 'turned'); k.move('people', good ? -1 : explained === 'explain' ? -5 : -9);
@@ -115,7 +121,7 @@ function finish(s, cases, how, explained) {
   if (lastOfDay(s, cases)) res.living = LIVING;
   s.money += res.income - res.living; res.before = before; res.why = k.why; s.result = res; s.phase = 'after';
   s.log.push({ case: cs.id, declined: res.declined, p: s.verdict ? principle(cs, s.verdict) : null, reason: s.verdict?.reason || null, overturned: res.overturned,
-    verdict: s.verdict, events: res.events, vars: res.vars });   // the last three are for the binder in the office
+    verdict: s.verdict, events: res.events, vars: res.vars, at });   // verdict, events and vars are for the binder in the office, at for looking back (rewind)
 }
 
 /** What stands in the office because of earlier verdicts. clips is the number of cuttings on the wall. */
@@ -145,6 +151,29 @@ export function ending(s) {
   if (s.money < 0) return 'broke';
   if (s.trust.people >= 76) return 'sought';
   return 'divided';
+}
+/** Looking back: the same city at the moment before verdict i. A case that was turned down opens with its file. */
+export function rewind(s, i) {
+  const { how: _, ...at } = copy(s.log[i].at);
+  return { ...copy(s), ...fresh(), ...at, n: i, log: copy(s.log.slice(0, i)), phase: s.log[i].declined ? 'file' : 'verdict' };
+}
+/** Plays the rest of the story the way it was played before (log), so that only what follows from the changed verdict is different. */
+export function onwards(state, log, cases) {
+  let s = act(state, { t: 'next' }, cases);
+  while (s.phase !== 'end') {
+    const l = log[s.n], cs = cases[s.n];
+    for (const id of l.at.bought) { const d = cs.documents.find((x) => x.id === id); if (on(s, d) && (!d.paid || d.paid <= s.money)) { s.bought.push(id); s.money -= d.paid || 0; } }
+    if (l.declined) s = act(s, { t: 'decline' }, cases);
+    else {
+      const m = marks(s, cs); s.found = l.at.found.filter((id) => { const x = cs.links.find((y) => y.id === id); return m.includes(x.a) && m.includes(x.b); });
+      s.asked = l.at.asked.filter((id) => { const q = cs.questions.find((x) => x.id === id); return on(s, q) && (!q.needs || s.found.includes(q.needs)); });
+      s.offer = l.at.offer; s.phase = 'verdict';
+      const v = { ...l.verdict }; for (const p of cs.parts) { const o = options(s, p); if (!o.some((x) => x.id === v[p.id])) v[p.id] = o[0].id; }
+      s = act(s, { t: 'verdict', ...v }, cases); if (s.phase === 'explain') s = act(s, { t: 'explain', how: l.at.how || 'explain' }, cases);
+    }
+    s = act(s, { t: 'next' }, cases);
+  }
+  return s;
 }
 export function valid(s, cases) {
   return !!s && s.v === SAVE_VERSION && PHASES.includes(s.phase) && Number.isInteger(s.n) && (s.phase === 'end' ? s.n === cases.length : !!cases[s.n])

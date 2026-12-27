@@ -94,4 +94,20 @@ def binder():
     o,x,y,e=sheet(60,60,BONE);specks(o,e,16,PAPER,.03,3);o[:,:20]=(24,24,28,255);q=np.random.RandomState(4).uniform(0,1,(60,60))<.12;o[q&(x<11)]=ASH;o[(x==3)&(y>1)&(y<58)]=STONE;o[:,11:20]=PAPER;o[:,11]=DUST;o[(x==19)&(y%4<2)]=DUST;o[:3]=o[57:]=(24,24,28,255);o[:,57:]=(24,24,28,255);o[3,11:57]=DUST;o[56,11:57]=STONE;o[3:57,56]=DUST
     for y0 in(10,44):o[y0:y0+5,13:17]=SOOT;o[y0+1:y0+4,6:16]=STONE;o[y0+1,6:16]=BONE;o[y0+2,6:16]=DUST
     o[e==0]=SOOT;corners(o,1);return done(o)
-CARDS={"binder":binder,"bubble":bubble,"slate":slate,"tip":tip,"leaf":leaf,"index":index,"tab":tab,"field":field,"field-on":lambda:field(True),"tick":tick,"frame":frame,"scrap":scrap,"tag":tag,"weave":weave,"post":post,"tail":tail,"panel":panel}
+def radio():
+    """The office radio, off and on: two speakers, a dial in the middle, a handle and an aerial. Only the needle is red."""
+    n=52;o=np.zeros((30,n*2,4),np.uint8);y,x=np.mgrid[0:30,0:n]
+    for k in(0,1):
+        r=np.zeros((30,n,4),np.uint8);r[3:5,9:43]=STONE;r[3:9,9:11]=STONE;r[3:9,41:43]=STONE;r[3,9:43]=DUST
+        for i in range(9):r[8-i,44+i//2]=DUST
+        r[8:29,1:51]=(34,34,40,255);r[8,1:51]=STONE;r[9,2:50]=ASH;r[28,1:51]=SOOT;r[8:29,1]=STONE;r[8:29,50]=SOOT;r[29,4:9]=r[29,43:48]=SOOT
+        for c in(10,41):
+            d=np.hypot(x-c,y-19);r[d<8.2]=SOOT;r[(d<7.6)&(d>6.4)]=STONE;r[(d<6.4)&((x+y)%2==0)]=ASH;r[(d<3)]=STONE if k else ASH;r[(d<1.5)]=DUST if k else STONE
+        r[11:18,19:33]=SOOT;r[12:17,20:32]=BONE if k else(58,56,55,255)
+        for i in range(20,32,2):r[12:14 if i%4 else 15,i]=STONE if k else SOOT
+        r[12:17,27]=RED if k else RED2
+        for i in range(4):r[21:24,20+i*3:22+i*3]=DUST if i!=1 else(BONE if k else DUST)
+        r[24,20:31]=SOOT;r[20,20+3:22+3]=(BONE if k else DUST)
+        r[26,20:32]=ASH;o[:,k*n:k*n+n]=r
+    return done(o)
+CARDS={"radio":radio,"binder":binder,"bubble":bubble,"slate":slate,"tip":tip,"leaf":leaf,"index":index,"tab":tab,"field":field,"field-on":lambda:field(True),"tick":tick,"frame":frame,"scrap":scrap,"tag":tag,"weave":weave,"post":post,"tail":tail,"panel":panel}
