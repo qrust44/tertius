@@ -3,10 +3,10 @@ from multiprocessing import Pool
 from pathlib import Path
 import sys
 from PIL import Image
-from room import back,front
+from room import back,front,desk,paper,photo
 from things import candles,flames,button
 from portraits import sheet
-from scenes import street,city,hands,seal
+from scenes import street,city,seal
 from logo import wordmark
 OUT=Path(__file__).resolve().parents[2]/"img"
 SITTERS={"theo":("calm","nervous","angry"),"iris":("calm","nervous","caught","angry"),"magnus":("calm",)}
@@ -18,12 +18,11 @@ if __name__=="__main__":
         with Pool() as pool:
             for who,moods in SITTERS.items():
                 for m in moods:save(sheet(pool,who,m),f"{who}-{m}")
-            for i,h in enumerate(pool.map(hands,(0.,.5,1.))):save(h,f"hands-{i}")
     if "scenes" in what:
         for t in("lit","dark","guards"):
             if t!="guards":
                 for c in("lit","dark"):save(street(theo=t,cafe=c),f"street-{t}-{c}")
-        save(city(),"city-night");save(city(True),"city-day");save(back(),"room-back");save(front(),"room-front");save(button(),"phone");save(candles(),"candle");save(candles(40,40,22,1.02,False),"candle-top");save(flames(11),"flame");save(flames(19),"flame-logo")
+        save(city(),"city-night");save(city(True),"city-day");save(back(),"room-back");save(front(),"room-front");save(front(False),"room-call");save(desk(),"desk");save(paper(),"paper");save(photo(),"photo");save(button(),"phone");save(candles(),"candle");save(candles(40,40,22,1.02,False),"candle-top");save(flames(11),"flame");save(flames(19),"flame-logo")
         save(wordmark(),"wordmark")
         s=seal();save(s,"seal")
         for n in(32,180,192,512):

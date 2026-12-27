@@ -15,9 +15,9 @@ export const rain = () => (now ? now.rain * (.62 + .38 * Math.sin(t / (FPS * 23)
 
 /** next: { kind, who, mood, theo, cafe, day, title, rain, wax, label }. wax is how much of the candle is left, 0 to 3. */
 export async function show(next) {
-  const files = next.kind === 'room' ? ['room-back', 'room-front', `${next.who}-${next.mood}`, 'candle', 'flame'] : next.kind === 'desk' ? ['hands-0', 'hands-1', 'hands-2', 'candle-top', 'flame'] : [next.day ? 'city-day' : 'city-night', `street-${next.theo}-${next.cafe}`];
+  const files = next.kind === 'room' ? ['room-back', next.who ? 'room-front' : 'room-call', 'candle', 'flame', ...(next.who ? [`${next.who}-${next.mood}`] : [])] : next.kind === 'desk' ? ['desk', 'candle-top', 'flame'] : [next.day ? 'city-day' : 'city-night', `street-${next.theo}-${next.cafe}`];
   const want = next, imgs = await Promise.all((last = files).map(load)); if (last !== files) return;
-  const enters = want.kind === 'room' && (now?.kind !== 'room' || now.who !== want.who), same = now?.kind === want.kind && !!now?.title === !!want.title;
+  const enters = want.kind === 'room' && want.who && (now?.kind !== 'room' || now.who !== want.who), same = now?.kind === want.kind && !!now?.title === !!want.title;
   if (enters) { since = 0; on.event('steps'); } if (!same) { drops = []; puffs = []; folk = []; places(); }
   now = { ...want, talk: false }; pic = imgs; el.setAttribute('aria-label', now.label); frame(); if (!timer) loop();
 }
@@ -140,7 +140,7 @@ function street() {
 const SWAY = [0, 1, 2, 3, 2, 1], WINDOW = [44, 12, 80, 88];
 let blink = 0;
 function room() {
-  const [back, front, sheet, stub, fire] = pic;
+  const [back, front, stub, fire, sheet] = pic;
   if (cam.y < 0) for (let y = -8; y > cam.y - 8; y -= 8) g.drawImage(back, 0, 0, 400, 8, 0, y, 400, 8);
   g.drawImage(back, 0, 0);
   if (cam.x < 0) g.drawImage(back, 0, 0, 40, 180, -40, 0, 40, 180);
@@ -157,7 +157,7 @@ function room() {
   if (blink > 0) blink--; else if (rnd() < 1 / (FPS * 3.4)) blink = 2;
   const IN = 13, e = calm.matches ? 1 : Math.min(1, since / IN), x = 116 + Math.round((1 - e) * (1 - e) * 190), y = e < 1 ? [0, 1, 2, 1][since % 4] : (t / 18 | 0) % 2;
   const col = calm.matches ? 1 : SWAY[(t / 7 | 0) % 6], row = blink ? 3 : now.talk && e === 1 ? [1, 2, 1, 0, 2, 1, 0][(t * 5 + (t >> 2)) % 7] : 0;
-  g.drawImage(sheet, col * 140, row * 132, 140, 132, x, y, 140, 132);
+  if (sheet) g.drawImage(sheet, col * 140, row * 132, 140, 132, x, y, 140, 132);
   g.drawImage(front, 0, 0); if (cam.x < 0) g.drawImage(front, 0, 130, 40, 50, -40, 130, 40, 50);
   const end = cam.y + cam.h; for (let y0 = 180; y0 < end; y0 += 24) g.drawImage(front, 0, 156, 400, 24, 0, y0, 400, 24);
   if (cam.x < 0) for (let y0 = 180; y0 < end; y0 += 24) g.drawImage(front, 0, 156, 40, 24, -40, y0, 40, 24);
@@ -178,10 +178,11 @@ function candle(stub, fire, x, y, w, h) {
 
 /* ---- the desk from above ---- */
 function desk() {
-  const tap = t % 90; const f = calm.matches ? 0 : tap < 16 ? [0, 1, 2, 1][(tap >> 1) % 4] : t % 140 > 128 ? 1 : 0, img = pic[f], end = cam.y + cam.h;
-  g.drawImage(img, 0, 0); for (let y = 180; y < end; y += 40) g.drawImage(img, 0, 140, 320, 40, 0, y, 320, 40);
-  if (cam.x < 0) { g.drawImage(img, 0, 0, 40, 180, -40, 0, 40, 180); g.drawImage(img, 280, 0, 40, 180, 320, 0, 40, 180); }
-  candle(pic[3], pic[4], 269, 40, 40, 40);
+  const [img, stub, fire] = pic, end = cam.y + cam.h;
+  g.drawImage(img, 0, 0); for (let y = 180; y < end; y += 46) g.drawImage(img, 0, 134, 320, 46, 0, y, 320, 46);
+  if (cam.x < 0) { g.drawImage(img, 0, 0, 14, 180, -14, 0, 14, 180); g.drawImage(img, 306, 0, 14, 180, 320, 0, 14, 180); }
+  if (t % 9 === 0) puffs.push({ x: 109 + rnd(4), y: 12, a: 0, life: 20, c: G[3] }); puffs = puffs.filter((p) => p.a++ < p.life); drawSmoke();
+  candle(stub, fire, 269, 40, 40, 40);
   // a moth goes round the lamp, its shadow is bigger than the moth
   const u = t / 13, x = 164 + Math.cos(u) * 58 + Math.sin(u * 2.7) * 16, y = 96 + Math.sin(u * 1.3) * 26, w = t % 2; box(x + 5, y + 7, 4, 2, G[0]); box(x - w, y, 3 + 2 * w, 1, G[3]); box(x + 1, y - 1, 1, 3, G[4]);
 }

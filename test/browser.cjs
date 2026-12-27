@@ -14,14 +14,14 @@ const ONLY = process.argv[2];   // node test/browser.cjs [sound|desktop|laptop|s
   // sound: every noise, the rain and the music really come out, and none of them is painfully loud
   const listen = async () => {
     const p = await (await b.newContext()).newPage(); await p.addInitScript(() => { const c = DynamicsCompressorNode.prototype.connect; DynamicsCompressorNode.prototype.connect = function (to) { const a = this.context.createAnalyser(); a.fftSize = 32768; c.call(this, a); window.ear = a; return c.call(this, to); }; localStorage.setItem('tertius.music', 'off'); });
-    await p.goto(url); await p.mouse.click(5, 300); const names = ['voice', 'click', 'paper', 'pencil', 'stamp', 'coin', 'steps', 'ring', 'pickup', 'train', 'thunder', 'van'];
+    await p.goto(url); await p.mouse.click(5, 300); const names = ['voice', 'click', 'slide', 'hangup', 'paper', 'pencil', 'stamp', 'coin', 'steps', 'ring', 'pickup', 'train', 'thunder', 'van'];
     const loud = (f, ms) => p.evaluate(async ([f, ms]) => { const m = await import('/js/sound.js'); if (f === 'rain') m.weather(1, false); else { m.weather(0, true); if (f === 'music') m.toggle('music'); else m.sfx(f, 'iris'); } await new Promise((r) => setTimeout(r, ms)); const d = new Float32Array(window.ear.fftSize); window.ear.getFloatTimeDomainData(d); return Math.max(...d.map(Math.abs)); }, [f, ms]);
     await p.evaluate(() => { for (let i = 0; i < 9999; i++) clearInterval(i); });
     const v = {}; await loud('none', 4000); v.silence = await loud('none', 200); for (const n of names) { v[n] = await loud(n, ['train', 'thunder', 'van'].includes(n) ? 1900 : 420); await p.waitForTimeout(n === 'train' ? 5000 : n === 'thunder' ? 3500 : 700); } v.rain = await loud('rain', 2500);
     if (SHOTS) console.log(JSON.stringify(v, (k, x) => (typeof x === 'number' ? +x.toFixed(3) : x))); for (const n of [...names, 'rain']) assert.ok(v[n] > .008 && v[n] < 1, `sound ${n}: ${v[n]}`);
     const q = await (await b.newContext({ reducedMotion: 'reduce' })).newPage(); await q.goto(url); await q.waitForTimeout(1200); const shot = () => q.evaluate(() => document.getElementById('scene').toDataURL()); const one = await shot(); await q.waitForTimeout(500); assert.equal(await shot(), one, 'reduced motion: the picture stands still');
     // offline after the first visit
-    const o = await b.newContext(), w = await o.newPage(); await w.goto(url); await w.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; }); await w.waitForTimeout(800); await o.setOffline(true); await w.reload(); await w.locator('[data-k=new]').click(); await w.locator('[data-k=next]').waitFor();
+    const o = await b.newContext(), w = await o.newPage(); await w.goto(url); await w.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; }); await w.waitForTimeout(800); await o.setOffline(true); await w.reload(); await w.locator('[data-k=new]').click(); await w.locator('[data-k=say]').waitFor();
   };
   // a phone gets a note, not the game
   const phone = async () => {
@@ -33,7 +33,7 @@ const ONLY = process.argv[2];   // node test/browser.cjs [sound|desktop|laptop|s
     if (ONLY && ONLY !== name) return;
     const x = await b.newContext({ viewport, locale, deviceScaleFactor: dpr, hasTouch: false }), p = await x.newPage(), bad = [];
     p.on('pageerror', (e) => bad.push(String(e))); p.on('console', (m) => m.type() === 'error' && bad.push(m.text())); p.on('response', (r) => r.status() >= 400 && bad.push(r.url()));
-    const k = (id) => p.locator(`[data-k="${id}"]`).first().click(); let n = 0;
+    const k = async (id) => { await p.locator(`[data-k="${id}"]`).first().click(); await p.waitForFunction(() => !document.querySelector('.sent')); }; let n = 0;
     const look = async (id) => {
       await p.waitForTimeout(260);
       const o = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, cut: [...document.querySelectorAll('button,p,h1,h2,h3,dt,dd,blockquote')].filter((e) => !e.matches('.vh') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && e.clientWidth).map((e) => e.textContent.slice(0, 40)), small: [...document.querySelectorAll('button')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.height < 30; }).map((e) => e.textContent) }));
@@ -49,7 +49,7 @@ const ONLY = process.argv[2];   // node test/browser.cjs [sound|desktop|laptop|s
     assert.deepEqual(await p.locator('.langs button').allTextContents(), ['EN', 'CS']);
     if (name === 'desktop') { await p.waitForTimeout(31000); await look('title-end'); }
     await k('support'); await look('support'); await k('shut'); await k('toggle:music'); assert.equal(await p.getAttribute('[data-k="toggle:music"]', 'aria-pressed'), 'false'); await k('toggle:music');
-    await k('new'); await p.waitForTimeout(1600); await look('arrival'); await alive('arrival'); for (let i = 0; i < 4; i++) await k('next'); await all(); await look('terms'); await k('accept'); await p.waitForTimeout(700); await look('file'); await alive('file');
+    await k('new'); await p.locator('[data-k=say]').waitFor(); await all(); await look('call'); await alive('call'); for (let i = 0; i < 6; i++) await k('say'); await p.locator('[data-k=next]').waitFor(); await p.waitForTimeout(1600); await look('arrival'); await alive('arrival'); for (let i = 0; i < 4; i++) await k('next'); await all(); await look('terms'); await k('decline'); await k('shut'); await p.waitForTimeout(300); assert.equal(await p.locator('[data-k=accept]').evaluate((e) => getComputedStyle(e).opacity), '1', 'slips come back after No'); await k('accept'); await p.waitForTimeout(700); await look('file'); await alive('file');
     await k('mark:stall'); await k('mark:door'); await k('mark:stall'); await k('mark:lines'); await k('mark:door'); await k('mark:bumper'); await k('buy'); await k('mark:nostop'); await k('mark:stopped'); await k('mark:stall'); await k('mark:van'); await look('linked');
     await p.reload(); await k('continue'); assert.equal(await p.locator('.found li').count(), 4, 'save and load');
     await k('go:hearing'); await all(); await look('hearing'); await k('ask:i-door'); await p.waitForTimeout(2200); await look('caught'); await k('then'); await p.waitForTimeout(1800); await look('butts-in'); await k('heard'); await k('go:file'); await k('go:hearing'); await k('turn'); await look('theo'); await k('ask:t-stop'); await k('then'); await k('heard'); await k('turn'); await k('ask:i-van'); await k('then'); await k('heard'); await all(); await look('hearing-end');
@@ -59,11 +59,11 @@ const ONLY = process.argv[2];   // node test/browser.cjs [sound|desktop|laptop|s
     await post(); await look('ledger'); await k('menu'); await k('lang:en'); await look('menu'); await k('shut'); assert.equal(await p.getAttribute('html', 'lang'), 'en');
     // the same with the keyboard only
     const key = (x) => p.keyboard.press(x);
-    await k('home'); await k('restart'); await k('yes'); for (let i = 0; i < 20 && await p.locator('[data-k=next]').count(); i++) await key('Enter'); await key('1'); await p.locator('[data-k="go:hearing"]').waitFor(); await key('1'); await p.locator('[data-k="ask:i-when"]').focus(); await key('Enter'); for (const x of ['then', 'heard']) { await p.locator(`[data-k=${x}]`).waitFor(); await key('1'); }
+    await k('home'); await k('restart'); await k('yes'); await p.locator('[data-k=skip]').waitFor(); await k('skip'); for (let i = 0; i < 40 && await p.locator('[data-k=next]').count(); i++) { await key('Enter'); await p.waitForTimeout(120); } await key('1'); await p.locator('[data-k="go:hearing"]').waitFor(); await key('1'); await p.locator('[data-k="ask:i-when"]').focus(); await key('Enter'); for (const x of ['then', 'heard']) { await p.locator(`[data-k=${x}]`).waitFor(); await key('1'); }
     await k('close'); await key('2'); await p.locator('.verdict').waitFor(); assert.equal(await p.evaluate(() => document.activeElement.tagName), 'H1');
     for (let i = 0; i < 60 && !(await p.locator('.letter').count()); i++) { await key('Tab'); const id = await p.evaluate(() => document.activeElement?.dataset?.k || ''); if (/^(set:share:50|set:damage:18000|set:duty:pay|set:reason:rule)$/.test(id)) await key('Space'); if (id === 'seal') { await key('Enter'); await p.waitForTimeout(800); } }
     assert.ok(await p.locator('.letter').count(), 'keyboard only'); for (let i = 0; i < 30 && !(await p.locator('.ledger').count()); i++) await key('Enter');
-    await k('new'); for (let i = 0; i < 4; i++) await k('next'); await k('decline'); await k('yes'); await p.waitForSelector('.letter'); await post(); await look('declined');
+    await k('retry'); for (let i = 0; i < 4; i++) await k('next'); await k('decline'); await k('yes'); await p.waitForSelector('.letter'); await post(); await look('declined');
     assert.deepEqual(bad, [], name); await x.close();
   };
   await Promise.all([ONLY && ONLY !== 'sound' ? 0 : listen(), run('desktop', { width: 1440, height: 900 }, 'cs-CZ', 1), run('laptop', { width: 1280, height: 720 }, 'en-GB', 1), run('small', { width: 760, height: 700 }, 'cs-CZ', 1), ONLY && ONLY !== 'phone' ? 0 : phone()]);

@@ -29,7 +29,7 @@ def shoot(D,w,h,cx,cy,sc,pitch=.32,light=(-3.2,2.6,2.6),k=1.15,amb=.10,shadow=Tr
         from lib import bayer
         a=(~hit)&(yy>=edge)&(q<.75)&((1-q)>bayer(w,h)*1.1);o[a]=(11,11,13,255)
     return Image.fromarray(o)
-def phone(p,lift=0.,a=.42):
+def phone(p,lift=0.,a=.42,hook=True):
     """A 1990s push-button desk phone with a coiled cord."""
     q=turn(p,a);x,y,z=q[...,0],q[...,1],q[...,2]
     top=.30-.20*(z+.55)/1.25   # the face slopes down to the person who dials
@@ -42,8 +42,9 @@ def phone(p,lift=0.,a=.42):
     lab=(np.abs(x-.48)<.10)&(np.abs(z-.30)<.22)&(np.abs(y-top)<.05)
     al=np.where(key,1.25,np.where(pad,.18,np.where(lab,1.0,.54)));zn=np.where(key|lab,0,1)
     c=np.full(x.shape,9.)
-    for i in range(9):c=np.minimum(c,np.linalg.norm(q-V(-.80-.045*i,.06+.02*(i%2),-.10+.10*i-.004*i*i),axis=-1)-.055)
-    return[(body,al,zn),(rest,.5,1),(hs,.64,1),(c,.5,1)]
+    for i in range(9 if hook else 0):c=np.minimum(c,np.linalg.norm(q-V(-.80-.045*i,.06+.02*(i%2),-.10+.10*i-.004*i*i),axis=-1)-.055)
+    for i in range(0 if hook else 46):c=np.minimum(c,np.linalg.norm(q-V(-.86+.075*max(0,i-7),.06+.02*(i%2),-.10+.11*i),axis=-1)-.055)   # off the hook the cord runs to the player
+    return[(body,al,zn),(rest,.5,1),(c,.5,1)]+([(hs,.64,1)] if hook else [])
 def mug(p):
     q=turn(p,-.5);x,y,z=q[...,0],q[...,1],q[...,2];b=cyl(q,(0,.42,0),.34,.42,.05);b=np.maximum(b,-cyl(q,(0,.62,0),.275,.52,.03))
     r=np.hypot(np.hypot(x-.36,(y-.42)*.85)-.22,z)-.055;r=np.maximum(r,-(np.hypot(x,z)-.32))
@@ -62,6 +63,19 @@ def wax(p,h,seed=3):
 def candle(h):
     lit=lambda p:np.clip(.52+.42*np.exp(-((h-p[...,1])/.18)**2),0,1.5)   # the flame shines through the top
     return lambda p:[(wax(p,h),lit(p),1),(cap(p,(0,h-.08,0),(.01,h+.10,0),.022,.018),.05,0)]
+def stamp(p):
+    """The seal: a turned wooden handle on a brass foot, and a red ink pad."""
+    y=p[...,1];b=cyl(p,(0,.12,0),.34,.12,.04);b2=smin(cap(p,(0,.2,0),(0,.75,0),.12,.09),ell(p,(0,1.0,0),(.22,.26,.22)),.12)
+    q=turn(p-V(-1.05,0,.5),.3);t=box(q,(0,.08,0),(.42,.09,.32),.04);pad=box(q,(0,.16,0),(.34,.04,.24),.02)
+    return[(b,.8,0),(b2,.34,0),(t,.40,0),(pad,.45,1)]
+def pen(p):
+    x=p[...,0];b=cap(p,(-1.,.09,0),(.75,.09,0),.085,.085);n=cap(p,(.75,.09,0),(1.05,.07,0),.07,.015);c=cap(p,(-.95,.19,0),(-.35,.18,0),.025,.025)
+    return[(b,np.where(np.abs(x+.15)<.05,.9,.16),0),(n,1.,0),(c,1.,0)]
+def pile(p):
+    """Older files, tied with a string. This desk had an owner before you."""
+    o=[]
+    for i,(a,al) in enumerate(((.10,.40),(-.06,.55),(.03,.36),(-.12,.52))):q=turn(p,a);o.append((box(q,(.02*i,.07+.13*i,0),(1.0,.055,1.35),.02),al,0))
+    q=turn(p,-.12);y=q[...,1];o.append((np.minimum(box(q,(0,.28,0),(1.04,.32,.03),.01),box(q,(.1,.28,0),(.03,.32,1.39),.01)),.22,0));o.append((box(q,(-.25,.535,-.75),(.45,.02,.22),.01),1.15,0));return o
 def lamp(p):
     y=p[...,1];r=np.hypot(p[...,0],p[...,2]);base=cyl(p,(0,.05,0),.62,.05,.04);base=smin(base,ell(p,(0,.08,0),(.22,.12,.22)),.08)
     pole=np.maximum(r-.075,np.abs(y-1.5)-1.45);t=np.clip((y-2.42)/.85,0,1);R=1.12-.62*t;sh=np.maximum(np.abs(r-R)*.8-.035,np.abs(y-2.84)-.42)

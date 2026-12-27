@@ -34,10 +34,13 @@ function hiss(o = {}) {
 }
 
 /* ---- noises ---- */
-const VOICE = { iris: 235, theo: 150, magnus: 98, passer: 180, ironhold: 105, sureguard: 128 };
+const VOICE = { iris: 235, theo: 150, magnus: 98, silas: 112, passer: 180, ironhold: 105, sureguard: 128 };
 const NOISES = {
   voice: (who) => { const f = (VOICE[who] || 150) * R(.9, 1.14); tone(f, { to: f * R(.86, 1.06), len: .085, vol: .11, type: 'triangle', cut: 900 }); },
   click: () => { hiss({ len: .03, vol: .25, f: 3200 }); tone(420, { to: 180, len: .035, vol: .05 }); },
+  touch: () => hiss({ len: .05, vol: .035, f: 4200, to: 3000 }),
+  slide: () => { hiss({ len: .2, attack: .05, vol: .2, f: 1500, to: 3800, q: .7 }); hiss({ at: .17, len: .04, vol: .18, f: 900 }); },
+  hangup: () => { hiss({ len: .05, vol: .5, f: 900 }); tone(150, { to: 70, len: .09, vol: .35 }); tone(1500, { at: .03, len: .3, vol: .02, type: 'triangle' }); },
   paper: () => { for (let i = 0; i < 4; i++) hiss({ at: i * .05 + R(0, .03), len: R(.05, .13), vol: R(.12, .28), f: R(2500, 5200), to: R(1800, 4200), q: .6 }); },
   pencil: () => { for (let i = 0; i < 3; i++) hiss({ at: i * .07, len: .06, vol: .16, f: 3800 + i * 500, q: 2.5 }); },
   stamp: () => { tone(120, { to: 38, len: .28, vol: .9 }); hiss({ len: .07, vol: .9, f: 500, q: .5 }); hiss({ at: .3, len: .25, vol: .1, f: 2600, to: 900 }); tone(62, { at: .02, len: .4, vol: .3 }); },

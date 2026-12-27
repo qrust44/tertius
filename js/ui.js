@@ -1,5 +1,5 @@
 // Words of the interface. English first, Czech second.
-export const VERSION = '0.2.1';
+export const VERSION = '0.3.0';
 export const T = {
   pcOnly: ['Tertius is played on a computer.', 'Tertius se hraje na počítači.'], pcWhy: ['Send yourself the link and open it there. The arbiter’s desk won’t fit on a small screen.', 'Pošli si odkaz a otevři ho tam. Stůl rozhodce se na malou obrazovku nevejde.'], send: ['Send the link', 'Poslat odkaz'],
   start: ['Pick up the phone', 'Zvednout telefon'], resume: ['Back to the case', 'Zpátky k případu'], music: ['Music', 'Hudba'], sound: ['Sounds', 'Zvuky'], on: ['on', 'zapnutá'], off: ['off', 'vypnutá'], on2: ['on', 'zapnuté'], off2: ['off', 'vypnuté'], cont: ['Continue', 'Pokračovat'], again: ['Start over', 'Začít znovu'],
@@ -7,6 +7,7 @@ export const T = {
   accept: ['Take the case', 'Vzít případ'], decline: ['Turn the case down', 'Odmítnout případ'],
   declineAsk: ['Turn this case down? They will settle it some other way.', 'Opravdu případ odmítnout? Vyřeší si to jinak.'],
   againAsk: ['Start over? The current game will be lost.', 'Začít znovu? Rozehraná hra se ztratí.'], yes: ['Yes', 'Ano'], no: ['No, go back', 'Ne, zpět'],
+  skip: ['Skip the call', 'Přeskočit hovor'], phoneCall: ['A phone call', 'Telefonát'],
   file: ['The file', 'Spis'], fileHelp: ['Tap two underlined places that don’t fit together. Each contradiction opens a new question.', 'Klepni na dvě podtržená místa, která k sobě nesedí. Každý rozpor otevře novou otázku.'],
   picked: ['Marked. Now the second place.', 'Označeno. Teď druhé místo.'], found: ['Contradiction', 'Rozpor'], buy: ['Buy the recording for 600', 'Koupit záznam za 600'],
   toHearing: ['Question them', 'Vyslechnout strany'], toFile: ['Back to the file', 'Zpátky ke spisu'], hearing: ['Hearing', 'Výslech'],
@@ -28,6 +29,7 @@ export const T = {
   sLibera: ['Pay by card. Liberapay is open source and takes no cut of its own.', 'Platba kartou. Liberapay je open source a nebere si vlastní provizi.'], sLiberaB: ['♥ Donate', '♥ Přispět'],
   sBtc: ['On-chain, native SegWit address.', 'Přímo na blockchainu (on-chain), nativní SegWit adresa.'], sLn: ['A reusable Lightning offer. Fast and cheap.', 'Opakovaně použitelná platební nabídka (offer) přes Lightning. Rychlé a levné.'],
   sXmr: ['Private by default: amounts and addresses stay hidden.', 'Soukromé už z principu: částky i adresy zůstanou skryté.'], copy: ['Copy', 'Kopírovat'], copied: ['Copied', 'Zkopírováno'],
-  scTitle: ['A rainy street at night. Two people argue over two crashed cars, vans of two agencies arrive. The arbiter’s office is lit upstairs.', 'Noční ulice v dešti. Dva lidé se hádají u nabouraných aut, přijíždějí dodávky dvou agentur. V patře svítí kancelář rozhodce.'], scAfter: ['The street the next morning.', 'Ulice druhý den ráno.'], scDesk: ['The desk from above. Theo’s hands lie still, Iris’s fingers are clenched.', 'Stůl shora. Theovy ruce leží klidně, Irisiny prsty jsou skrčené.'], scLamp: ['{n} across the desk, half of the face in lamplight.', '{n} naproti přes stůl, půl tváře ve světle lampy.'],
+  scTitle: ['A rainy street at night. Two people argue over two crashed cars, vans of two agencies arrive. The arbiter’s office is lit upstairs.', 'Noční ulice v dešti. Dva lidé se hádají u nabouraných aut, přijíždějí dodávky dvou agentur. V patře svítí kancelář rozhodce.'], scAfter: ['The street the next morning.', 'Ulice druhý den ráno.'], scDesk: ['The desk from above by candlelight: a phone, a mug, a pen, a seal and a pile of old files.', 'Stůl shora ve světle svíčky: telefon, hrnek, pero, pečetidlo a hromádka starých spisů.'], scLamp: ['{n} across the desk, half of the face in lamplight.', '{n} naproti přes stůl, půl tváře ve světle lampy.'],
+  scEmpty: ['The office at night, the red phone is off the hook.', 'Kancelář v noci, červený telefon je zvednutý.'],
   scGuards: ['The street in the morning rain. Two Ironhold people stand at Theo’s door.', 'Ulice v ranním dešti. U Theových dveří stojí dva lidé z Ironholdu.'],
 };
