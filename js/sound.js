@@ -106,6 +106,13 @@ const NOISES = {
   leaves: () => { for (let i = 0; i < 6; i++) hiss({ at: i * .11 + R(0, .06), len: .09, vol: .05, f: R(2800, 5200), q: 1 }); },
   neighbour: () => { for (let i = 0; i < 4; i++) tone(74, { to: 48, at: i * .52, len: .1, vol: .08 }); },
   hush: () => { rainGain.gain.cancelScheduledValues(ac.currentTime); rainGain.gain.setTargetAtTime(0, ac.currentTime, .09); tone(55, { len: 2.4, attack: .5, vol: .16 }); setTimeout(() => weather(want.rain, want.inside), 1500); },
+  // the nights: a match, a flame that goes out, a fuse, a cup, somebody small and offended
+  match: () => { hiss({ len: .09, vol: .3, f: 2600, to: 5200, q: 1.5 }); hiss({ at: .08, len: .5, attack: .04, vol: .16, f: 1500, to: 700, q: .6 }); },
+  puff: () => { hiss({ len: .35, attack: .03, vol: .3, f: 900, to: 260, q: .6 }); hiss({ at: .3, len: .5, vol: .04, f: 4200, q: 2 }); },
+  spark: () => { for (let i = 0; i < 6; i++) hiss({ at: i * .045 + R(0, .03), len: .03, vol: R(.12, .3), f: R(2500, 6000), q: 1 }); tone(100, { len: .4, vol: .12, type: 'sawtooth', cut: 500 }); },
+  screw: () => { for (let i = 0; i < 4; i++) hiss({ at: i * .13, len: .09, vol: .13, f: 1300 + i * 160, q: 8 }); tone(1250, { at: .55, len: .12, vol: .05, type: 'triangle' }); },
+  cup: () => { tone(1420, { len: .12, vol: .04, type: 'triangle' }); tone(2350, { len: .07, vol: .02 }); hiss({ len: .03, vol: .06, f: 3000 }); },
+  cat: () => { tone(420, { to: 760, len: .22, attack: .05, vol: .09, type: 'sawtooth', cut: 1700 }); tone(760, { to: 380, at: .2, len: .42, vol: .09, type: 'sawtooth', cut: 1400 }); for (let i = 0; i < 5; i++) hiss({ at: .7 + i * .1, len: .03, vol: .07, f: 700 }); },
   van: () => { hiss({ len: 2, attack: .9, vol: .3, f: 180, to: 300, q: 1.2 }); tone(48, { to: 70, len: 1.8, attack: .7, vol: .16, type: 'sawtooth', cut: 260 }); hiss({ at: 1.5, len: .35, vol: .06, f: 2600, to: 1900, q: 9 }); },
 };
 const tread = (at, v) => { tone(96, { to: 46, at, len: .12, vol: v }); hiss({ at, len: .05, vol: v * .5, f: 820 }); hiss({ at: at + .13, len: .1, vol: v * .2, f: 340, q: 10 }); };

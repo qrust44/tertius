@@ -14,7 +14,8 @@ export const MORE = {
     'i-when': [
       r('heard-parking', 'iris', 'away', 'Could anybody have seen it?', 'Mohl to někdo vidět?', 'Perhaps the one who changes the bulbs. He’s out there all the time. I don’t know what he’s called.', 'Možná ten, co mění žárovky. Ten je venku pořád. Nevím, jak se jmenuje.'),
       r('talk-parking', 'theo', 'calm', 'Theo, what did you do when she didn’t come?', 'Theo, co jste dělal, když nepřišla?', 'I waited there for twenty minutes. Then the vans came and we didn’t get to talk any more.', 'Čekal jsem tam dvacet minut. Pak přijely dodávky a k řeči už jsme se nedostali.')],
-    't-saw': [r('ask-parking', 'theo', 'nervous', 'Was there room to get out some other way?', 'Dalo se vyjet i jinudy?', 'There was. I’d have had to get out and look.', 'Dalo. Musel bych vystoupit a podívat se.')],
+    't-saw': [r('ask-parking', 'theo', 'nervous', 'Was there room to get out some other way?', 'Dalo se vyjet i jinudy?', 'There was. I’d have had to get out and look.', 'Dalo. Musel bych vystoupit a podívat se.'),
+      r('ask-night-parking', 'theo', 'away', 'Did the light go out in your house last night, too?', 'Zhaslo včera večer i u vás?', 'No. Only in yours. But at half past ten I saw somebody carrying a ladder out of your house.', 'Nezhaslo. Jenom u vás. Ale v půl jedenácté od vás někdo odnášel žebřík.', { when: 'night1' })],
   },
   kitchen: {
     't-use': [
@@ -32,7 +33,8 @@ export const MORE = {
     'm-before': [r('talk-web', 'milo', 'nervous', 'Explain to Iris what is broken.', 'Vysvětlete Iris, co je rozbité.', 'People fill it in and press the button, and the order doesn’t arrive anywhere. I’m sorry.', 'Lidé to vyplní, zmáčknou tlačítko a objednávka nikam nedojde. Mrzí mě to.')],
     'i-loss': [
       r('heard-web', 'iris', 'away', 'Did anybody order in some other way?', 'Objednal si někdo jinak?', 'One person. A slip under the door and coins in an envelope. A small cake for the second of November.', 'Jeden člověk. Lístek pod dveřmi a drobné v obálce. Malý dort na druhého listopadu.'),
-      r('ask-web', 'iris', 'nervous', 'Did you try to order something yourself?', 'Zkusila jste si něco objednat sama?', 'No. I thought that it was only for customers.', 'Ne. Myslela jsem, že to je jen pro zákazníky.')],
+      r('ask-web', 'iris', 'nervous', 'Did you try to order something yourself?', 'Zkusila jste si něco objednat sama?', 'No. I thought that it was only for customers.', 'Ne. Myslela jsem, že to je jen pro zákazníky.'),
+      r('ask-night-web', 'iris', 'smile', 'Who pays for the last coffee?', 'Kdo platí tu poslední kávu?', 'I don’t know. The coins lie under a cup when I wipe the tables. For a year now. I thought that you would know.', 'Nevím. Drobné leží pod hrnkem, když utírám stoly. Už rok. Myslela jsem, že to víte vy.', { when: 'night2' })],
   },
   tables: {
     'r-trust': [

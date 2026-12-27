@@ -42,6 +42,8 @@ mkdir -p /tmp/tertius-humans && curl -L https://registry.npmjs.org/ara3d-data/-/
 /tmp/bl/bin/python tools/film/press.py cafe_dario
 ```
 
+The cellar, the fuse board and the cups of the night games come from `tools/film/stills.py` (`cellar 0 1`, `board`, `things`, `meta`, then `join`). / Sklep, rozvaděč a hrnky z nočních her dělá `tools/film/stills.py`.
+
 People in them are built from [MakeHuman](http://www.makehumancommunity.org) bodies, clothes and hair (CC0, public domain), as packed in the npm package `ara3d-data`. / Lidé v nich jsou z těl, šatů a vlasů projektu MakeHuman (CC0, volné dílo) z balíčku `ara3d-data`.
 
 ## Licence

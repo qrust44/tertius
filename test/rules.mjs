@@ -5,6 +5,7 @@ import cases from '../js/cases/index.js';
 import * as story from '../js/story.js';
 import * as paper from '../js/paper.js';
 import * as visits from '../js/visits.js';
+import * as nights from '../js/nights.js';
 import people from '../js/people.js';
 import * as R from '../js/rules.js';
 
@@ -12,17 +13,23 @@ import * as R from '../js/rules.js';
 let texts = 0;
 const pair = (o, path) => { assert.ok(o.en?.trim() && o.cs?.trim(), `missing language at ${path}`); texts++; const m = (s) => [...s.matchAll(/\[\[(\w+)\|/g)].map((x) => x[1]).join(), v = (s) => [...s.matchAll(/\{\w+\}/g)].map((x) => x[0]).sort().join(); assert.equal(m(o.en), m(o.cs), path); assert.equal(v(o.en), v(o.cs), path); };
 const walk = (o, path) => { if (!o || typeof o !== 'object') return; if ('en' in o || 'cs' in o) return pair(o, path); for (const k in o) walk(o[k], `${path}.${k}`); };
-cases.forEach((c) => walk(c, c.id)); walk(story, 'story'); walk(paper, 'paper'); walk(visits, 'visits'); walk(people, 'people');
+cases.forEach((c) => walk(c, c.id)); walk(story, 'story'); walk(paper, 'paper'); walk(visits, 'visits'); walk(people, 'people'); walk(nights.NIGHTS, 'nights'); walk(nights.ROUNDS, 'rounds'); walk(nights.CUPS, 'cups');
 
 const ONLY = process.argv[2], SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const total = { states: 0, ends: 0 };
 const CONTEXT = { tables: [{}, { rufusBroke: true }], kitchen: [{}, { theoParts: true, theoPaid: true }], television: [{ coatDario: true }, { coatMilo: true }, { coatCafe: true }], nose: [{}, { rufusBroke: true }, { rufusFixed: true }], courts: [{ darioListed: true, raid: true }, {}], candor: [{ bound: true, courtCandor: true }, { courtsOpen: true, abelAlone: true }], tax: [{ racket: true, bound: true }, { boycott: true, archiveOpen: true, irisWeb: true, otisCame: true }], dog: [{ abelPaid: true }], jaw: [{}, { darioListed: true, courtLibra: true }], tree: [{ theoPaid: true, irisShut: true }], door: [{ treeCut: true, courtLibra: true, abelPaid: true }, { courtCandor: true, courtsOpen: true }, { courtNew: true }], third: [{ ada12a: true, ada14b: true, habit_none: true, listens: true, pressed: true }, { ada12c: true, habit_rule: true, treeStays: true }] };
+{ // the nights: the rules and the texts know the same evenings, a visit changes nothing but its own flag, and in the café everybody who orders sits there and wants something that is on the tray
+  assert.deepEqual(Object.keys(nights.NIGHTS).map(Number), R.NIGHTS); for (const x of Object.values(nights.NIGHTS)) { assert.ok(x.steps[0].film && x.steps.at(-1).keep, 'a night begins with a film and leaves something'); }
+  for (const r of nights.ROUNDS) { assert.equal(new Set(r.seats).size, 5); assert.equal(new Set(r.orders.map((o) => o.who)).size, r.orders.length); for (const o of r.orders) assert.ok(r.seats.includes(o.who) && nights.CUPS[o.wants], o.who); }
+  let s = R.newGame(3), k = 0; while (s.phase !== 'after') { const as = s.phase === 'verdict' ? [...R.verdicts(s, cases[0])].map((v) => ({ t: 'verdict', ...v })) : R.actions(s, cases).filter((a) => a.t !== 'decline'); s = R.act(s, as[Math.floor(R.roll(3, `n${k++}`) * as.length)], cases); }
+  const n = R.act(s, { t: 'night' }, cases); assert.ok(R.valid(n, cases) && n.flags.night1 && !R.actions(n, cases).some((a) => a.t === 'night')); const a = R.act(s, { t: 'next' }, cases), b = R.act(n, { t: 'next' }, cases); delete b.flags.night1; assert.deepEqual(a, b, 'a night changes nothing in the story');
+}
 const RULES = /^(ada1[24][abc]|habit_|listens$|joins$|pressed$|wrote$)/;   // raised by the rules, not by a verdict
 // Memory: every flag somebody asks about is raised by an earlier case, and every line that waits for one is heard in some game (heard is filled below).
 const source = cases.map((c) => `${c.settle}${c.refuse}`), shots = new Set(), waits = new Map(), heard = new Set();
-for (const [n, c] of cases.entries()) for (const x of [...c.arrival, ...c.questions, ...c.questions.flatMap((q) => q.more || []), ...c.documents, ...c.documents.flatMap((d) => d.rows)]) if (x.when) { waits.set(x, `${c.id}: ${[x.when].flat()}`); for (const w of [x.when].flat()) { const f = w.replace('!', ''); assert.ok(RULES.test(f) || source.slice(0, n).some((s) => s.includes(`'${f}'`)), `${c.id}: nobody raises ${f} before`); } }
+for (const [n, c] of cases.entries()) for (const x of [...c.arrival, ...c.questions, ...c.questions.flatMap((q) => q.more || []), ...c.documents, ...c.documents.flatMap((d) => d.rows)]) if (x.when) { waits.set(x, `${c.id}: ${[x.when].flat()}`); for (const w of [x.when].flat()) { const f = w.replace('!', ''); assert.ok(RULES.test(f) || R.NIGHTS.some((d) => f === `night${d}` && d < c.day) || source.slice(0, n).some((s) => s.includes(`'${f}'`)), `${c.id}: nobody raises ${f} before`); } }
 { // what is said in the cutscenes: a known speaker, both languages, and enough time to read it before the next line or the end of the shot
-  const { LINES, TINTS, NAMED } = await import('../js/lines.js'), all = [...Object.values(story.FILMS).flat(), ...Object.values(story.LAST).flat(2)].filter((q) => q?.film), secs = new Map(all.map((q) => [q.film, q.secs]));
+  const { LINES, TINTS, NAMED } = await import('../js/lines.js'), all = [...Object.values(story.FILMS).flat(), ...Object.values(story.LAST).flat(2), ...Object.values(nights.NIGHTS).flatMap((x) => x.steps.flatMap((y) => y.film || []))].filter((q) => q?.film), secs = new Map(all.map((q) => [q.film, q.secs]));
   for (const [film, l] of Object.entries(LINES)) { assert.ok(secs.has(film), `lines without a film: ${film}`); const said = l.filter((x) => x.who);
     for (const x of l) { const w = x.place || x.say; assert.ok(w.en && w.cs, `${film}: both languages`); if (x.who) assert.ok(TINTS[x.who], `${film}: ${x.who}`); }
     said.forEach((x, i) => { const till = said[i + 1]?.at ?? secs.get(film), need = Math.max(1.3, Math.max(x.say.en.length, x.say.cs.length) / 21); assert.ok(till - x.at >= need, `${film}: ${x.say.en} has ${(till - x.at).toFixed(1)} s, needs ${need.toFixed(1)}`); }); }
@@ -84,7 +91,7 @@ if (!ONLY || ONLY === 'games') for (let g = 0; g < 3600; g++) {
   assert.equal(s.log.length, cases.length); for (const l of s.log) { assert.ok(l.events.length); assert.equal(!l.verdict, l.declined); } const e = R.ending(s); ends[e] = (ends[e] || 0) + 1; if (s.money < 0) broke++;
   for (const l of s.log) { const h = paper.HEADS[l.case].find(([e]) => l.events.includes(e)); assert.ok(h, `no headline: ${l.case} ${l.events}`); printed.add(h); }
   // looking back: the same verdict again has to lead to the very same end, a different one to some end
-  if (g % 4 === 0) { const i = rnd(cases.length), old = s.log[i], same = (x) => JSON.stringify({ ...x, seen: 0 }), redo = (v) => { let b = R.act(R.rewind(s, i), old.declined ? { t: 'decline' } : { t: 'verdict', ...v }, cases); if (b.phase === 'explain') b = R.act(b, { t: 'explain', how: old.at.how || 'silent' }, cases); return R.onwards(b, s.log, cases); }, before = same(s);
+  if (g % 4 === 0) { const i = rnd(cases.length), old = s.log[i], same = (x) => JSON.stringify({ ...x, seen: 0, flags: Object.fromEntries(Object.entries(x.flags).sort()) }), redo = (v) => { let b = R.act(R.rewind(s, i), old.declined ? { t: 'decline' } : { t: 'verdict', ...v }, cases); if (b.phase === 'explain') b = R.act(b, { t: 'explain', how: old.at.how || 'silent' }, cases); return R.onwards(b, s.log, cases); }, before = same(s);
     { const e = redo(old.verdict); if (process.env.DIFF) e.log.forEach((l, j) => { for (const k in l) if (JSON.stringify(l[k]) !== JSON.stringify(s.log[j][k])) console.log(j, k, JSON.stringify(l[k]), JSON.stringify(s.log[j][k])); }); }
     assert.equal(same(redo(old.verdict)), before, `game ${g}, case ${i}: the same verdict, another end`); if (!old.declined) { const b = R.rewind(s, i), vs = [...R.verdicts(b, cases[i])], e = redo(vs[rnd(vs.length)]); assert.equal(e.phase, 'end'); assert.equal(e.log.length, cases.length); if (same(e) !== before) otherwise++; } assert.equal(same(s), before); looked++; }
   for (const group of story.FATES) { const l = group.find(([f]) => R.on(s, { when: f })); if (l) fates.add(l[0]); }

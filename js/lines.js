@@ -17,6 +17,16 @@ export const LINES = {
   standoff: [l(3, 'guard', 'Ironhold. She pays us.', 'Ironhold. Tahle paní platí nás.', -1), l(5.5, 'brolly', 'Sureguard. And he pays us.', 'Sureguard. A tenhle pán zase nás.', 1)],
   judge: [p('The arbiter’s office', 'Kancelář rozhodce', .3), l(2.7, 'silas', 'Half each. And shake hands.', 'Každý půlku. A podejte si ruce.'), l(5.9, 'him', 'All right.', 'Dobře.', -1)],
   leaving: [p('A year later, October', 'Po roce, v říjnu', .3), l(3, 'third', 'Good night, Silas.', 'Dobrou noc, pane Silasi.', 1)],
+  // the nights
+  n1_dark: [p('Sunday, half past ten at night', 'Neděle, půl jedenácté večer')],
+  n1_ada: [l(1.6, 'ada', 'It’s the fuses. It’s always the fuses.', 'To jsou pojistky. Vždycky jsou to pojistky.', 1), l(5.2, 'ada', 'They’re in the cellar. I don’t go down there.', 'Jsou ve sklepě. Já tam nechodím.', 1)],
+  n1_down: [l(3.2, 'ada', 'Mind the third step!', 'Pozor na třetí schod!', -1)],
+  n1_hand: [l(2.4, 'third', 'Is this the one you’re looking for?', 'Nehledáte tuhle?', -1), l(5.7, 'third', 'It rolls. It always ends up by the coal.', 'Kutálí se. Vždycky skončí u uhlí.', -1)],
+  n1_light: [l(1.2, 'third', 'Good night.', 'Dobrou noc.', -1), l(4.4, 'ada', 'Who are you talking to down there?', 'S kým to tam mluvíte?', 1)],
+  n2_sign: [p('Monday, ten at night', 'Pondělí, deset večer', .3), l(2.4, 'iris', 'We’re closed.', 'Máme zavřeno.', 1), l(5, 'iris', 'Well, come in. It’s raining.', 'No tak pojďte. Prší.', 1)],
+  n2_apron: [l(1.6, 'iris', 'My waiter has a cold. Can you carry?', 'Číšník mi stůně. Umíte nosit?', -1), l(5.2, 'iris', 'Don’t write it down. They’ll laugh at you.', 'Nezapisujte si to. Smáli by se vám.', -1)],
+  n2_book: [l(1.6, 'otis', 'And when do you want it back?', 'A kdy to chcete vrátit?', 1), l(5, 'iris', 'When this table stops wobbling.', 'Až se tenhle stůl přestane viklat.', -1), l(8.4, 'otis', 'But it doesn’t wobble.', 'Vždyť se neviklá.', 1)],
+  n2_cup: [l(1.8, 'iris', 'That one’s yours. It’s paid for.', 'Tahle je pro vás. Je zaplacená.', -1), l(5, 'iris', 'Every evening somebody pays one for whoever comes last.', 'Každý večer tu někdo zaplatí jednu pro toho, kdo přijde poslední.', -1)],
   // day 2
   coat_dario: [l(1, 'dario', 'I said that it was mine.', 'Říkal jsem, že je můj.', 1), l(4, 'milo', 'It’s cold out there. That’s all.', 'Je tam zima. Nic víc.', -1)],
   coat_milo: [l(1, 'milo', 'I’ll be going, then. It’s cold.', 'Tak já půjdu. Je zima.', 1), l(4, 'dario', 'Wear it, then.', 'Tak si ho noste.', -1)],

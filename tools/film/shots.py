@@ -8,3 +8,4 @@ __import__("sys").modules["shots"] = __import__("sys").modules[__name__]
 from days1 import *
 from days2 import *
 from ends import *
+from nights import *

@@ -59,6 +59,7 @@ export const echo = (s, cs) => { const e = cs.echo && s.log.find((l) => l.case =
 export const WORDS = 90;
 export const words = (x) => { const w = typeof x === 'string' ? [...x.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, WORDS).join('').trim() : ''; return !w || /[.!?…]["“”'’‘)]?$/.test(w) ? w : `${w}.`; };
 /** Ada from upstairs comes on the same five evenings in every game: three times with a trifle, always other ones, and then twice with what she wanted to ask from the beginning. { day, i } or null; i is the trifle, or null. */
+export const NIGHTS = [1, 2];   // the evenings on which something can be done instead of sleeping (js/nights.js)
 export const TRIFLES = 5, ANSWERS = 3, EVENINGS = [2, 5, 9, 12, 14];
 export function visitor(s, cases) {
   const day = cases[s.n]?.day, k = EVENINGS.indexOf(day); if (s.phase !== 'after' || k < 0 || s.guests.some((g) => g.day === day)) return null;
@@ -92,6 +93,7 @@ export function actions(s, cases) {
   if (s.phase === 'offer') for (const o of Object.keys(cs.offer.options)) out.push({ t: 'offer', o });
   if (s.phase === 'explain') out.push({ t: 'explain', how: 'explain' }, { t: 'explain', how: 'silent' });
   if (visitor(s, cases) !== null) for (let o = 0; o < ANSWERS; o++) out.push({ t: 'guest', o });
+  if (s.phase === 'after' && NIGHTS.includes(cs.day) && !s.flags[`night${cs.day}`]) out.push({ t: 'night' });
   if (s.phase === 'after') out.push({ t: 'next' });
   return out;
 }
@@ -128,6 +130,7 @@ export function act(state, a, cases) {
     case 'offer': s.offer = a.o; s.phase = 'verdict'; break;
     case 'verdict': { v.words = words(v.words); if (!v.words) delete v.words; s.verdict = v; const e = echo(s, cs); if (e && e.p !== principle(cs, v)) s.phase = 'explain'; else finish(s, cases, 'settle'); break; }
     case 'explain': finish(s, cases, 'settle', a.how); break;
+    case 'night': s.flags[`night${cs.day}`] = true; break;   // changes no verdict and no ending, only what one can ask later
     case 'next': { const g = s.guests.find((x) => x.day === cs.day); if (g && g.i === null) s.flags[`ada${g.day}${'abc'[g.o]}`] = true;   // what Ada was told on her last two evenings comes back in the last case
       s.n++; Object.assign(s, fresh()); s.world = { theo: s.flags.theoOut ? 'dark' : 'lit', cafe: 'lit' };
       if (!cases[s.n]) s.phase = 'end'; else if (!cases[s.n + 1]) { const h = habit(s); for (const f of Object.keys(s.flags)) if (f.startsWith('habit')) delete s.flags[f]; s.flags[`habit_${h ? h.p : 'none'}`] = true; s.flags.wrote = !!s.log[0].verdict?.words; } break; }
@@ -211,7 +214,8 @@ export function rewind(s, i) {
 }
 /** Plays the rest of the story the way it was played before (log), so that only what follows from the changed verdict is different. */
 export function onwards(state, log, cases) {
-  let s = act(state, { t: 'next' }, cases);
+  const next = (x) => { const d = cases[x.n].day; return act(NIGHTS.includes(d) && log[x.n + 1]?.at.flags[`night${d}`] ? act(x, { t: 'night' }, cases) : x, { t: 'next' }, cases); };   // the same evenings as before
+  let s = next(state);
   while (s.phase !== 'end') {
     const l = log[s.n], cs = cases[s.n];
     if (comeback(s, cases)) { if (l.at.back) s = act(s, { t: 'back', how: l.at.back }, cases); else s.back = { at: s.n }; }
@@ -226,7 +230,7 @@ export function onwards(state, log, cases) {
       v.reason = l.verdict.reason; if (l.verdict.words) v.words = l.verdict.words;
       s = act(s, { t: 'verdict', ...v }, cases); if (s.phase === 'explain') s = act(s, { t: 'explain', how: l.at.how || 'explain' }, cases);
     }
-    s = act(s, { t: 'next' }, cases);
+    s = next(s);
   }
   return s;
 }
