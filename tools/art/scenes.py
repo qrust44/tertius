@@ -1,6 +1,6 @@
 """The street in section, the desk from above, the wordmark and the seal."""
 import numpy as np, math, random
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from lib import cap,smin,ink,hx,PA,RE,BR
 SW,SH,OX,OY,GR=2000,300,800,120,272   # street picture, offset of the houses in it, ground line
 class Pen:
@@ -54,7 +54,7 @@ def level(c):return min(4,max(0,int(c/64+.5)))
 RAMPS=[[hx(c) for c in q] for q in(PA,RE,BR)]
 def snow(front):
     """White on every roof and ledge of the street, and on the ground."""
-    c=np.array(front)[...,3]>0;o=np.zeros((SH,SW,4),np.uint8);rng=np.random.RandomState(3)
+    c=np.array(front)[...,3]>0;[c.__setitem__((slice(a,b),slice(x,x+94)),False) for x,a,b in((1103,166,196),(1785,211,236))];o=np.zeros((SH,SW,4),np.uint8);rng=np.random.RandomState(3)
     top=c.copy();top[1:]&=~c[:-1];top[GR-2:]=False;o[top]=(240,233,216,255);u=np.roll(top,1,0)&c&(rng.uniform(0,1,c.shape)<.7);o[u]=(240,233,216,255)
     from lib import bayer
     y=np.arange(SH)[:,None];g=(y>=GR)&((.62-.012*(y-GR)+.12*np.sin(np.arange(SW)[None]/23.+y/3.))>bayer(SW,SH));o[g]=(201,194,178,255);o[GR-1]=(240,233,216,255);return Image.fromarray(o)
@@ -78,6 +78,13 @@ def street(theo="lit",cafe="lit"):
             for x in range(x0+((y//4)%2)*4,x1,8):p.dot(x,y,0)
     def room(x0,y0,x1,y1,wall,light,z=0):
         R(x0-1,y0-1,x1+1,y1+1,4);R(x0,y0,x1,y1,wall,z);R(x0,y1-1,x1,y1,70,2);rooms.append((x0,y0,x1,y1,light,wall))
+    def hoarding(x,y,legs,foot):
+        """Where the billboards hang: iron legs with braces, a walkway for whoever pastes them, three lamps."""
+        for a,b in zip(legs,legs[1:]):p.line([(a+1,y+40),(b+1,foot)],60);p.line([(b+1,y+40),(a+1,foot)],45)
+        for a in legs:R(a,y+38,a+2,foot,75);R(a,y+38,a,foot,115);R(a-2,foot-1,a+4,foot,95)
+        R(x,y,x+92,y+38,55);R(x,y,x+92,y,115);R(x+2,y+2,x+90,y+36,0)
+        R(x-4,y+41,x+96,y+42,100);R(x-4,y+43,x+96,y+43,20);[R(a,y+37,a,y+41,85) for a in range(x-4,x+97,20)];R(x-4,y+37,x,y+37,85);R(x+92,y+37,x+96,y+37,85)
+        for a in(18,45,72):R(x+a,y-4,x+a+1,y,90);R(x+a-3,y-6,x+a+4,y-4,120);R(x+a-3,y-6,x+a+4,y-6,150)
     # neighbours at the edges: a hotel with a fire escape, a bar, a billboard
     house(-86,4,20,'flat',52);house(300,400,84,'flat',50)
     for y in(30,54,78,102):
@@ -94,7 +101,7 @@ def street(theo="lit",cafe="lit"):
     R(308,104,344,146,24);R(312,110,340,134,40);[R(*q,170,1) for q in((314,112,339,112),(314,132,339,132),(314,112,314,132),(339,112,339,132))];[R(319+i*6+x,117+y*2,319+i*6+x,118+y*2,190,1) for i,g in enumerate((('1110','1001','1110','1001','1110'),('0110','1001','1111','1001','1001'),('1110','1001','1110','1010','1001'))) for y,r in enumerate(g) for x,b in enumerate(r) if b=='1'];R(350,106,364,G,8);R(352,110,362,150,60);R(306,96,366,102,90)
     for i,l in enumerate(("10101","11011")):pass
     for x in(318,346,376):R(x,48,x+2,84,90);p.line([(x,60),(x+14,84)],64)
-    R(304,12,396,50,64);R(304,12,396,12,128);R(306,14,394,48,0);[R(x,8,x+1,12,90) or R(x-3,6,x+4,8,128) for x in(322,349,376)]
+    R(304,12,396,50,64);R(304,12,396,12,128);R(306,14,394,48,0);hoarding(304,12,(318,348,380),77)
     house(14,84,58,'gable');house(100,212,52,'mans');house(228,284,66,'flat')
     R(118,24,126,42,30);R(190,26,197,44,30);p.line([(118,24),(126,24)],128)
     p.line([(232,62),(232,46)],110);p.disc(236,52,4,150);p.line([(236,52),(241,48)],200)       # dish
@@ -182,7 +189,7 @@ def street(theo="lit",cafe="lit"):
     p.disc(880,126,3,191);R(876,131,884,136,191);R(891,130,900,134,191);R(893,127,898,130,191);[p.disc(x,135,1,128) for x in(893,898)];p.poly([(929,136),(933,123),(937,136)],191);R(944,123,953,125,191);R(944,128,953,136,128);p.disc(948,131,2,255)
     # car park
     R(968,118,1080,119,128);[R(x,118,x,G,64) for x in range(968,1080,7)];[p.line([(x,120),(x+7,150)],64) for x in range(968,1076,14)];[R(x,120,x+1,G,128) for x in(968,1002,1036,1078)]
-    R(972,84,973,G,128);R(966,72,980,86,255);R(967,73,979,85,64);word(p,970,75,'P',255,k=2);[R(x,84,x+2,118,64) for x in(1000,1052)];R(986,46,1078,84,64);R(986,46,1078,46,128);R(988,48,1076,82,0)
+    R(972,84,973,G,128);R(966,72,980,86,255);R(967,73,979,85,64);word(p,970,75,'P',255,k=2);hoarding(986,46,(1000,1030,1061),117)
     room(1046,122,1066,148,190,(1056,120,1.3));R(1043,118,1069,121,64);R(1042,117,1070,118,191);R(1048,139,1064,140,0);R(1046,141,1066,148,64);[R(1048+k*4,126,1049+k*4,128,0) for k in range(5)]
     # the radio
     house(1086,1146,-6,'flat',50);win(1094,6,4,1,dx=13,w=8,h=12,on=.5,seed=21);win(1094,88,4,1,dx=13,w=8,h=12,on=.4,seed=22);p.line([(1108,-10),(1116,-104)],128);p.line([(1124,-10),(1116,-104)],128);[p.line([(1108+k*.8,-10-k*9.4),(1124-k*.8-.8,-19-k*9.4)],90) for k in range(10)]
@@ -289,8 +296,8 @@ def cars():
     v,cv,zo=q.arrays();o=np.zeros((SH,SW,4),np.uint8);o[...,:3]=ink(v/255,zo.astype(int));o[...,3]=(cv>0)*255;return Image.fromarray(o).crop((812,272,902,296))
 W1,H1=86,32
 def boards():
-    """One picture under another. The first eight take turns, the others only come up when the city has a reason."""
-    names="sureguard coffee ironhold cinema penny radio free taxi tolet glass door libra list snow peace books".split();o=Image.new('RGB',(W1,H1*len(names)))
+    """One picture under another, left by lamplight, right by day. The first eight take turns, the others only come up when the city has a reason."""
+    names="sureguard coffee ironhold cinema penny radio free taxi tolet glass door libra list snow peace books".split();o=Image.new('RGB',(W1*2,H1*len(names)))
     for n,name in enumerate(names):
         p=Pen();X,Y=-OX,-OY;R=lambda a,b,c,d,v,z=0:p.R(a+X,b+Y,c+X,d+Y,v,z);D=lambda a,b,q,v,z=0:p.disc(a+X,b+Y,q,v,z);L=lambda q,v,z=0:p.line([(a+X,b+Y) for a,b in q],v,z);P=lambda q,v,z=0:p.poly([(a+X,b+Y) for a,b in q],v,z);T=lambda x,y,w,c=0,z=0,k=1:word(p,x+X,y+Y,w,c,z,False,k)
         dark=name in("cinema","radio","list","glass");R(0,0,85,31,0 if dark else 255)
@@ -310,11 +317,29 @@ def boards():
         if name=="snow":[L([(18,16),(18+int(11*math.cos(q)),16+int(11*math.sin(q)))],0) or D(18+int(11*math.cos(q)),16+int(11*math.sin(q)),1,128) for q in[k*math.pi/3 for k in range(6)]];T(38,9,"WARM",0);T(56,9,"COATS",0);T(38,18,"THIRD",128);T(60,18,"STREET",128)
         if name=="peace":R(6,4,28,28,170,1);[R(x,4,x+4,9,255) for x in(11,19)];R(13,17,21,28,255);D(17,22,2,0);T(34,6,"PEACE",0,0,2);T(36,21,"200",170,1);T(52,21,"A",0);T(58,21,"MONTH",0)
         if name=="books":[R(5+k*6,4+(k*5)%7,9+k*6,27,[0,128,64,191,0][k%5]) for k in range(5)];R(4,28,36,29,0);T(40,5,"NOTHING",0);T(40,13,"IS EVER",128);T(40,21,"CLOSED",170,1)
-        v,cv,zo=p.arrays();a=ink(v/255,zo.astype(int))
-        for x,y,k,c,z in p.words:
-            x-=X;y-=Y;a[max(0,y):y+k,max(0,x):x+k]=RAMPS[z][c]
-        o.paste(Image.fromarray(a[:H1,:W1]),(0,n*H1))
+        v,cv,zo=p.arrays();v=v[:H1,:W1].astype(float);zo=zo[:H1,:W1].astype(int);quiet=np.zeros((H1,W1),bool)
+        for x,y,k,c,z in p.words:x-=X;y-=Y;quiet[max(0,y-1):y+k+1,max(0,x-1):x+k+1]=True
+        for day in(False,True):o.paste(Image.fromarray(pasted(v,zo,quiet,p.words,X,Y,dark,n,day)),(day*W1,n*H1))
     return o
+def pasted(v,zo,quiet,words,X,Y,dark,n,day):
+    """Print on old paper: sheets with seams, damp from the top, soot at the edges, light only where the lamps reach. Around letters the paper stays plain."""
+    rr=random.Random(40+n);yy,xx=np.mgrid[0:H1,0:W1];lamp=sum(np.exp(-((xx-c)/13)**2-((yy+3)/17)**2) for c in(18,45,72))
+    f=np.full((H1,W1),186.) if day else 134+104*lamp-yy*.7
+    f-=26*np.clip(1-np.minimum(np.minimum(xx,W1-1-xx),H1-1-yy)/5,0,1)                          # soot
+    for _ in range(5):c,w,l=rr.randint(2,83),rr.randint(1,3),rr.randint(6,24);f[:l,c:c+w]-=26   # damp
+    for _ in range(4):cx,cy,q=rr.randint(0,85),rr.randint(0,31),rr.randint(4,9);f-=22*(((xx-cx)/1.6)**2+(yy-cy)**2<q*q)
+    near=np.array(Image.fromarray((quiet*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(3)))/255
+    f+=(191-f)*np.clip(near*1.25,0,1);flat=np.where(quiet,191.,np.clip(f,60,222))
+    if dark:a=np.where(quiet|(v<9),0 if day else np.where(quiet,0,26*lamp),v*f/215)
+    else:a=np.where(v>=250,flat,v*np.clip(f,90,200)/200)
+    for c in(28,57):a[near[:,c]<.5,c]*=.72                                                      # the sheets
+    a[15][near[15]<.5]*=.8
+    if n%3!=2:                                                                                 # one corner has let go
+        k=rr.randint(4,7);m=xx+(H1-1-yy)<k if n%2 else (W1-1-xx)+(H1-1-yy)<k;a[m]=30;zo=np.where(m,0,zo);e=(xx+(H1-1-yy)==k) if n%2 else ((W1-1-xx)+(H1-1-yy)==k);a[e]=110
+    a=ink(np.clip(a,0,255)/255,zo)
+    for x,y,k,c,z in words:
+        x-=X;y-=Y;a[max(0,y):y+k,max(0,x):x+k]=RAMPS[z][(3 if c>2 else 2) if dark and not z else c if z else 0 if c<2 else 1]
+    return a
 def seal():
     n=30;yy,xx=np.mgrid[0:n,0:n];cx=14.5;a=np.arctan2(yy-cx,xx-cx);r=np.hypot(xx-cx,yy-cx);R0=12.6+.9*np.sin(a*5+1)+.6*np.sin(a*3)
     o=np.zeros((n,n,4),np.uint8);o[r<R0]=(168,18,36,255);o[(r<R0)&(r>R0-1.4)&((xx+yy)<28)]=(226,70,84,255);o[(r<R0)&(r>R0-1.5)&((xx+yy)>32)]=(98,8,22,255);o[np.abs(r-9)<.5]=(110,10,26,255)

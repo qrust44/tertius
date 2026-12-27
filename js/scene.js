@@ -191,9 +191,9 @@ function letters(w, x, y, c, k = 1) { for (let i = 0; i < w.length; i++) { const
 const HOLD = FPS * 9;
 /** Boards with turning slats: eight advertisements take turns and every other time one comes that the city has a reason for. */
 function billboard(x, y, start) {
-  const ads = now.ads || [], pick = (n) => (ads.length && n % 2 ? ads[(n >> 1) % ads.length] : [0, 1, 2, 3, 4, 5, 6, 7].filter((a) => !(now.noIron && a === 2))[(ads.length ? n >> 1 : n) % (now.noIron ? 7 : 8)]), u = (calm.matches ? 0 : t) + HOLD * (start + (now.turn || 0)), n = u / HOLD | 0, p = u % HOLD, a = pick(n), b = pick(n + 1), m = pic[4];
-  g.drawImage(m, 0, a * 32, 86, 32, x, y, 86, 32); const e = p - (HOLD - 14); if (e > 0) for (let i = 0; i < 11; i++) { const q = Math.min(8, Math.max(0, e - i * .5)) | 0; if (q >= 6) g.drawImage(m, i * 8, b * 32, 8, 32, x + i * 8, y, Math.min(8, 86 - i * 8), 32); else if (q) { const w = Math.abs(3 - q) * 2; box(x + i * 8, y, Math.min(8, 86 - i * 8), 32, G[0]); g.drawImage(m, i * 8, (q < 3 ? a : b) * 32, 8, 32, x + i * 8 + 4 - w / 2, y, w, 32); } }
-  for (const l of [16, 43, 70]) if (now.day !== true) box(x + l, y - 2, 4, 1, G[4]);
+  const ads = now.ads || [], pick = (n) => (ads.length && n % 2 ? ads[(n >> 1) % ads.length] : [0, 1, 2, 3, 4, 5, 6, 7].filter((a) => !(now.noIron && a === 2))[(ads.length ? n >> 1 : n) % (now.noIron ? 7 : 8)]), u = (calm.matches ? 0 : t) + HOLD * (start + (now.turn || 0)), n = u / HOLD | 0, p = u % HOLD, a = pick(n), b = pick(n + 1), m = pic[4], s = now.day && now.sky !== 'storm' ? 86 : 0;
+  g.drawImage(m, s, a * 32, 86, 32, x, y, 86, 32); const e = p - (HOLD - 14); if (e > 0) for (let i = 0; i < 11; i++) { const q = Math.min(8, Math.max(0, e - i * .5)) | 0; if (q >= 6) g.drawImage(m, s + i * 8, b * 32, 8, 32, x + i * 8, y, Math.min(8, 86 - i * 8), 32); else if (q) { const w = Math.abs(3 - q) * 2; box(x + i * 8, y, Math.min(8, 86 - i * 8), 32, G[0]); g.drawImage(m, s + i * 8, (q < 3 ? a : b) * 32, 8, 32, x + i * 8 + 4 - w / 2, y, w, 32); } }
+  if (!s) for (const l of [14, 41, 68]) box(x + l, y - 5, 6, 1, G[4]);
 }
 const BIRDS = [0, 7, 15, 26, 31, 44].map((x, i) => ({ x: 1318 + x, i, up: 0 }));
 /** Windows where somebody goes to bed or gets up: [x, y, columns, rows, step x, step y, width, height]. */
