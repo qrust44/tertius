@@ -10,6 +10,7 @@ const SIDE = { theo: 'sureguard', iris: 'ironhold', rufus: 'pennywatch', nora: '
 const PHASES = ['arrival', 'file', 'hearing', 'offer', 'verdict', 'explain', 'after', 'end'];
 const clamp = (n) => Math.max(0, Math.min(100, n));
 const copy = (o) => JSON.parse(JSON.stringify(o));
+export const dawn = () => fresh();
 const fresh = () => ({ phase: 'arrival', found: [], bought: [], asked: [], talk: null, offer: null, verdict: null, result: null, said: [] });
 
 /** Deterministic roll 0..1 for a named moment, so a reload never changes what happens. */

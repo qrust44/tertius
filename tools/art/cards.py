@@ -16,9 +16,6 @@ done=lambda o:Image.fromarray(o)
 def bubble():
     """Speech: a clean light card with a dark line round it and a soft shade at the bottom, so it never looks like a hole in the picture."""
     o,x,y,e=sheet(48,48,BONE);o[(e<3)&((np.where((47-y<4)|(47-x<4),.5,0))>bayer(48,48))]=SHADE;o[e==0]=SOOT;o[(e==1)&((y==1)|(x==1))]=(255,251,240,255);o[(e==1)&((y==46)|(x==46))]=DUST;corners(o,2);o[1,1]=o[1,46]=o[46,1]=o[46,46]=SOOT;return done(o)
-def slate():
-    """What is not speech: dark board with worn edges."""
-    o,x,y,e=sheet(48,48,(17,17,20,255));specks(o,e,3,(24,24,28,255),.10);o[e==0]=SOOT;o[e==1]=ASH;o[(e==1)&((y==1)|(x==1))]=STONE;r=np.random.RandomState(5).uniform(0,1,(48,48));o[(e==1)&(r<.16)]=ASH;o[(e==2)&(r<.10)]=STONE;corners(o,2);o[1,1]=o[1,46]=o[46,1]=o[46,46]=SOOT;return done(o)
 def tip():
     """Silas's notes: a leaf from a dark notebook, holes on the left, a red margin and a frayed right edge."""
     o,x,y,e=sheet(48,48,(29,29,34,255));o[(y%6==5)&(x>9)]=(38,38,44,255);specks(o,e,8,(36,36,41,255),.05);o[y==0]=STONE;o[y==47]=SOOT;o[x==0]=STONE;o[x==7]=RED;o[(x==8)&(y%2==0)]=RED2
@@ -120,4 +117,4 @@ def notebook():
         if k:r[3:30,18:20]=RED;r[3:30,19]=RED2;r[8:14,18]=RED;r[29,18]=0;r[11,11:15]=STONE
         o[:,k*n:k*n+n]=r
     return done(o)
-CARDS={"notebook":notebook,"radio":radio,"binder":binder,"bubble":bubble,"slate":slate,"tip":tip,"leaf":leaf,"index":index,"tab":tab,"field":field,"field-on":lambda:field(True),"tick":tick,"frame":frame,"scrap":scrap,"tag":tag,"weave":weave,"post":post,"tail":tail,"panel":panel}
+CARDS={"notebook":notebook,"radio":radio,"binder":binder,"bubble":bubble,"tip":tip,"leaf":leaf,"index":index,"tab":tab,"field":field,"field-on":lambda:field(True),"tick":tick,"frame":frame,"scrap":scrap,"tag":tag,"weave":weave,"post":post,"tail":tail,"panel":panel}

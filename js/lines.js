@@ -1,0 +1,128 @@
+// What is said in the cutscenes, and where and when they take place. Only the people in the picture speak, each in their own colour, the way they would speak anyway:
+// nobody explains the story, nobody speaks to the player. A shot without words stays without words. Data only; app.js shows it.
+const t = (en, cs) => ({ en, cs });
+/** A line: second of the shot, who, words, side of the picture (-1 left, 0 middle, 1 right). */
+const l = (at, who, en, cs, x = 0) => ({ at, who, say: t(en, cs), x });
+/** A place or an hour: second of the shot, words. */
+const p = (en, cs, at = .6) => ({ at, place: t(en, cs) });
+/** People without a name have only a colour. The one in the grey coat never gets a name here. */
+export const TINTS = { iris: 'iron', magnus: 'iron', guard: 'iron', driver: 'iron', theo: 'sure', brolly: 'sure', vera: 'sure', her: 'iron', nora: 'sure', dario: 'sure', otis: 'sure', silas: 'dust', landlord: 'iron', him: 'sure', milo: 'bone', rufus: 'bone', abel: 'bone', ada: 'bone', woman: 'bone', child: 'bone', third: 'grey' };
+export const NAMED = ['iris', 'magnus', 'theo', 'vera', 'nora', 'dario', 'otis', 'silas', 'milo', 'rufus', 'abel', 'ada'];
+const MORNING = ['Good morning.', 'Dobré ráno.'];
+export const LINES = {
+  // day 1
+  lamplighter: [p('Third Street, nine in the evening', 'Třetí ulice, devět večer', 1.4)],
+  lampsrow: [l(4, 'woman', 'They’re on. Come inside!', 'Už svítí. Pojď domů!', 1)],
+  crash: [p('The car park by the cinema', 'Parkoviště u kina', .2), l(3, 'him', 'Where did you come from?', 'Odkud jste se tu vzala?', -1), l(5.4, 'driver', 'I was going straight on!', 'Já jela rovně!', 1)],
+  standoff: [l(3, 'guard', 'Ironhold. She pays us.', 'Ironhold. Tahle paní platí nás.', -1), l(5.5, 'brolly', 'Sureguard. And he pays us.', 'Sureguard. A tenhle pán zase nás.', 1)],
+  judge: [p('The arbiter’s office', 'Kancelář rozhodce', .3), l(2.7, 'silas', 'Half each. And shake hands.', 'Každý půlku. A podejte si ruce.'), l(5.9, 'him', 'All right.', 'Dobře.', -1)],
+  leaving: [p('A year later, October', 'Po roce, v říjnu', .3), l(3, 'third', 'Good night, Silas.', 'Dobrou noc, pane Silasi.', 1)],
+  // day 2
+  coat_dario: [l(1, 'dario', 'I said that it was mine.', 'Říkal jsem, že je můj.', 1), l(4, 'milo', 'It’s cold out there. That’s all.', 'Je tam zima. Nic víc.', -1)],
+  coat_milo: [l(1, 'milo', 'I’ll be going, then. It’s cold.', 'Tak já půjdu. Je zima.', 1), l(4, 'dario', 'Wear it, then.', 'Tak si ho noste.', -1)],
+  coat_cafe: [l(1.4, 'iris', 'Then let it hang here.', 'Tak ať tu visí.', 1)],
+  lampout2: [p('Monday, before dawn', 'Pondělí před svítáním'), l(3.6, 'him', 'Wasn’t there a light here?', 'Tady se nesvítilo?', -1)],
+  sitting: [p('Your stairs', 'Tvoje schody'), l(3.6, 'third', ...MORNING)],
+  bump: [p('The car park by the cinema, eight o’clock', 'Parkoviště u kina, osm ráno'), l(3.9, 'iris', 'That’s my car!', 'To je moje auto!', -1), l(5.9, 'theo', 'I didn’t see it there.', 'Já ho neviděl.', 1)],
+  // day 3
+  cafe_shut: [l(2, 'iris', 'No car, no flour.', 'Bez auta není mouka.', 1)],
+  mending: [l(1.6, 'woman', 'It’s flickering again.', 'Už to zase bliká.', 1), l(4.8, 'him', 'Somebody will see to it.', 'Někdo to spraví.', 1)],
+  dripping: [p('Tuesday, second floor', 'Úterý, druhé patro', .3), l(2.2, 'theo', 'Hello? There’s water coming out!', 'Haló? Teče vám voda!'), l(6, 'theo', 'Is anybody there?', 'Je tam někdo?')],
+  crooked: [l(1.6, 'theo', 'I’ve shut this one already.', 'Tyhle už jsem zavíral.'), l(5, 'theo', 'A month. They lasted a month.', 'Měsíc. Vydržely měsíc.')],
+  // day 4
+  workshop_empty: [l(3, 'rufus', 'Careful. That saw was my father’s.', 'Opatrně. Ta pila je po tátovi.', -1)],
+  workshop_plane: [l(2, 'rufus', 'Dry. This time it is dry.', 'Suché. Tentokrát je suché.')],
+  pencils: [p('Your office, ten to six', 'Tvoje kancelář, za deset šest')],
+  disc: [l(5, 'woman', 'Where is he off to with that, at this hour?', 'Kam s tím v tuhle hodinu jde?', -1)],
+  theft: [p('The café, three in the morning', 'Kavárna, tři ráno', .3)],
+  morning_after: [l(1.8, 'iris', 'Where’s the television?', 'Kde je televize?'), l(4.6, 'iris', 'Dario.', 'Dario.')],
+  // day 5
+  empty_chair: [l(1.2, 'iris', 'Five more minutes.', 'Ještě pět minut.', -1), l(4, 'milo', 'You said that an hour ago.', 'To jste říkala před hodinou.', 1)],
+  calling: [p('Telephone box, 2:10', 'Telefonní budka, 2:10')],
+  nightring: [p('Your office, 2:10', 'Tvoje kancelář, 2:10')],
+  milo_night: [l(1.6, 'milo', 'It works here. Why not there?', 'Tady to jde. Proč to nejde tam?')],
+  // day 6
+  studio_dark: [l(1.8, 'milo', 'It was only a page with cakes.', 'Byla to jen stránka s dorty.')],
+  web_works: [l(1, 'iris', 'That’s my cake.', 'To je můj dort.', 1), l(3.6, 'milo', 'And somebody has just ordered it.', 'A někdo si ho právě objednal.', -1)],
+  lampout6: [l(2.4, 'her', 'There goes another one.', 'Zase jedna zhasla.', 1)],
+  rent: [p('Friday, flat 3', 'Pátek, byt 3', .2), l(2, 'landlord', 'And the rest?', 'A zbytek?', -1), l(4.2, 'third', 'On Thursday.', 'Ve čtvrtek.', 1), l(6.6, 'landlord', 'On Thursday you’re out.', 'Ve čtvrtek jste venku.', -1)],
+  tables_half: [p('Grandhotel, the ballroom', 'Hotel, taneční sál', .3), l(2, 'nora', 'Eighteen, nineteen, twenty.', 'Osmnáct, devatenáct, dvacet.'), l(5.2, 'nora', 'I ordered fifty.', 'Objednala jsem padesát.')],
+  // day 7
+  tables_full: [l(1.2, 'nora', 'Fifty. I’ve counted them twice.', 'Padesát. Počítala jsem je dvakrát.', -1)],
+  tables_street: [l(1.6, 'rufus', 'Oak. Somebody will want them.', 'Dub. Někdo je chtít bude.', 1)],
+  greetings: [p('The market, five in the morning', 'Tržiště, pět ráno', .1), l(1.2, 'abel', 'Morning!', 'Dobré ráno!', -1), l(3.4, 'woman', 'Morning! What a cold day.', 'Dobré! To je dneska zima.', -1), l(5.4, 'nora', 'Morning!', 'Dobré ráno!', 1), l(7.5, 'third', ...MORNING, 1)],
+  stepover: [l(1.7, 'third', ...MORNING, -1), l(5.2, 'third', ...MORNING, -1)],
+  punch: [p('The bar, Friday night', 'Bar, pátek v noci', .1), l(1.3, 'abel', 'So, how are the little doors?', 'Tak co, jak se mají dvířka?', 1), l(5.2, 'him', 'Leave it. Nobody will come for him.', 'Nech to. Za ním nikdo nepřijde.', -1)],
+  // day 8
+  abel_alone: [l(1.4, 'abel', 'Morning!', 'Dobré ráno!', -1), l(4.6, 'abel', '…Morning.', '…Ráno.', -1)],
+  abel_greeted: [l(1.8, 'him', 'Morning, Abel. How’s the nose?', 'Dobré ráno, Abeli. Co nos?', 1), l(4.8, 'abel', 'It’s still there.', 'Drží.', -1)],
+  clockback: [p('Sunday, three in the morning', 'Neděle, tři ráno', .3), p('Sunday, two in the morning', 'Neděle, dvě ráno', 6.4)],
+  twice: [p('2:10', '2:10', .6), p('2:10', '2:10', 6.4)],
+  twocourts: [l(1, 'him', 'It was him.', 'Byl to on.', -1), l(3, 'landlord', 'It wasn’t him.', 'Nebyl to on.', 1), l(5.2, 'theo', 'So what now?', 'A co teď?')],
+  // day 9
+  court_libra: [l(1.4, 'woman', 'Libra says so. That’s that.', 'Říká to Libra. Hotovo.', -1)],
+  court_candor: [l(1.4, 'woman', 'Candor says so. That’s that.', 'Říká to Candor. Hotovo.', 1)],
+  lampout9: [l(2.4, 'woman', 'Take a torch with you.', 'Vezmi si baterku.', 1)],
+  stairs_empty: [p('Monday, seven in the morning', 'Pondělí, sedm ráno')],
+  leash: [p('By the river, behind the sawmill', 'U řeky, za pilou', .1), l(1.2, 'abel', 'Come on, Friday.', 'Pojď, Pátku.', -1)],
+  // day 10
+  otis_came: [l(1, 'otis', 'He won’t bite. Not this one.', 'Nekouše. Tenhle ne.', 1), l(4, 'abel', 'What’s his name?', 'Jak se jmenuje?', -1)],
+  otis_away: [l(1.4, 'abel', 'Otis? I only want to know where he lies.', 'Otisi? Chci jen vědět, kde leží.', -1)],
+  papers3: [l(3.7, 'guard', 'Doesn’t anybody read these?', 'To nikdo nečte?', -1)],
+  neglected: [p('Your office', 'Tvoje kancelář')],
+  nohandle: [l(1.4, 'dario', 'Hello? You can open now.', 'Haló? Už můžete otevřít.'), l(5.8, 'dario', 'There’s no handle.', 'Není tu klika.')],
+  // day 11
+  dario_locked: [l(1.6, 'dario', 'What day is it?', 'Co je dneska za den?')],
+  dario_free: [l(1.6, 'dario', 'Air. At last.', 'Vzduch. Konečně.')],
+  windy: [l(2.4, 'woman', 'Shut that window!', 'Zavři to okno!', 1)],
+  branch: [p('The yard behind the café, four in the morning', 'Dvůr za kavárnou, čtyři ráno', .2), l(6.4, 'theo', 'Who’s there?', 'Kdo je tam?', 1)],
+  // day 12
+  stump: [l(1.8, 'abel', 'It had this year’s buds on already.', 'Už měla pupeny na jaro.', 1)],
+  tree_stands: [l(1.8, 'iris', 'See? It’s standing.', 'Vidíte? Stojí.', -1)],
+  vans3: [p('Thursday, three in the morning', 'Čtvrtek, tři ráno', .1), l(3.4, 'guard', 'Number three. Quietly.', 'Trojka. Potichu.', 1)],
+  wrongdoor: [l(.8, 'guard', 'Is this the one?', 'Je to tady?', -1), l(3, 'guard', 'It says three.', 'Je tu trojka.', 1), l(5.7, 'guard', 'Ironhold! On the floor!', 'Ironhold! Na zem!', -1)],
+  glimpse: [l(2.4, 'guard', 'There’s nobody here.', 'Nikdo tu není.'), l(5.4, 'guard', 'Then it’s next door.', 'Tak to bude vedle.')],
+  // day 13
+  iron_dark: [l(1.6, 'guard', 'Not a single one today either.', 'Dneska zase nikdo.', 1)],
+  iron_lit: [l(1.6, 'guard', 'One at a time, please.', 'Po jednom, prosím.', 1)],
+  avenuedark: [l(2, 'her', 'Hold my hand. There’s a kerb.', 'Drž se mě. Je tu obrubník.', -1)],
+  dangling: [p('Telephone box, 2:10', 'Telefonní budka, 2:10')],
+  nameless: [p('Candor, the archive', 'Candor, archiv', .1), l(1.6, 'vera', 'A hundred and twelve, a hundred and thirteen…', 'Sto dvanáct, sto třináct…'), l(5.8, 'vera', 'There’s no name on this one.', 'Na tomhle není jméno.')],
+  // day 14
+  candor_shut: [l(1.4, 'him', 'Where does it all go?', 'Kam s tím vším?', -1), l(4.4, 'him', 'Nobody said.', 'To nikdo neřekl.', 1)],
+  candor_open: [l(1.8, 'vera', 'Six hundred a year. Somebody has to put them away.', 'Šest set ročně. Někdo je uklidit musí.')],
+  lastlamp: [p('Third Street, nine in the evening', 'Třetí ulice, devět večer', 1.4)],
+  stickers: [l(2, 'guard', 'Two hundred a month and nothing will happen to you.', 'Dvě stě měsíčně a nic se vám nestane.')],
+  queue: [l(1.4, 'him', 'Are you the last one?', 'Vy jste poslední?', -1), l(4.6, 'woman', 'Didn’t somebody always sit here?', 'Neseděl tu vždycky někdo?', 1)],
+  // day 15
+  blackout: [p('Sunday, 2:10', 'Neděle, 2:10', .2)],
+  searching: [l(1.8, 'ada', 'Are you here?', 'Jste tady?', -1), l(5.6, 'ada', 'Say something.', 'Ozvěte se.', -1)],
+  return_silas: [l(1.4, 'silas', '…eleven, twelve…', '…jedenáct, dvanáct…'), l(5.6, 'silas', 'Thirteen.', 'Třináct.')],
+  ada_desk: [l(2, 'ada', 'He lent me this. I never gave it back.', 'Tohle mi půjčil. Nestihla jsem to vrátit.')],
+  threechairs: [p('Flat 3', 'Byt 3')],
+  // the last film
+  candles: [l(5, 'woman', 'Put one here as well.', 'Sem dej taky jednu.', -1)],
+  oneyear: [p('A year', 'Rok', .8)],
+  lamps_street: [l(1.6, 'her', 'Who goes up on Thursday?', 'Kdo leze ve čtvrtek?', -1), l(4.6, 'him', 'You do. It’s on the list.', 'Ty. Je to na rozpisu.', -1)],
+  lamps_few: [l(2, 'him', 'Five will do.', 'Pět stačí.')],
+  lamps_iron: [l(1.6, 'guard', 'This one pays. That one doesn’t.', 'Tihle platí. Tamti ne.', -1)],
+  lamps_none: [l(2, 'him', 'You get used to it.', 'Zvykneš si.')],
+  flat_waits: [l(1.8, 'ada', 'It stays here.', 'Zůstane tady.', -1)],
+  flat_let: [l(1, 'woman', 'Whose cap is this?', 'Čí je ta čepice?', -1), l(3.8, 'him', 'No idea. Throw it out.', 'Netuším. Vyhoď ji.', 1)],
+  y_tax: [l(1.6, 'guard', 'See you next month.', 'Tak za měsíc.', 1)],
+  y_boycott: [l(1.8, 'her', 'Not there. We go on.', 'Tam ne. Jdeme dál.')],
+  y_bell: [l(1.8, 'guard', 'Good evening. May I come in?', 'Dobrý večer. Můžu dál?')],
+  y_libra: [l(1.6, 'woman', 'I’ve been here since the morning.', 'Já tu stojím od rána.', -1)],
+  y_paid: [l(3, 'guard', 'It’s nothing. Only a thank-you.', 'Nic to není. Jen poděkování.', 1)],
+  y_talk: [l(1, 'him', 'And if I gave you half?', 'A kdybych dal půlku?', -1), l(4, 'her', 'Then we needn’t go up there.', 'Tak nahoru ani nemusíme.', 1)],
+  y_tables: [l(1.8, 'nora', 'Move up a little!', 'Posuňte se kousek!', 1)],
+  y_law: [l(1, 'child', 'He started it!', 'On si začal!', -1), l(3.8, 'child', 'One after the other.', 'Jeden po druhém.')],
+  y_names: [l(1.8, 'him', 'Am I on it?', 'Jsem tam?', 1)],
+  y_quarrel: [l(1.2, 'him', 'You again!', 'To jste zase vy!', -1), l(4, 'driver', 'Me? You!', 'Já? Vy!', 1)],
+  a_sought: [l(1.2, 'him', 'Have you been waiting long?', 'Čekáte dlouho?', 1), l(4, 'woman', 'Since Tuesday.', 'Od úterka.', 1)],
+  a_house: [l(2, 'him', 'Mind the desk.', 'Pozor na ten stůl.', -1)],
+  a_divided: [l(1.2, 'him', 'It was a fair verdict!', 'Byl to poctivý verdikt!', -1), l(4, 'her', 'Fair to whom?', 'Ke komu?', 1)],
+  a_away: [l(3, 'him', 'Hello? Is anybody in?', 'Haló? Je tam někdo?')],
+  a_open: [l(2, 'silas', 'Come in. There’s nobody with you? Never mind.', 'Pojďte dál. Nikdo s vámi není? To nevadí.', 1)],
+  l_clock: [p('2:10', '2:10', 1.4)],
+};

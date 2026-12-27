@@ -11,12 +11,16 @@ export function wake() {
   ac = new AC(); master = ac.createDynamicsCompressor(); master.connect(ac.destination);
   noise = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate); const d = noise.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = .97 * b + .03 * w; d[i] = w * .35 + b * 2.4; }
   const gain = (v) => { const g = ac.createGain(); g.gain.value = v; g.connect(master); return g; };
-  music = gain(off.music ? 0 : .5); speaker = ac.createBiquadFilter(); speaker.type = 'highpass'; speaker.frequency.value = 130; { const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 3400; speaker.connect(l).connect(music); } fx = gain(off.sound ? 0 : 1); wire = ac.createBiquadFilter(); wire.type = 'bandpass'; wire.frequency.value = 1500; wire.Q.value = .9; wire.connect(fx);
+  music = gain(off.music ? 0 : ducked ? .14 : .5); speaker = ac.createBiquadFilter(); speaker.type = 'highpass'; speaker.frequency.value = 130; { const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 3400; speaker.connect(l).connect(music); } fx = gain(off.sound ? 0 : 1); wire = ac.createBiquadFilter(); wire.type = 'bandpass'; wire.frequency.value = 1500; wire.Q.value = .9; wire.connect(fx);
   const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; rainTone = ac.createBiquadFilter(); rainTone.type = 'lowpass'; rainTone.frequency.value = 900; rainGain = ac.createGain(); rainGain.gain.value = 0; s.connect(rainTone).connect(rainGain).connect(fx); s.start();
   next = ac.currentTime + .6; setInterval(tick, 200); setInterval(murmur, 250); weather(want.rain, want.inside);
 }
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 export function toggle(k) { off[k] = !off[k]; store.set(`tertius.${k}`, off[k] ? 'off' : 'on'); wake(); if (ac) (k === 'music' ? music : fx).gain.setTargetAtTime(off[k] ? 0 : k === 'music' ? .5 : 1, ac.currentTime, .15); }
+
+/** While somebody speaks, the music and the rain step back, otherwise nobody would hear the voice. */
+let ducked = false;
+export function duck(on) { if (ducked === !!on) return; ducked = !!on; if (!ac) return; music.gain.setTargetAtTime(off.music ? 0 : on ? .14 : .5, ac.currentTime, on ? .06 : .5); rainGain.gain.setTargetAtTime(want.rain * (want.inside ? .13 : .2) * (on ? .5 : 1), ac.currentTime, on ? .08 : .6); }
 
 /** level 0 to 1; inside the office the rain is behind glass. */
 export function weather(level, inside) { want = { rain: level, inside }; if (!ac) return; rainGain.gain.setTargetAtTime(level * (inside ? .13 : .2), ac.currentTime, .9); rainTone.frequency.setTargetAtTime(inside ? 650 : 3200, ac.currentTime, .6); }
@@ -35,11 +39,14 @@ function hiss(o = {}) {
 
 /* ---- noises ---- */
 /** Everybody speaks in blips of their own: pitch, waveform, how dull it sounds, how much it jumps up and down, how long a blip is. */
-const VOICE = { iris: [262, 'square', 1500, .16, .055], theo: [168, 'triangle', 1500, .10, .06], magnus: [92, 'sawtooth', 620, .04, .085], silas: [118, 'sawtooth', 820, .09, .08], dario: [146, 'square', 900, .20, .05], rufus: [82, 'square', 520, .07, .09], milo: [205, 'square', 1900, .24, .045], abel: [128, 'triangle', 800, .08, .08], nora: [226, 'triangle', 2200, .06, .055], vera: [196, 'sawtooth', 1100, .03, .06], otis: [98, 'sawtooth', 560, .16, .10], ada: [298, 'triangle', 1700, .13, .07] };
+const VOICE = { iris: [262, 'square', 1500, .16, .055], theo: [168, 'triangle', 1500, .10, .06], magnus: [92, 'sawtooth', 620, .04, .085], silas: [118, 'sawtooth', 820, .09, .08], dario: [146, 'square', 900, .20, .05], rufus: [82, 'square', 520, .07, .09], milo: [205, 'square', 1900, .24, .045], abel: [128, 'triangle', 800, .08, .08], nora: [226, 'triangle', 2200, .06, .055], vera: [196, 'sawtooth', 1100, .03, .06], otis: [98, 'sawtooth', 560, .16, .10], ada: [298, 'triangle', 1700, .13, .07],
+  // people from the cutscenes
+  him: [138, 'triangle', 900, .12, .06], her: [232, 'square', 1500, .10, .055], woman: [246, 'triangle', 1800, .12, .06], driver: [270, 'square', 1500, .16, .055], guard: [104, 'sawtooth', 700, .05, .065], brolly: [122, 'square', 760, .06, .065], landlord: [96, 'sawtooth', 640, .10, .08], child: [392, 'triangle', 2600, .22, .05], third: [156, 'triangle', 560, .05, .10] };
 const NOISES = {
   voice: (o) => {
-    const { who, n = 1, up = false, wire: far = false } = typeof o === 'string' ? { who: o } : o, [base, type, cut, jump, len] = VOICE[who] || VOICE.theo, out = far ? wire : fx, loud = ({ triangle: .17, square: .075, sawtooth: .11 })[type] * (far ? 2.4 : 1);
-    for (let i = 0; i < n; i++) { const f = base * (1 + R(-jump, jump)) * (up ? 1.12 + i * .07 : 1); tone(f, { to: f * (up ? 1.08 : R(.9, 1.03)), at: i * .062, len, vol: loud, type, cut, out, attack: .003 }); tone(f * 2.52, { at: i * .062, len: len * .5, vol: loud * .22, out, attack: .002 }); }
+    const { who, n = 1, up = false, wire: far = false } = typeof o === 'string' ? { who: o } : o, [base, type, cut, jump, len] = VOICE[who] || VOICE.theo, out = far ? wire : fx, loud = ({ triangle: .3, square: .14, sawtooth: .2 })[type] * (far ? 1.9 : 1);
+    for (let i = 0; i < n; i++) { const f = base * (1 + R(-jump, jump)) * (up ? 1.12 + i * .07 : 1); tone(f, { to: f * (up ? 1.08 : R(.9, 1.03)), at: i * .062, len, vol: loud, type, cut: cut + 700, out, attack: .003 }); tone(f * 2.52, { at: i * .062, len: len * .5, vol: loud * .22, out, attack: .002 });
+      const m = f * Math.round(1100 / f); tone(m, { to: m * (up ? 1.06 : .94), at: i * .062, len: len * .8, vol: loud * (far ? .1 : .3), type: 'triangle', out, attack: .003 }); }   // the last one is what small speakers in a notebook can play: they don't reach the deep voices
   },
   click: () => { hiss({ len: .03, vol: .25, f: 3200 }); tone(420, { to: 180, len: .035, vol: .05 }); },
   touch: () => hiss({ len: .05, vol: .035, f: 4200, to: 3000 }),

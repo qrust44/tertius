@@ -74,6 +74,11 @@ def grey(name, alpha=False):
     return f
 _LUM = {}
 def lum(f): return _LUM.setdefault(f, np.asarray(Image.open(f).convert('L'), float) / 255)
+def band(c):
+    """An armband shines a little by itself, otherwise its colour drowns in the light on the sleeve."""
+    n = f'band {tuple(round(x, 3) for x in c)}'; m = bpy.data.materials.get(n)
+    if m: return m
+    m = bpy.data.materials.new(n); m.use_nodes = True; b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Emission Color'].default_value = (*((1, .27, .07, 1) if c[1] > .05 else (1, .02, .03, 1)),); b.inputs['Emission Strength'].default_value = .15; b.inputs['Specular IOR Level'].default_value = 0; return m
 def material(f=None, rough=.75, alpha=False, normal=None, key=None):
     """The picture of the thing times the colour in the corners of the mesh."""
     n = f'human {f} {rough} {alpha}'; m = bpy.data.materials.get(n[-60:])
@@ -185,7 +190,7 @@ class Person:
         if under or coat in ('dress', 'apron') and not (f and coat == 'dress') and not C.get('wear', {}).get(coat): self.cut(t, under)
         if pin is not None:
             b = Part.__new__(Part); a = J('upperarm02.L'); d = J('lowerarm01.L') - a; d /= np.linalg.norm(d); a = a + d * .03; q = out.w[:, [IX['upperarm01.L'], IX['upperarm02.L']]].sum(1) > .4; r = np.linalg.norm(np.cross(out.v[q] - a, d), axis=1).max() if q.any() else .07; F0 = frame(d, Y); n = 24; V = [a + d * z + (F0[:, 1] * math.cos(i / n * 6.2832) + F0[:, 2] * math.sin(i / n * 6.2832)) * (r + .004) for z in (-.045, .045) for i in range(n)]
-            b.v = np.array(V); b.w = np.zeros((2 * n, len(BONES)), 'f4'); b.w[:, IX['upperarm02.L']] = 1; b.f = np.array([[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]); b.t = b.f; b.uv = np.zeros((2 * n, 2)); b.kind = 'pin'; b.col = np.tile(np.array(pin, float), (2 * n, 1)); self.add(b, material(None, .8))
+            b.v = np.array(V); b.w = np.zeros((2 * n, len(BONES)), 'f4'); b.w[:, IX['upperarm02.L']] = 1; b.f = np.array([[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]); b.t = b.f; b.uv = np.zeros((2 * n, 2)); b.kind = 'pin'; b.col = np.tile(np.array(pin, float), (2 * n, 1)); self.add(b, band(pin))
         self.head = self.obs[-1][1]; self.body = self.obs[0][1]; self.pose(0, 0)
     def add(self, p, m): o = mesh(p.kind, p.v, p.f, p.col, m, p.loops()); o.parent = self.root; k = np.argsort(-p.w, 1)[:, :5]; w = np.take_along_axis(p.w, k, 1); p.k, p.kw = k, w / (w.sum(1, keepdims=True) + 1e-9); self.obs.append((p, o))
     def cut(self, t, under):

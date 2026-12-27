@@ -158,9 +158,9 @@ export const ROUTINE = {
   13: t('The clock is five minutes fast again.', 'Hodiny jdou zase o pět minut napřed.'),
   14: t('The bin is overflowing. You have to buy the candles yourself.', 'Koš přetéká. Svíčky si musíš kupovat.'),
 };
-/** Cutscenes. Every shot is a little film from tools/film (img/films/NAME.webm) and there are no words in them: whatever has to be told must be seen.
+/** Cutscenes. Every shot is a little film from tools/film (img/films/NAME.webm) and whatever has to be told must be seen in it; what the people in it say is in lines.js.
  *  sfx plays when the shot begins, rain is how hard it falls in front of the lens, when works as in the cases: the first shot of a morning shows what came of yesterday's verdict and never says whether it was a good one.
- *  A number is the day it opens, a word is the ending it belongs to. The third is never seen in the face. */
+ *  A number is the day it opens, a word is the ending it belongs to. The third is never seen in the face. quiet: the same shot again, without its words. */
 const f = (film, secs, o = {}) => ({ film, secs, ...o }), R = { rain: .5 }, N = { night: true }, W = { rain: .8, night: true };
 export const FILMS = {
   1: [f('lamplighter', 9, { ...W, sfx: 'clink' }), f('lampsrow', 10, W), f('crash', 8, { ...R, sfx: 'crash' }), f('standoff', 8, { ...R, sfx: 'van' }), f('judge', 9), f('leaving', 10, { ...R, sfx: 'steps' }), f('ringing', 8, { ringing: true })],
@@ -185,7 +185,7 @@ export const FILMS = {
 };
 /** The last film, longer than all the others. First the pictures from before: put next to each other they are all about the same person. */
 export const LAST = {
-  before: [f('sitting', 9), f('disc', 10, W), f('mending', 9, W), f('calling', 9, W), f('greetings', 10, R), f('stepover', 9), f('twice', 10, { ...W, sfx: 'low', late: 4.6 }), f('wreath', 8), f('candles', 12, N), f('oneyear', 10)],
+  before: [f('sitting', 9, { quiet: true }), f('disc', 10, { ...W, quiet: true }), f('mending', 9, { ...W, quiet: true }), f('calling', 9, { ...W, quiet: true }), f('greetings', 10, { ...R, quiet: true }), f('stepover', 9, { quiet: true }), f('twice', 10, { ...W, sfx: 'low', late: 4.6, quiet: true }), f('wreath', 8), f('candles', 12, N), f('oneyear', 10)],
   lamps: [f('lamps_you', 8, { ...N, when: 'lampsYou' }), f('lamps_street', 8, { ...N, when: 'lampsStreet' }), f('lamps_few', 8, { ...N, when: 'lampsFew' }), f('lamps_iron', 8, { ...N, when: 'lampsIron' }), f('lamps_own', 8, { ...N, when: 'lampsOwn' }), f('lamps_none', 8, { ...N, when: 'thirdRefused' })],
   flat: [f('flat_waits', 7, { when: 'flatWaits' }), f('flat_let', 7, { when: 'flatLet' }), f('flat_nailed', 7, { when: 'thirdRefused' })],
   after: [f('l_clock', 8, { ...N, sfx: 'ticking' }), f('l_on', 10, { ...N, sfx: 'clink', late: 4.2 }), f('l_ladder', 8, N), f('l_stairs', 12, { ...N, sfx: 'thirteen' }), f('l_door', 8, { ...N, door: true, sfx: 'fourteenth' })],

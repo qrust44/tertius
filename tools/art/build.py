@@ -3,7 +3,7 @@ from multiprocessing import Pool
 from pathlib import Path
 import sys
 from PIL import Image
-from room import back,front,desk,paper,photo,news,tape,folder
+from room import back,front,desk,paper,photo,news,folder
 from places import PLACES,table
 from flat3 import third
 from things import candles,flames,button,CASES
@@ -29,7 +29,7 @@ if __name__=="__main__":
     if "scenes" in what:
         for t in("lit","dark"):
             for c in("lit","dark"):save(street(theo=t,cafe=c),f"street-{t}-{c}")
-        save(cars(),"cars");save(news(),"news");save(tape(),"tape");save(tape(True),"tape-red");save(folder(),"folder")
+        save(cars(),"cars");save(news(),"news");save(folder(),"folder")
         with Pool() as pool:
             for n,d in zip(CASES,pool.map(desk,CASES)):save(d,f"desk-{n}")
             for n,a in zip([*PLACES,"third"],pool.map(table,[*PLACES,"third"])):save(a,f"{n}-table")

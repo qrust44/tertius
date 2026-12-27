@@ -21,6 +21,13 @@ const RULES = /^(ada1[24][abc]|habit_|listens$|joins$|pressed$|wrote$)/;   // ra
 // Memory: every flag somebody asks about is raised by an earlier case, and every line that waits for one is heard in some game (heard is filled below).
 const source = cases.map((c) => `${c.settle}${c.refuse}`), shots = new Set(), waits = new Map(), heard = new Set();
 for (const [n, c] of cases.entries()) for (const x of [...c.arrival, ...c.questions, ...c.questions.flatMap((q) => q.more || []), ...c.documents, ...c.documents.flatMap((d) => d.rows)]) if (x.when) { waits.set(x, `${c.id}: ${[x.when].flat()}`); for (const w of [x.when].flat()) { const f = w.replace('!', ''); assert.ok(RULES.test(f) || source.slice(0, n).some((s) => s.includes(`'${f}'`)), `${c.id}: nobody raises ${f} before`); } }
+{ // what is said in the cutscenes: a known speaker, both languages, and enough time to read it before the next line or the end of the shot
+  const { LINES, TINTS, NAMED } = await import('../js/lines.js'), all = [...Object.values(story.FILMS).flat(), ...Object.values(story.LAST).flat(2)].filter((q) => q?.film), secs = new Map(all.map((q) => [q.film, q.secs]));
+  for (const [film, l] of Object.entries(LINES)) { assert.ok(secs.has(film), `lines without a film: ${film}`); const said = l.filter((x) => x.who);
+    for (const x of l) { const w = x.place || x.say; assert.ok(w.en && w.cs, `${film}: both languages`); if (x.who) assert.ok(TINTS[x.who], `${film}: ${x.who}`); }
+    said.forEach((x, i) => { const till = said[i + 1]?.at ?? secs.get(film), need = Math.max(1.3, Math.max(x.say.en.length, x.say.cs.length) / 21); assert.ok(till - x.at >= need, `${film}: ${x.say.en} has ${(till - x.at).toFixed(1)} s, needs ${need.toFixed(1)}`); }); }
+  for (const w of NAMED) assert.ok(TINTS[w]);
+}
 for (const [d, l] of Object.entries(story.FILMS)) if (+d) for (const q of l) if (q.when) for (const w of [q.when].flat()) assert.ok(source.slice(0, d - 1).some((s) => s.includes(`'${w.replace('!', '')}'`)), `film ${d}: nobody raises ${w}`);
 assert.deepEqual(cases.map((c) => c.day), Array.from({ length: 15 }, (_, i) => i + 1)); assert.deepEqual(Object.keys(story.DAYS).map(Number), cases.map((c) => c.day));
 for (const [n, cs] of cases.entries()) {

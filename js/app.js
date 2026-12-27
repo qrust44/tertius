@@ -7,14 +7,15 @@ import * as R from './rules.js';
 import { T, VERSION } from './ui.js';
 import * as scene from './scene.js';
 import * as movie from './film.js';
-import { sfx, wake, weather, around, toggle, mood, off, tune, station, STATIONS } from './sound.js';
+import { LINES, TINTS, NAMED } from './lines.js';
+import { sfx, duck, wake, weather, around, toggle, mood, off, tune, station, STATIONS } from './sound.js';
 import { ADDRESSES, COFFEE, LIBERA } from './support.js';
 
 const $ = (s, e = document) => e.querySelector(s), KEY = 'tertius.save', LANG = 'tertius.lang', ENDS = 'tertius.ends';
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode: play without saving */ } } };
 let lang = ['en', 'cs'].includes(store.get(LANG)) ? store.get(LANG) : ((navigator.languages || [navigator.language])[0] || '').toLowerCase().startsWith('cs') ? 'cs' : 'en';
 let s = load(), title = true, pick = null, note = '', draft = {}, lastView = '';
-let stage = 'day', arr = 0, seat = '', butt = false, mail = 0, call = 0, again = false, looking = false, trace = '', talkAt = 0, just = '', busy = false, binder = false, page = 0, reading = 0, what = null;   // where we are inside a scene; not saved
+let stage = 'day', arr = 0, seat = '', butt = false, mail = 0, call = 0, again = false, looking = false, trace = '', talkAt = 0, just = '', busy = false, binder = false, page = 0, reading = 0, what = null, trip = null;   // where we are inside a scene; not saved
 let cs = cases[Math.min(s?.n ?? 0, cases.length - 1)], day = DAYS[cs.day];
 
 function load() { try { const x = JSON.parse(store.get(KEY)); return R.valid(x, cases) ? { seen: {}, notes: {}, back: null, ...x } : null; } catch { return null; } }
@@ -88,6 +89,9 @@ const name4 = (who) => (lang === 'cs' ? WHO[who].acc : WHO[who].name);
 let shot = 0;
 const reelId = () => (s.phase === 'end' ? 'end' : cs.day);
 let cut = { key: '' };
+/** What is said in a shot, and where it is. In the last film the shots from before come back without a word. */
+const words = (q) => (q.quiet || !LINES[q.film]) ? [] : LINES[q.film];
+const line = (l) => l.place ? `<p class="place">${c(l.place)}</p>` : `<p class="line ${TINTS[l.who]} x${l.x}">${NAMED.includes(l.who) ? `<b>${WHO[l.who]?.name || CALLER.name}</b>` : ''}<span>${c(l.say)}</span></p>`;
 /** The shots of a cutscene. An ending is put together: the pictures from before, a year in between, the agencies, the street, you, his lamps and his flat. */
 function reel() {
   const key = `${s.seed}-${s.n}-${reelId()}`; if (cut.key === key) return cut.list; const f = R.fate(s);
@@ -120,10 +124,13 @@ function edition(d) {
   return { arts: [...today].reverse().map((l) => { const x = cases.find((y) => y.id === l.case), h = headline(l); return { photo: h[3], head: h[1], text: h[2] }; }), w, ad, odd: came ? RETURNED[s.back.how] : odd, blank: SMALL[d][3], day: d };
 }
 /** The papers somebody has picked up. Whoever doesn't notice today's one has no paper in the evening. */
-const found = (d) => s?.seen[`paper-${d}`] !== undefined, foundAll = () => Object.keys(DAYS).map(Number).filter((d) => found(d) && s.log.some((l) => l.events && cases.find((x) => x.id === l.case).day === d) && cases.findLastIndex((y) => y.day === d) < s.log.length);
+const found = (d) => s?.seen[`paper-${d}`] !== undefined, foundAll = () => Object.keys(DAYS).map(Number).filter((d) => (found(d) || (done() && gathered().includes(d))) && s.log.some((l) => l.events && cases.find((x) => x.id === l.case).day === d) && cases.findLastIndex((y) => y.day === d) < s.log.length);
 /** Today's paper lies somewhere in the place of the case. Nothing points at it. */
 const daily = (name) => { const q = DAILY[cs.day]; if (what || !q || found(cs.day) || !(q.look ? name === 'look' : ['arrival', 'hearing', 'offer'].includes(name))) return ''; return `<button type="button" class="daily" data-k="daily" data-at="${q.at}" style="--f:${q.f}" aria-label="${t('press')}"></button>`; };
-const papers = () => dialog(`<h2>${t('papers')}</h2><ul class="shelf dailies">${Object.keys(DAYS).map((d) => (foundAll().includes(+d) ? `<li>${btn(`reread:${d}`, `<i aria-hidden="true"></i><span>${c(DAYS[d].when)}</span>`, 'quiet')}</li>` : `<li><i class="none" aria-hidden="true"></i><span class="vh">${t('notYet')}</span></li>`)).join('')}</ul>`, 'broad');
+/** Papers picked up in any game, also on a visit to an earlier day. */
+const PAPERS = 'tertius.papers', stored = (k, ok) => { try { const x = JSON.parse(store.get(k)); return Array.isArray(x) ? x.filter(ok) : []; } catch { return []; } };
+const gathered = () => [...new Set([...stored(PAPERS, (d) => DAYS[d]), ...Object.keys(s?.seen || {}).filter((k) => /^paper-\d+$/.test(k)).map((k) => +k.slice(6))])];
+const papers = () => dialog(`<h2>${t('papers')}</h2><ul class="shelf dailies">${Object.keys(DAYS).map((d) => (foundAll().includes(+d) ? `<li>${btn(`reread:${d}`, `<i aria-hidden="true"></i><span>${c(DAYS[d].when)}</span>`, 'quiet')}</li>` : gathered().includes(+d) ? `<li><i aria-hidden="true"></i><span class="fine">${c(DAYS[d].when)}</span></li>` : `<li><i class="none" aria-hidden="true"></i><span class="vh">${t('notYet')}</span></li>`)).join('')}</ul>`, 'broad');
 /** The last day whose paper has been found and read, 0 if none. */
 const lastPaper = () => { if (!s || what) return 0; const d = foundAll(); return d.at(-1) || 0; };
 /** The page of the notebook that belongs to case n, in the other hand. */
@@ -133,11 +140,11 @@ const SCREENS = {
   title: () => ({ cls: 'title', scene: { kind: 'street', title: true, sky: 'rain', theo: 'lit', cafe: 'lit', cars: true, rain: 1, lit: 14, watch: had().length ? 1062 : 0, label: t('scTitle') }, html: `
     <div class="top"><span class="hears">${icons()}</span>${langs()}</div>
     ${LOGO}
-    <div class="go">${s ? phone('continue', t(s.phase === 'end' ? 'resumeEnd' : 'resume')) + btn('restart', t('again')) : phone('new', t('start'))}${btn('ends', t('ends'), 'left')}</div>
+    <div class="go">${s ? phone('continue', t(s.phase === 'end' ? 'resumeEnd' : 'resume')) + btn('restart', t('again')) : phone('new', t('start'))}${btn('menu', t('menu'), 'left')}</div>
     ${foot()}` }),
 
   // a few pictures before a day begins and before the last letter
-  film: () => { const q = reel()[shot]; return { cls: `film${q.logo ? ' logo' : ''}`, voice: null, movie: q, scene: null, html: `<h1 class="vh">${s.phase === 'end' ? 'Tertius' : c(day.name)}</h1><div class="reel">${q.logo ? LOGO : ''}${q.door ? `<div class="knob">${btn('film', t('openDoor'), 'main next')}</div>` : `<button type="button" class="frame next" data-k="film" aria-label="${t('cont')}"></button>`}<button type="button" class="cut" data-k="skipfilm">${t('skipFilm')}</button></div>` }; },
+  film: () => { const q = reel()[shot]; return { cls: `film${q.logo ? ' logo' : ''}`, voice: null, movie: q, scene: null, html: `<h1 class="vh">${s.phase === 'end' ? 'Tertius' : c(day.name)}</h1><div class="reel">${q.logo ? LOGO : ''}${q.door ? `<div class="knob">${btn('film', t('openDoor'), 'main next')}</div>` : `<button type="button" class="frame next" data-k="film" aria-label="${t('cont')}"></button>`}<div class="spoken" role="status">${still.matches ? words(q).map(line).join('') : ''}</div><button type="button" class="cut" data-k="skipfilm">${t('skipFilm')}</button></div>` }; },
 
   day: () => ({ cls: 'dawn', scene: street({ day: false, focus: 941, mid: true }), html: `<article class="leaf"><p class="month">${c(day.when)}</p><h1><small>${t('day', { n: '' })}</small>${cs.day}</h1><p class="name">${c(day.name)}</p>${news() ? `<p class="found-am">${c(news())}</p>` : ''}<div class="choices row">${btn('begin', t('begin'), 'main next')}${s.log.length ? btn('binder', t('binder')) : ''}</div></article>` }),
 
@@ -248,7 +255,7 @@ function speak(node, who, done) {
   hush(); const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), texts = []; while (walk.nextNode()) texts.push(walk.currentNode);
   for (const x of texts) { const f = document.createDocumentFragment(); for (const w of x.data.split(/(?<=\s)/)) { const e = document.createElement('span'); e.className = 'w'; e.textContent = w; f.append(e); } x.replaceWith(f); }
   const words = [...node.querySelectorAll('.w')]; if (still.matches) { words.forEach((w) => w.classList.add('on')); return done?.(); }
-  let i = 0; if (who) scene.talk(true); const asks = /\?\S?\s*$/.test(node.textContent);
+  let i = 0; if (who) { scene.talk(true); duck(true); } const asks = /\?\S?\s*$/.test(node.textContent);
   // every syllable is one blip in that person's own voice; a comma is a breath, a full stop a longer one
   const go = () => {
     if (i >= words.length) { hush(); return done?.(); }
@@ -257,7 +264,7 @@ function speak(node, who, done) {
   };
   speaking = setTimeout(go, 0);
 }
-function hush(all) { if (!speaking) return false; clearTimeout(speaking); speaking = 0; scene.talk(false); if (all) document.querySelectorAll('#app .w').forEach((w) => w.classList.add('on')); return true; }
+function hush(all) { if (!speaking) return false; clearTimeout(speaking); speaking = 0; scene.talk(false); duck(false); if (all) document.querySelectorAll('#app .w').forEach((w) => w.classList.add('on')); return true; }
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Keeps bubbles at the mouths, name tags above the heads and clues where they lie. */
@@ -308,10 +315,19 @@ function render(isNew) {
 }
 /** A cutscene runs by itself; a click only cuts to the next shot. The first one of all grows out of the city on the title. */
 let cue = 0, bells = 0;
+let lines = [];
+/** Lines come one after another, each with the voice of the one who speaks. The next one takes the place of the one before. */
+function talkies(q) {
+  lines.forEach(clearTimeout); lines = []; if (still.matches) return; const box = $('.spoken');
+  for (const l of words(q)) lines.push(setTimeout(() => {
+    if (!box.isConnected) return; box.querySelector(l.place ? '.place' : '.line')?.remove(); box.insertAdjacentHTML('beforeend', line(l)); const p = box.lastElementChild;
+    if (l.place) lines.push(setTimeout(() => p.remove(), 4200)); else speak(p.querySelector('span'), l.who);
+  }, l.at * 1000));
+}
 function roll(v, changed) {
   const q = v.movie, list = reel(); lastView = 'film'; sitter = ''; $('.onair')?.remove(); $('#app').className = ''; mood(s.phase === 'end' ? 'last' : q.night ? 'night' : cs.day > 8 ? 'film2' : 'film'); if (!changed) return;
   for (const x of [waiting, reeling, cue]) clearTimeout(x); clearInterval(bells); shown++; document.body.classList.remove('loading');
-  movie.show(q, list.slice(shot + 1, shot + 3).map((x) => x.film)); scene.rest(!q.over); around(q.rain ? 'street' : 'office'); weather(q.rain || 0, !q.rain); if (q.sfx) cue = setTimeout(sfx, still.matches ? 0 : (q.late || .2) * 1000, q.sfx);
+  movie.show(q, list.slice(shot + 1, shot + 3).map((x) => x.film)); scene.rest(!q.over); talkies(q); around(q.rain ? 'street' : 'office'); weather(q.rain || 0, !q.rain); if (q.sfx) cue = setTimeout(sfx, still.matches ? 0 : (q.late || .2) * 1000, q.sfx);
   if (q.ringing || q.drip) { const ring = () => sfx(q.ringing ? 'ring' : 'drip'); ring(); bells = setInterval(() => { if (lastView !== 'film' || reel()[shot]?.film !== q.film) clearInterval(bells); else if (!document.hidden) ring(); }, 2200); }
   if (!still.matches && !q.door) after(q); $('#app .next')?.focus({ preventScroll: true });
 }
@@ -358,14 +374,24 @@ function strings() {
 addEventListener('resize', strings);
 /** A scrollbar or a late font moves the papers, the thread has to follow. */
 const taut = new ResizeObserver(strings);
-const save = () => what || store.set(KEY, JSON.stringify(s));
+const save = () => what || trip || store.set(KEY, JSON.stringify(s));
+/** Every day as it began, kept apart from the game itself, so that somebody can go back to it. A game from before this version has its days put together from its own log. */
+const MORNINGS = 'tertius.days';
+const mornings = () => { try { const x = JSON.parse(store.get(MORNINGS)); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch { return {}; } };
+function morning(d) {
+  const kept = mornings()[d]; if (kept && R.valid(kept, cases) && kept.phase === 'arrival' && cases[kept.n]?.day === d) return { seen: {}, notes: {}, back: null, ...kept };
+  const w = trip ? trip.was : s, i = cases.findIndex((x) => x.day === d); if (!w?.log[i]?.at) return null;
+  const r = R.rewind(w, i); for (const id of r.bought) r.money += cases[i].documents.find((x) => x.id === id)?.paid || 0;
+  const seen = Object.fromEntries(Object.entries(w.seen).filter(([, v]) => v < i)); return { ...r, ...R.dawn(), seen, phase: 'arrival' };
+}
+const keepMorning = () => { if (what || trip || s.phase !== 'arrival' || s.seen[`film-${cs.day}`] !== undefined) return; store.set(MORNINGS, JSON.stringify({ ...mornings(), [cs.day]: s })); };
 function play(a, isNew = true) { s = R.act(s, a, cases); save(); render(isNew); }
 /** A new case on the desk; on the first one of a day the calendar and the phone come before it. */
-function deal() { const c0 = cases[s.n]; cs = c0 || cases.at(-1); shot = 0; stage = s.seen[`film-${reelId()}`] === undefined ? 'film' : 'day'; arr = 0; call = 0; seat = ''; butt = false; mail = 0; pick = null; note = ''; draft = {}; looking = false; trace = ''; talkAt = 0; }
-function start() { binder = false; what = null; s = { seen: {}, ...R.newGame(crypto.getRandomValues(new Uint32Array(1))[0]) }; deal(); save(); const go = () => { document.body.classList.remove('leaving'); busy = title = false; render(true); }; if (!title || still.matches) return go(); movie.soon(reel().slice(0, 2).map((q) => q.film)); busy = true; document.body.classList.add('leaving'); scene.leave(); setTimeout(go, 2600); }
+function deal() { const c0 = cases[s.n]; cs = c0 || cases.at(-1); shot = 0; stage = s.seen[`film-${reelId()}`] === undefined ? 'film' : 'day'; arr = 0; call = 0; seat = ''; butt = false; mail = 0; pick = null; note = ''; draft = {}; looking = false; trace = ''; talkAt = 0; if (c0) keepMorning(); }
+function start() { binder = false; what = trip = null; s = { seen: {}, ...R.newGame(crypto.getRandomValues(new Uint32Array(1))[0]) }; deal(); save(); const go = () => { document.body.classList.remove('leaving'); busy = title = false; render(true); }; if (!title || still.matches) return go(); movie.soon(reel().slice(0, 2).map((q) => q.film)); busy = true; document.body.classList.add('leaving'); scene.leave(); setTimeout(go, 2600); }
 
 const DO = {
-  new: () => { start(); }, restart: () => ask(t('againAsk'), start), continue: () => { title = false; mail = 0; butt = false; if (['arrival', 'end'].includes(s.phase)) deal(); render(true); }, home: () => { reading = 0; if (what) s = what.was; what = null; stage = ''; title = true; binder = false; render(true); },
+  new: () => { start(); }, restart: () => ask(t('againAsk'), start), continue: () => { title = false; mail = 0; butt = false; if (['arrival', 'end'].includes(s.phase)) deal(); render(true); }, home: () => { reading = 0; if (what) s = what.was; if (trip) s = trip.was; what = trip = null; stage = ''; title = true; binder = false; render(true); },
   film: () => { if (++shot >= reel().length) DO.skipfilm(); else render(true); }, skipfilm: () => { s.seen[`film-${reelId()}`] = s.n; shot = 0; stage = 'day'; save(); sfx('paper'); render(true); },
   begin: () => { sfx('paper'); call = 0; again = false; stage = day.call.length ? 'call' : 'cover'; setTimeout(sfx, 260, day.dead ? 'dial' : day.call.length ? 'pickup' : 'knock'); render(true); }, say: () => { if (day.dead && !call) sfx('pickup'); again = false; if (++call >= day.call.length) { stage = 'cover'; sfx('hangup'); } render(true); }, skip: () => { stage = 'cover'; sfx('hangup'); render(true); }, meet: () => { sfx('paper'); stage = 'arrival'; arr = 0; render(true); },
   lang: (l) => { lang = l; store.set(LANG, l); note = ''; render(); if ($('#dialog').open) menu(); }, next: () => { arr++; render(true); }, accept: () => { looking = R.traces(s, cs).length > 0; trace = ''; play({ t: 'accept' }); }, decline: () => ask(t('declineAsk'), () => { mail = 0; play({ t: 'decline' }); }),
@@ -375,8 +401,11 @@ const DO = {
   retry: (i) => { const was = s; s = R.rewind(was, +i); deal(); stage = ''; what = { was, i: +i }; looking = s.phase === 'file' && R.traces(s, cs).length > 0; sfx('paper'); render(true); }, radio, tune: (id) => { tune(id); $('.set')?.replaceWith(document.createRange().createContextualFragment(dial())); radio(); document.querySelector(`[data-k="tune:${id}"]`)?.focus(); },
   more: () => { talkAt++; sfx(s.phase === 'arrival' ? 'paper' : 'slide'); render(true); }, guest: (o) => { talkAt = 0; play({ t: 'guest', o: +o }); }, back: (how) => { sfx('stamp'); const had = s.money; stage = 'back'; play({ t: 'back', how }); if (s.money !== had) toast(had, s.money); }, done: () => { stage = 'cover'; talkAt = 0; sfx('steps'); render(true); },
   notebook, paper: keepPaper, papers, reread: (d) => { $('#dialog').close(); reading = +d; render(true); }, putback: () => { reading = 0; sfx('paper'); render(true); },
-  daily: (_, __, b) => { if (b.dataset.done) return; b.dataset.done = 1; s.seen[`paper-${cs.day}`] = s.n; save(); sfx('paper'); b.classList.add('taken'); note4coat(); setTimeout(() => b.remove(), still.matches ? 0 : 420); },
-  onward: () => { if (R.visitor(s, cases)) { stage = 'guest'; talkAt = 0; sfx('knock'); return render(true); } sfx('click'); s = R.act(s, { t: 'next' }, cases); deal(); save(); render(true); },
+  daily: (_, __, b) => { if (b.dataset.done) return; b.dataset.done = 1; s.seen[`paper-${cs.day}`] = s.n; store.set(PAPERS, JSON.stringify(gathered())); if (trip) { trip.was.seen[`paper-${cs.day}`] ??= s.n; store.set(KEY, JSON.stringify(trip.was)); } save(); sfx('paper'); b.classList.add('taken'); note4coat(); setTimeout(() => b.remove(), still.matches ? 0 : 420); },
+  chapter: (d) => chapter(d), revisit: (d) => { const m = morning(+d); if (!m) return; if (what) s = what.was; what = null; trip = { was: trip ? trip.was : s }; begin(m, +d); },
+  rewrite: (d) => ask(t('rewriteAsk', { n: d }), () => { const m = morning(+d); if (!m) return; if (trip) s = trip.was; what = trip = null; begin(m, +d); save(); }),
+  comehome: () => { $('#dialog').close(); DO.home(); },
+  onward: () => { if (R.visitor(s, cases)) { stage = 'guest'; talkAt = 0; sfx('knock'); return render(true); } sfx('click'); if (trip) { DO.home(); return menu(); } s = R.act(s, { t: 'next' }, cases); deal(); save(); render(true); },
   send: async () => { const url = 'https://tertius.hrot.org'; try { if (navigator.share) await navigator.share({ title: 'Tertius', url }); else { await navigator.clipboard.writeText(url); document.querySelector('[data-k=send]').textContent = t('copied'); } } catch { /* closed without sending */ } },
   toggle: (k) => { toggle(k); sfx('click'); if ($('#dialog').open) menu(); else { const b = document.querySelectorAll('.hears'); b.forEach((x) => { x.innerHTML = icons(); }); document.querySelector(`[data-k="toggle:${k}"]`)?.focus(); } },
   go: (to) => { sfx('paper'); butt = false; s.talk = null; note = ''; pick = null; play({ t: 'go', to }); }, buy: (d) => { sfx('coin'); setTimeout(sfx, 260, 'paper'); const had = s.money; play({ t: 'buy', d }, false); toast(had, s.money); },
@@ -396,10 +425,27 @@ function dialog(html, cls = '', x = true) { const d = $('#dialog'); d.className 
 let yes = null;
 function ask(q, f) { yes = f; dialog(`<p>${q}</p><div class="choices row">${btn('yes', t('yes'), 'main')}${btn('shut', t('no'))}</div>`, '', false); }
 DO.yes = () => { const f = yes; yes = null; $('#dialog').close(); f?.(); };   // once, however often it is pressed
+/** The picture of every day in the menu: a shot from its own film. */
+const FACE = ['judge', 'sitting', 'mending', 'disc', 'calling', 'rent', 'greetings', 'clockback', 'stairs_empty', 'papers3', 'branch', 'wrongdoor', 'nameless', 'stickers', 'threechairs'];
+const done = () => had().length > 0, still4 = (d) => `<img src="img/films/${FACE[d - 1]}.webp" alt="" width="480" height="200" loading="lazy">`;
+/** One menu for everything: the days, money, sound, language. What can be collected is not mentioned before the story has been finished once. */
 function menu() {
-  dialog(`<h2>${t('menu')}</h2>${s && !title ? `<div class="have">${cash(s.money)}<span><b>${num(s.money)}</b> ${t('marks')}</span></div>` : ''}<p>${t('lang')}</p><div class="langs">${btn('lang:en', 'English', '', `lang="en" aria-pressed="${lang === 'en'}"`)}${btn('lang:cs', 'Čeština', '', `lang="cs" aria-pressed="${lang === 'cs'}"`)}</div><p>${t('sound')}</p><div class="hears">${hears()}</div>
-  <div class="choices">${s?.log.length && !title && !binder && !what ? btn('binder', t('binder')) : ''}${!title && !what && foundAll().length ? btn('papers', t('papers')) : ''}${btn('restart', t('again'))}${btn('leave', t('home'))}</div><p class="small">${t('version')} ${VERSION}${!title && lastPaper() ? ` · ${btn('paper', t('lastPaper'), 'quiet')}` : ''}</p>`);
+  const w = trip ? trip.was : what ? what.was : s, now = w && w.phase !== 'end' ? cases[w.n].day : 0, got = gathered(), all = done(), kept = mornings();
+  const days = Object.keys(DAYS).map(Number).map((d) => { const open = w && (kept[d] || d === now || w.log[d - 1]?.at); return `<li>${open ? btn(`chapter:${d}`, `${still4(d)}<span>${t('day', { n: d })}${all ? `<i class="sheetlet${got.includes(d) ? '' : ' none'}" title="${t(got.includes(d) ? 'hasPaper' : 'noPaper')}"><span class="vh">${t(got.includes(d) ? 'hasPaper' : 'noPaper')}</span></i>` : ''}</span>`, `quiet tile${d === now ? ' now' : ''}`) : `<span class="tile shut"><i aria-hidden="true"></i><span>${t('day', { n: d })}</span></span>`}</li>`; }).join('');
+  dialog(`<h2>${t('menu')}</h2>${w ? `<div class="have">${cash(w.money)}<span><b>${num(w.money)}</b> ${t('marks')}</span></div>` : ''}
+  <h3>${t('chapters')}</h3><ol class="days">${days}</ol>
+  ${all ? `<h3>${t('collection')}</h3><div class="choices row">${btn('papers', `${t('papers')} <b>${got.length}/${Object.keys(DAYS).length}</b>`)}${btn('ends', `${t('ends')} <b>${had().length}/${ORDER.length}</b>`)}</div>` : ''}
+  <div class="sets"><div><h3>${t('sound')}</h3><div class="hears">${hears()}</div></div><div><h3>${t('lang')}</h3><div class="langs">${btn('lang:en', 'English', 'small', `lang="en" aria-pressed="${lang === 'en'}"`)}${btn('lang:cs', 'Čeština', 'small', `lang="cs" aria-pressed="${lang === 'cs'}"`)}</div></div></div>
+  <div class="choices row foot">${trip ? btn('comehome', t('tripEnd'), 'main') : ''}${s?.log.length && !title && !binder && !what && !trip ? btn('binder', t('binder')) : ''}${w && !trip ? btn('restart', t('again')) : ''}${title ? '' : btn('leave', t('home'))}<span class="small">${t('version')} ${VERSION}${!title && all && lastPaper() ? ` · ${btn('paper', t('lastPaper'), 'quiet')}` : ''}</span></div>`, 'broad menu');
 }
+/** One day from the menu: play it again beside the story, or let the story go on from there. */
+function chapter(d) {
+  d = +d; const w = trip ? trip.was : what ? what.was : s, x = cases.find((y) => y.day === d), now = w.phase !== 'end' && cases[w.n].day === d, all = done(), got = gathered().includes(d);
+  dialog(`<p class="when">${c(DAYS[d].when)} · ${t('day', { n: d })}</p><h2>${c(x.title)}</h2>${still4(d)}${all ? `<p class="fine">${t(got ? 'hasPaper' : 'noPaper')}</p>` : ''}
+  ${now && !trip && !what ? `<div class="choices">${btn('resume4', t('goOn'), 'main')}</div>` : `<div class="choices">${btn(`revisit:${d}`, t('revisit'), 'main')}</div><p class="fine">${t('revisitP')}</p><div class="choices">${btn(`rewrite:${d}`, t('rewrite'))}</div><p class="fine">${t('rewriteP', { n: d })}</p>`}<div class="choices">${btn('menu', t('backMenu'), 'quiet')}</div>`, 'one');
+}
+function begin(m, d) { $('#dialog').close(); m = JSON.parse(JSON.stringify(m)); delete m.seen[`film-${d}`]; if (gathered().includes(d)) m.seen[`paper-${d}`] = m.n; else delete m.seen[`paper-${d}`]; s = m; title = binder = false; reading = 0; deal(); sfx('paper'); render(true); }
+DO.resume4 = () => { $('#dialog').close(); if (title) DO.continue(); };
 /** Endings somebody has already had. The others are only outlines: no numbers, and none of them is the good one. */
 function ends() { const got = had(); dialog(`<h2>${t('ends')}</h2><p>${t('endsHelp')}</p>${PARTS.map(([k, all, ids]) => `<section><h3>${t(`ends-${k}`)}</h3><ul class="shelf">${ids.map((id) => `<li>${emblem(id, got.includes(id))}${got.includes(id) ? `<b>${c(all[id].name)}</b>` : `<span class="vh">${t('notYet')}</span>`}</li>`).join('')}</ul></section>`).join('')}`, 'broad'); }
 DO.leave = () => { $('#dialog').close(); DO.home(); };

@@ -166,13 +166,6 @@ def news():
         if 8<=x<40:a=[0,1,2,1][x//2%4];b=[1,2,0,1][x//3%4]
         o[:a,x]=0;o[n-b:,x]=0
     o[:, -1]=hx("#a9a294")+(255,);return Image.fromarray(o)
-def tape(red=False):
-    """Embossed label tape: what this office writes on its drawers."""
-    n=24;o=np.zeros((n,n,4),np.uint8);b,hi,lo=(("#7a1420","#a52034","#4c0b13") if red else ("#26262b","#45444a","#121215"));o[...]=hx(b)+(255,)
-    o[0:2]=hx(hi)+(255,);o[-3:]=hx(lo)+(255,);o[1:3,::6]=hx("#605e5b" if not red else "#c2182b")+(255,)
-    for y in range(n):
-        if y%4<2:o[y,0]=0;o[y,-1]=0
-    return Image.fromarray(o)
 def folder():
     """Brown-grey card of a file cover."""
     n=48;rng=np.random.RandomState(6);yy2,xx2=np.mgrid[0:n,0:n];e=np.minimum.reduce([xx2,yy2,n-1-xx2,n-1-yy2]);o=np.zeros((n,n,4),np.uint8);o[...]=hx("#8b8374")+(255,)
