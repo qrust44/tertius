@@ -10,7 +10,7 @@ const SIDE = { theo: 'sureguard', iris: 'ironhold', rufus: 'pennywatch', nora: '
 const PHASES = ['arrival', 'file', 'hearing', 'offer', 'verdict', 'explain', 'after', 'end'];
 const clamp = (n) => Math.max(0, Math.min(100, n));
 const copy = (o) => JSON.parse(JSON.stringify(o));
-const fresh = () => ({ phase: 'arrival', found: [], bought: [], asked: [], talk: null, offer: null, verdict: null, result: null });
+const fresh = () => ({ phase: 'arrival', found: [], bought: [], asked: [], talk: null, offer: null, verdict: null, result: null, said: [] });
 
 /** Deterministic roll 0..1 for a named moment, so a reload never changes what happens. */
 export function roll(seed, name) {
@@ -28,29 +28,35 @@ export const marks = (s, cs) => documents(s, cs).flatMap((d) => d.rows.flatMap((
 export const forSale = (s, cs) => cs.documents.filter((d) => on(s, d) && d.paid && !s.bought.includes(d.id));
 /** Traces lying at the place itself: free, but somebody has to look. */
 export const traces = (s, cs) => cs.documents.filter((d) => on(s, d) && d.at);
-export const questions = (s, cs) => cs.questions.filter((q) => on(s, q) && (!q.needs || s.found.includes(q.needs)) && !s.asked.includes(q.id));
+/** What opens further questions and options: a contradiction that was found, or something that was said. */
+const keys = (s) => [...s.found, ...(s.said || [])];
+export const questions = (s, cs) => cs.questions.filter((q) => on(s, q) && (!q.needs || keys(s).includes(q.needs)) && !s.asked.includes(q.id));
+/** How one can go on after the answer that has just been given. One of them, then the others are gone. */
+export const replies = (s, cs) => { const q = s.phase === 'hearing' && cs.questions.find((x) => x.id === s.talk), l = q?.more || []; return l.some((r) => (s.said || []).includes(r.id)) ? [] : l.filter((r) => on(s, r)); };
+/** Three things add up over the whole game: how often somebody asked about the one nobody asks about (heard), made two people speak to each other (talk) and didn't let Silas slip away on the phone (phone). */
+const ADDS = { heard: ['listens', 5], talk: ['joins', 5], phone: ['pressed', 3] };
+function tell(s, id) { (s.said ||= []).push(id); const kind = id.split('-')[0], x = ADDS[kind]; if (!x) return; s.flags[`n_${kind}`] = (s.flags[`n_${kind}`] || 0) + 1; if (s.flags[`n_${kind}`] >= x[1]) s.flags[x[0]] = true; }
+/** The days on which one can ask Silas once more. */
+export const CALLS = [4, 6, 7, 9, 10, 11, 12];
 export const questionsLeft = (s, cs) => cs.maxQuestions - s.asked.length;
 export const linkOf = (cs, a, b) => cs.links.find((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
 /** A part of a verdict, or one option of it, may make sense only after another choice: if(v) looks at the parts above it. needs names what has to be found first; of a list one is enough. */
 const known = (found, p) => !p.needs || [p.needs].flat().some((x) => found.includes(x));
 const shown = (found, p, v) => (!p.if || p.if(v)) && known(found, p);
-export const asked = (s, cs, v) => cs.parts.filter((p) => shown(s.found, p, v));
-export const options = (s, part, v = {}) => part.options.filter((o) => on(s, o) && (!o.needs || s.found.includes(o.needs)) && (!o.if || o.if(v)));
+export const asked = (s, cs, v) => cs.parts.filter((p) => shown(keys(s), p, v));
+export const options = (s, part, v = {}) => part.options.filter((o) => on(s, o) && (!o.needs || keys(s).includes(o.needs)) && (!o.if || o.if(v)));
 /** The same choices without those that no longer apply: a changed mind higher up takes the lower ones with it. */
 export function tidy(s, cs, v) {
-  const out = {}; for (const p of cs.parts) if (shown(s.found, p, out) && options(s, p, out).some((o) => o.id === v[p.id])) out[p.id] = v[p.id];
+  const out = {}; for (const p of cs.parts) if (shown(keys(s), p, out) && options(s, p, out).some((o) => o.id === v[p.id])) out[p.id] = v[p.id];
   for (const k of ['reason', 'words']) if (v[k] !== undefined) out[k] = v[k]; return out;
 }
 
 /** An earlier verdict in a similar case that people will hold the arbiter to. */
 export const echo = (s, cs) => { const e = cs.echo && s.log.find((l) => l.case === cs.echo && l.p && !l.revised); return e && cs.reasons.some((r) => r.p === e.p) ? e : null; };
 
-/** A sentence of the player's own: one line, no longer than fits on a wall, always with a full stop. */
+/** What the player adds to the first verdict of all, if anything. Nobody mentions it until the last case (`wrote`). One line, no longer than fits on a wall, always with a full stop. */
 export const WORDS = 90;
 export const words = (x) => { const w = typeof x === 'string' ? [...x.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, WORDS).join('').trim() : ''; return !w || /[.!?…]["“”'’‘)]?$/.test(w) ? w : `${w}.`; };
-/** The newest sentence of their own, for whoever comes in the morning. */
-export const quoted = (s) => s.log.findLast((l) => l.verdict?.words)?.verdict.words || '';
-
 /** Ada from upstairs comes on the same five evenings in every game: three times with a trifle, always other ones, and then twice with what she wanted to ask from the beginning. { day, i } or null; i is the trifle, or null. */
 export const TRIFLES = 5, ANSWERS = 3, EVENINGS = [2, 5, 9, 12, 14];
 export function visitor(s, cases) {
@@ -65,19 +71,15 @@ export function comeback(s, cases) {
   if (!all.length) return null; const [i, k] = all[Math.floor(roll(s.seed, 'whose') * all.length)]; return { i, k, real: roll(s.seed, 'paper') < .5 };
 }
 
-/** What stands on the notebook page of case n in another hand: a few words of its own, now and then a line of the player's from before, and on the last page a question. */
+/** Which line in another hand stands on the notebook page of case n: the number of the text, or null. */
 export const NOTES = 1200;
-export function stray(s, n) {
-  const count = { 2: 0, 4: 1, 8: 2, 12: 3, 14: 4 }[n]; if (count !== undefined) return { count }; if (n !== 6 && n !== 10) return null;
-  const log = s.log.slice(0, 5), lines = log.flatMap((l) => (s.notes?.[l.case] || '').split('\n').map((x) => x.trim()).filter((x) => x.length > 3)), l = [...log].reverse().find((x) => x.verdict), times = n === 6 ? 1 : 2;
-  return lines.length ? { text: lines[Math.floor(roll(s.seed, 'line') * lines.length)], times } : l?.verdict.words ? { text: l.verdict.words, times } : l ? { reason: l.case, times } : { count: 0 };
-}
+export const stray = (n) => ({ 2: 0, 4: 1, 6: 2, 8: 3, 10: 4, 12: 5, 14: 6 })[n] ?? null;
 
 /** Every legal action except the many combinations of a verdict. */
 export function actions(s, cases) {
   const cs = cases[s.n], out = [];
   if (comeback(s, cases)) return [{ t: 'back', how: 'change' }, { t: 'back', how: 'keep' }];
-  if (s.phase === 'arrival') out.push({ t: 'accept' }, { t: 'decline' });
+  if (s.phase === 'arrival') { out.push({ t: 'accept' }, { t: 'decline' }); if (CALLS.includes(cs.day) && !(s.said || []).length) out.push({ t: 'phone' }); }
   if (s.phase === 'file' || s.phase === 'hearing') {
     out.push({ t: 'go', to: s.phase === 'file' ? 'hearing' : 'file' }, { t: 'close' }, { t: 'decline' });
     for (const d of forSale(s, cs)) if (s.money >= d.paid) out.push({ t: 'buy', d: d.id });
@@ -85,6 +87,7 @@ export function actions(s, cases) {
   if (s.phase === 'file') for (const d of traces(s, cs)) if (!s.bought.includes(d.id)) out.push({ t: 'look', d: d.id });
   if (s.phase === 'file') { const m = marks(s, cs); for (const l of cs.links) if (!s.found.includes(l.id) && m.includes(l.a) && m.includes(l.b)) out.push({ t: 'link', a: l.a, b: l.b }); }
   if (s.phase === 'hearing' && questionsLeft(s, cs) > 0) for (const q of questions(s, cs)) out.push({ t: 'ask', q: q.id });
+  for (const r of replies(s, cs)) out.push({ t: 'reply', r: r.id });
   if (s.phase === 'offer') for (const o of Object.keys(cs.offer.options)) out.push({ t: 'offer', o });
   if (s.phase === 'explain') out.push({ t: 'explain', how: 'explain' }, { t: 'explain', how: 'silent' });
   if (visitor(s, cases) !== null) for (let o = 0; o < ANSWERS; o++) out.push({ t: 'guest', o });
@@ -94,13 +97,13 @@ export function actions(s, cases) {
 export function* verdicts(s, cs) {
   const go = function* (i, v) {
     if (i === cs.parts.length) { for (const r of cs.reasons) yield { ...v, reason: r.id }; return; }
-    const p = cs.parts[i]; if (!shown(s.found, p, v)) yield* go(i + 1, v); else for (const o of options(s, p, v)) yield* go(i + 1, { ...v, [p.id]: o.id });
+    const p = cs.parts[i]; if (!shown(keys(s), p, v)) yield* go(i + 1, v); else for (const o of options(s, p, v)) yield* go(i + 1, { ...v, [p.id]: o.id });
   };
   yield* go(0, {});
 }
 /** Every part that is asked has an answer, no other part has one, and there is a reason. */
 const whole = (cs, v, found, opts) => cs.parts.every((p) => (shown(found, p, v) ? opts(p).some((o) => o.id === v[p.id]) : v[p.id] === undefined)) && cs.reasons.some((r) => r.id === v.reason);
-const legalVerdict = (s, cs, v) => whole(cs, v, s.found, (p) => options(s, p, v));
+const legalVerdict = (s, cs, v) => whole(cs, v, keys(s), (p) => options(s, p, v));
 
 export function act(state, a, cases) {
   const s = copy(state), cs = cases[s.n], { t: _, ...v } = a;
@@ -118,13 +121,15 @@ export function act(state, a, cases) {
     case 'look': s.bought.push(a.d); break;
     case 'link': s.found.push(linkOf(cs, a.a, a.b).id); break;
     case 'ask': s.asked.push(a.q); s.talk = a.q; break;
+    case 'reply': tell(s, a.r); break;
+    case 'phone': tell(s, `phone-${cs.day}`); break;
     case 'close': s.phase = cs.offer ? 'offer' : 'verdict'; break;
     case 'offer': s.offer = a.o; s.phase = 'verdict'; break;
     case 'verdict': { v.words = words(v.words); if (!v.words) delete v.words; s.verdict = v; const e = echo(s, cs); if (e && e.p !== principle(cs, v)) s.phase = 'explain'; else finish(s, cases, 'settle'); break; }
     case 'explain': finish(s, cases, 'settle', a.how); break;
     case 'next': { const g = s.guests.find((x) => x.day === cs.day); if (g && g.i === null) s.flags[`ada${g.day}${'abc'[g.o]}`] = true;   // what Ada was told on her last two evenings comes back in the last case
       s.n++; Object.assign(s, fresh()); s.world = { theo: s.flags.theoOut ? 'dark' : 'lit', cafe: 'lit' };
-      if (!cases[s.n]) s.phase = 'end'; else if (!cases[s.n + 1]) { const h = habit(s); for (const f of Object.keys(s.flags)) if (f.startsWith('habit')) delete s.flags[f]; s.flags[`habit_${h ? h.p : 'none'}`] = true; } break; }
+      if (!cases[s.n]) s.phase = 'end'; else if (!cases[s.n + 1]) { const h = habit(s); for (const f of Object.keys(s.flags)) if (f.startsWith('habit')) delete s.flags[f]; s.flags[`habit_${h ? h.p : 'none'}`] = true; s.flags.wrote = !!s.log[0].verdict?.words; } break; }
   }
   return s;
 }
@@ -139,7 +144,7 @@ export function reasoning(s, cs) {
 
 /** What a case may use when it works out its consequences (settle, refuse). */
 function kit(s, cs, res) {
-  const has = (id) => s.asked.includes(id) || s.found.includes(id) || s.bought.includes(id) || s.offer === id;
+  const has = (id) => s.asked.includes(id) || s.found.includes(id) || s.bought.includes(id) || s.offer === id || (s.said || []).includes(id);
   const k = {
     v: s.verdict, offer: s.offer, flags: s.flags, trust: s.trust, has, why: s.verdict ? reasoning(s, cs) : null,
     roll: (name) => roll(s.seed, `${cs.id}:${name}`),
@@ -155,7 +160,7 @@ function kit(s, cs, res) {
   return k;
 }
 function finish(s, cases, how, explained) {
-  const cs = cases[s.n], before = { money: s.money, trust: { ...s.trust } }, at = copy({ money: s.money, trust: s.trust, flags: s.flags, world: s.world, found: s.found, asked: s.asked, bought: s.bought, offer: s.offer, how: explained || null, back: s.back?.at === s.n ? s.back.how : null }), res = { events: [], income: 0, living: 0, vars: {}, overturned: false, declined: how === 'refuse' }, k = kit(s, cs, res);
+  const cs = cases[s.n], before = { money: s.money, trust: { ...s.trust } }, at = copy({ money: s.money, trust: s.trust, flags: s.flags, world: s.world, found: s.found, asked: s.asked, bought: s.bought, offer: s.offer, said: s.said || [], how: explained || null, back: s.back?.at === s.n ? s.back.how : null }), res = { events: [], income: 0, living: 0, vars: {}, overturned: false, declined: how === 'refuse' }, k = kit(s, cs, res);
   if (explained) {
     const e = echo(s, cs), good = explained === 'explain' && k.why.points >= 2; res.vars.old = e.case;
     k.ev(good ? 'turned-explained' : explained === 'explain' ? 'turned-weak' : 'turned'); k.move('people', good ? -1 : explained === 'explain' ? -5 : -9);
@@ -181,6 +186,7 @@ function streetEnd(s) {
   const f = s.flags;
   if ([f.rufusBroke, f.theoOut, f.abelAlone].filter(Boolean).length >= 2) return 'gone';
   if (f.darioListed) return 'names';
+  if (f.joins && s.trust.people >= 40) return 'talk';
   if ((habit(s)?.times || 0) >= 5 && s.trust.people >= 45) return 'law';
   return s.trust.people >= 62 ? 'tables' : 'quarrel';
 }
@@ -191,6 +197,8 @@ export function ending(s) {
   if (s.log.filter((l) => l.declined).length >= 7) return 'away';
   if (s.trust.people < 32) return 'empty';
   if (s.flags.bound && s.trust.ironhold >= 45) return 'house';
+  if (s.flags.lampsYou) return 'lamp';
+  if (s.flags.doorOpen) return 'open';
   if (s.money < 0) return 'broke';
   if (s.trust.people >= 76) return 'sought';
   return 'divided';
@@ -207,12 +215,13 @@ export function onwards(state, log, cases) {
     const l = log[s.n], cs = cases[s.n];
     if (comeback(s, cases)) { if (l.at.back) s = act(s, { t: 'back', how: l.at.back }, cases); else s.back = { at: s.n }; }
     for (const id of l.at.bought) { const d = cs.documents.find((x) => x.id === id); if (on(s, d) && (!d.paid || d.paid <= s.money)) { s.bought.push(id); s.money -= d.paid || 0; } }
+    const said = l.at.said || []; if (said.includes(`phone-${cs.day}`)) tell(s, `phone-${cs.day}`);
     if (l.declined) s = act(s, { t: 'decline' }, cases);
     else {
       const m = marks(s, cs); s.found = l.at.found.filter((id) => { const x = cs.links.find((y) => y.id === id); return m.includes(x.a) && m.includes(x.b); });
-      s.asked = l.at.asked.filter((id) => { const q = cs.questions.find((x) => x.id === id); return on(s, q) && (!q.needs || s.found.includes(q.needs)); });
+      s.asked = l.at.asked.filter((id) => { const q = cs.questions.find((x) => x.id === id); if (!on(s, q) || (q.needs && !keys(s).includes(q.needs))) return false; const r = q.more?.find((x) => said.includes(x.id) && on(s, x)); if (r) tell(s, r.id); return true; });
       s.offer = l.at.offer; s.phase = 'verdict';
-      const v = {}; for (const p of cs.parts) { if (!shown(s.found, p, v)) continue; const o = options(s, p, v); v[p.id] = o.some((x) => x.id === l.verdict[p.id]) ? l.verdict[p.id] : o[0].id; }
+      const v = {}; for (const p of cs.parts) { if (!shown(keys(s), p, v)) continue; const o = options(s, p, v); v[p.id] = o.some((x) => x.id === l.verdict[p.id]) ? l.verdict[p.id] : o[0].id; }
       v.reason = l.verdict.reason; if (l.verdict.words) v.words = l.verdict.words;
       s = act(s, { t: 'verdict', ...v }, cases); if (s.phase === 'explain') s = act(s, { t: 'explain', how: l.at.how || 'explain' }, cases);
     }
@@ -225,12 +234,12 @@ const trusty = (x) => obj(x) && WHO.every((w) => num(x[w]));
 /** Whether a stored game can be played on. A save may be old, cut short or edited by hand: anything that the screens would trip over is refused here. */
 export function valid(s, cases) {
   if (!obj(s) || s.v !== SAVE_VERSION || !Number.isInteger(s.seed) || !PHASES.includes(s.phase) || !Number.isInteger(s.n) || s.n < 0 || (s.phase === 'end' ? s.n !== cases.length : !cases[s.n])) return false;
-  const cs = cases[s.n], ids = (l) => (x) => l.some((y) => y.id === x), verdict = (c, v, found) => obj(v) && list(found, ids(c.links)) && whole(c, v, found, (p) => p.options) && (v.words === undefined || words(v.words) === v.words);
+  const cs = cases[s.n], ids = (l) => (x) => l.some((y) => y.id === x), told = (c, x) => list(x || [], (id) => id === `phone-${c.day}` || c.questions.some((q) => q.more?.some((r) => r.id === id))), verdict = (c, v, x) => obj(v) && list(x?.found, ids(c.links)) && told(c, x.said) && whole(c, v, keys(x), (p) => p.options) && (v.words === undefined || words(v.words) === v.words);
   const letters = (c, l) => list(l, (e) => typeof e === 'string') && l.length > 0 && l.filter((e) => c.events[e]).length > 0, vars = (x) => obj(x) && Object.values(x).every((y) => num(y) || typeof y === 'string');
-  const desk = (c, x) => list(x.found, ids(c.links)) && list(x.asked, ids(c.questions)) && list(x.bought, ids(c.documents)) && (x.offer === null || !!c.offer?.options[x.offer]), city = (x) => num(x.money) && trusty(x.trust) && obj(x.flags) && obj(x.world);
-  const past = (l, i) => obj(l) && !!cases[i] && l.case === cases[i].id && (l.declined ? l.verdict === null : verdict(cases[i], l.verdict, l.at?.found) && l.p === principle(cases[i], l.verdict)) && letters(cases[i], l.events) && vars(l.vars) && obj(l.at) && city(l.at) && desk(cases[i], l.at);
+  const desk = (c, x) => list(x.found, ids(c.links)) && list(x.asked, ids(c.questions)) && list(x.bought, ids(c.documents)) && told(c, x.said) && (x.offer === null || !!c.offer?.options[x.offer]), city = (x) => num(x.money) && trusty(x.trust) && obj(x.flags) && obj(x.world);
+  const past = (l, i) => obj(l) && !!cases[i] && l.case === cases[i].id && (l.declined ? l.verdict === null : verdict(cases[i], l.verdict, l.at) && l.p === principle(cases[i], l.verdict)) && letters(cases[i], l.events) && vars(l.vars) && obj(l.at) && city(l.at) && desk(cases[i], l.at);
   return city(s) && list(s.log, (l) => past(l, s.log.indexOf(l))) && s.log.length === s.n + (s.phase === 'after' ? 1 : 0)
-    && (!cs || (desk(cs, s) && (s.talk === null || ids(cs.questions)(s.talk)))) && (s.phase !== 'offer' || !!cs.offer) && (s.phase === 'explain' ? verdict(cs, s.verdict, s.found) && !!echo(s, cs) : s.phase === 'after' && !s.log.at(-1).declined ? verdict(cs, s.verdict, s.found) : s.verdict === null)
+    && (!cs || (desk(cs, s) && (s.talk === null || ids(cs.questions)(s.talk)))) && (s.phase !== 'offer' || !!cs.offer) && (s.phase === 'explain' ? verdict(cs, s.verdict, s) && !!echo(s, cs) : s.phase === 'after' && !s.log.at(-1).declined ? verdict(cs, s.verdict, s) : s.verdict === null)
     && (s.phase !== 'after' || (obj(s.result) && letters(cs, s.result.events) && vars(s.result.vars) && num(s.result.income) && num(s.result.living) && obj(s.result.before) && num(s.result.before.money) && trusty(s.result.before.trust)))
     && (s.seen === undefined || obj(s.seen)) && (s.notes === undefined || (obj(s.notes) && Object.values(s.notes).every((x) => typeof x === 'string')))
     && list(s.guests, (g) => obj(g) && EVENINGS.includes(g.day) && (g.day < 12 ? Number.isInteger(g.i) && g.i >= 0 && g.i < TRIFLES : g.i === null) && Number.isInteger(g.o) && g.o >= 0 && g.o < ANSWERS)

@@ -3,7 +3,7 @@ const t = (en, cs) => ({ en, cs });
 export default {
   id: 'door', day: 12, place: 'flat', maxQuestions: 3, fee: 1500, echo: 'courts', title: t('The wrong door', 'Špatné dveře'), seats: ['theo', 'magnus'],
   about: t('At night Ironhold broke into Theo’s flat. They were looking for somebody else. They took his computer all the same.', 'Ironhold v noci vtrhl do Theova bytu. Hledal někoho jiného. Počítač odnesl stejně.'),
-  wants: { theo: t('21,000 marks and an apology', '21 000 marek a omluvu'), magnus: t('to call it a mistake', 'aby to byl omyl') },
+  wants: { theo: t('21,000 nokts and an apology', '21 000 noktů a omluvu'), magnus: t('to call it a mistake', 'aby to byl omyl') },
   arrival: [
     { who: 'theo', mood: 'nervous', puts: 'lock', say: t('Four men. Three in the morning. They had torches, so I only saw boots.', 'Čtyři chlapi. Ve tři ráno. Svítili mi do očí, viděl jsem jen boty.') },
     { who: 'theo', mood: 'away', when: 'force', say: t('I know them. Two of them stood at my door because of the car park. Back then they at least stayed outside.', 'Já je znám. Dva z nich mi stáli u dveří kvůli parkovišti. Tehdy aspoň zůstali venku.') },
@@ -22,14 +22,14 @@ export default {
     { id: 'lock', at: [122, 80], spot: t('The door', 'Dveře'), title: t('The door from the inside', 'Dveře zevnitř'), rows: [
       t('[[forced|The lock is torn out with the wood]].', '[[forced|Zámek je vyrvaný i se dřevem]].'), t('Outside there is a nameplate: [[plate|THEO, flat 8]].', 'Zvenku je jmenovka: [[plate|THEO, byt 8]].')] },
     { id: 'dust', at: [262, 92], spot: t('The empty table', 'Prázdný stůl'), title: t('The table by the window', 'Stůl u okna'), rows: [
-      t('A square in the dust where a computer stood. Next to it lies [[old|a receipt from six years ago: 9,000 marks]].', 'Čtverec v prachu, kde stál počítač. Vedle leží [[old|šest let stará účtenka: 9 000 marek]].')] },
+      t('A square in the dust where a computer stood. Next to it lies [[old|a receipt from six years ago: 9,000 nokts]].', 'Čtverec v prachu, kde stál počítač. Vedle leží [[old|šest let stará účtenka: 9 000 noktů]].')] },
     { id: 'report', by: 'magnus', title: t('Ironhold’s report', 'Hlášení Ironholdu'), rows: [
       t('Order: Dario, [[target|flat 3]].', 'Příkaz: Dario, [[target|byt 3]].'), t('[[ajar|The door was open]], our men went in.', '[[ajar|Dveře byly otevřené]], hlídka vešla.'), t('Flat 3 was opened first. Empty. Nobody has complained.', 'Napřed byl otevřen byt 3. Prázdný. Stížnost nikdo nepodal.'), t('[[morning|The mistake was found in the morning]].', '[[morning|Omyl se zjistil až ráno]].')] },
     { id: 'claim', by: 'theo', title: t('Theo’s bill', 'Theův účet'), rows: [
       t('Door and lock: 4,000', 'Dveře a zámek: 4 000'), t('[[fresh|A nearly new computer]]: 17,000', '[[fresh|Skoro nový počítač]]: 17 000')] },
     { id: 'abel', when: 'abelPaid', title: t('What Abel saw', 'Co viděl Abel'), rows: [
       t('He came up by himself. He says he owes you one.', 'Přišel sám od sebe. Prý ti to dluží.'), t('“At three I walk to the market. [[read|One of them shone at the nameplate and read it out loud]]. Then they kicked the door.”', '„Ve tři chodím na trh. [[read|Jeden si posvítil na jmenovku a přečetl ji nahlas]]. Pak ty dveře vykopli.“')] },
-    { id: 'radio', paid: 1000, sale: t('Somebody who used to work for Ironhold has a tape from that night. 1,000 marks, and you don’t know the name.', 'Někdo, kdo dřív dělal pro Ironhold, má pásku z té noci. 1 000 marek a jméno neznáš.'), title: t('Tape from the Ironhold radio', 'Páska z vysílačky Ironholdu'), rows: [
+    { id: 'radio', paid: 1000, sale: t('Somebody who used to work for Ironhold has a tape from that night. 1,000 nokts, and you don’t know the name.', 'Někdo, kdo dřív dělal pro Ironhold, má pásku z té noci. 1 000 noktů a jméno neznáš.'), title: t('Tape from the Ironhold radio', 'Páska z vysílačky Ironholdu'), rows: [
       t('3:04. “This isn’t him. It says Theo here.”', '3:04. „To není on. Je tu napsáno Theo.“'), t('3:05. [[anyway|“Take the machine anyway. We’re here now.”]]', '3:05. [[anyway|„Stejně to vemte. Už tu jsme.“]]')] },
   ],
   links: [
@@ -74,9 +74,10 @@ export default {
       { id: 21000, text: t('21,000: as Theo asks', '21 000: jak žádá Theo') }, { id: 26000, text: t('26,000: the damage twice', '26 000: škodu dvakrát') }] },
     { id: 'duty', name: t('And besides that', 'A k tomu'), options: [
       { id: 'none', text: t('nothing more', 'už nic') }, { id: 'sorry', text: t('returns the computer and apologises on its own door', 'vrátí počítač a omluví se na vlastních dveřích') },
+      { id: 'face', needs: 'talk-door', text: t('sends the four who were there, and each of them tells Theo his name', 'pošle ty čtyři, co tam byli, a každý řekne Theovi svoje jméno') },
       { id: 'rule', text: t('won’t enter anybody’s home without a verdict', 'nevstoupí nikomu do bytu bez verdiktu') }] },
   ],
-  summary: (v) => t(`Ironhold pays ${v.sum} marks.`, `Ironhold zaplatí ${v.sum} marek.`),
+  summary: (v) => t(`Ironhold pays ${v.sum} nokts.`, `Ironhold zaplatí ${v.sum} noktů.`),
   reasons: [
     { id: 'cause', p: 'cause', fits: (v) => v.sum === 13000, proof: ['broke', 'price', 'dust'], text: t('Whoever caused the damage puts it right. No less and no more.', 'Kdo škodu způsobil, ten ji napraví. Ani míň, ani víc.') },
     { id: 'equal', p: 'equal', fits: (v) => v.sum !== 6500, proof: ['number', 'm-who', 'm-libra', 'm-candor', 'broke'], text: t('An agency answers like anybody else.', 'Agentura odpovídá jako kdokoli jiný.') },
@@ -86,9 +87,9 @@ export default {
   sound: (v, has) => (v.sum === 21000 ? !has('price') : v.sum === 6500 ? !has('knew') && !has('seen') && !has('broke') : v.sum === 26000 ? has('knew') || has('seen') || has('broke') : true),
   settle(k) {
     const v = k.v, tr = k.trust; k.earn(1500); k.vars({ sum: v.sum });
-    const odds = .5 + .07 * k.why.points + (tr.people - 50) / 130 + (tr.ironhold - 50) / 300 + (k.flags.courtsOpen ? .06 : 0) - (v.sum >= 21000 ? .16 : 0) - (v.duty === 'rule' ? .22 : v.duty === 'sorry' ? .08 : 0);
+    const odds = .5 + .07 * k.why.points + (tr.people - 50) / 130 + (tr.ironhold - 50) / 300 + (k.flags.courtsOpen ? .06 : 0) - (v.sum >= 21000 ? .16 : 0) - (v.duty === 'rule' ? .22 : v.duty === 'sorry' || v.duty === 'face' ? .08 : 0);
     if (v.sum === 6500 && v.duty === 'none') { k.ev('half-paid', 'theo-leaves'); k.flag('theoOut'); k.world('theo', 'dark'); k.move('ironhold', 8); k.move('sureguard', -8); k.move('people', -9); }
-    else if (k.roll('obey') < odds) { k.ev('iron-pays'); k.flag('ironPaid'); k.move('people', 9); k.move('sureguard', 6); k.move('ironhold', -3); if (v.duty === 'rule') { k.ev('rule-signed'); k.flag('ruleSigned'); } if (v.duty === 'sorry') k.ev('sorry'); }
+    else if (k.roll('obey') < odds) { k.ev('iron-pays'); k.flag('ironPaid'); k.move('people', 9); k.move('sureguard', 6); k.move('ironhold', -3); if (v.duty === 'rule') { k.ev('rule-signed'); k.flag('ruleSigned'); } if (v.duty === 'sorry') k.ev('sorry'); if (v.duty === 'face') k.ev('four-names'); }
     else if (tr.people >= 54 || tr.sureguard >= 58) { k.ev('iron-no', 'boycott'); k.flag('boycott'); k.move('people', 6); k.move('sureguard', 5); k.move('ironhold', -14); }
     else { k.ev('iron-no', 'racket'); k.flag('racket'); k.world('theo', 'guards'); k.move('people', -6); k.move('ironhold', -4); }
     if (k.offer === 'later') { if (v.sum <= 13000 && v.duty !== 'rule') { k.ev('files'); k.earn(2000); k.flag('bound'); k.move('ironhold', 4); } else k.ev('no-files'); }
@@ -99,15 +100,16 @@ export default {
   },
   refuse(k) { k.ev('refused'); k.flag('racket'); k.flag('unjudged'); k.flag('theoOut'); k.world('theo', 'dark'); k.move('people', -10); k.move('sureguard', -6); },
   events: {
-    'half-paid': { from: 'Ironhold', text: t('We have sent {sum} marks and consider the matter closed. A pleasure, as always.', 'Poslali jsme {sum} marek a považujeme věc za uzavřenou. Bylo nám potěšením, jako vždy.') },
+    'half-paid': { from: 'Ironhold', text: t('We have sent {sum} nokts and consider the matter closed. A pleasure, as always.', 'Poslali jsme {sum} noktů a považujeme věc za uzavřenou. Bylo nám potěšením, jako vždy.') },
     'theo-leaves': { from: 'Theo', text: t('I’m moving across the river. I’ve left the door as it is. Somebody will make a new one, if they can afford it.', 'Stěhuju se za řeku. Dveře nechávám, jak jsou. Nové si udělá někdo, kdo na ně bude mít.') },
-    'iron-pays': { from: 'Theo', text: t('They brought {sum} marks. In an envelope, two men, at three in the afternoon. They rang the bell.', 'Přinesli {sum} marek. V obálce, dva chlapi, ve tři odpoledne. Zazvonili.') },
+    'iron-pays': { from: 'Theo', text: t('They brought {sum} nokts. In an envelope, two men, at three in the afternoon. They rang the bell.', 'Přinesli {sum} noktů. V obálce, dva chlapi, ve tři odpoledne. Zazvonili.') },
     'rule-signed': { from: 'Ironhold', text: t('From today we enter homes only with a verdict. We point out that others may not be so particular.', 'Ode dneška vstupujeme do bytů jen s verdiktem. Upozorňujeme, že jiní tak úzkostliví být nemusí.') },
     sorry: { from: t('Street News', 'Pouliční noviny'), text: t('On Ironhold’s door hangs a sheet with one sentence: “We were in the wrong flat.” People go to look at it as if to a museum.', 'Na dveřích Ironholdu visí list s jednou větou: „Byli jsme ve špatném bytě.“ Lidé na něj chodí jako do muzea.') },
+    'four-names': { from: 'Theo', text: t('Four of them came and each said his name. One of them lives two houses down. I took my shoes off that night.', 'Přišli čtyři a každý řekl, jak se jmenuje. Jeden bydlí o dva domy dál. Tu noc jsem se zul.') },
     'iron-no': { from: 'Ironhold', text: t('We have read your verdict. We are not going to follow it. If you have anybody to send after us, send them.', 'Váš verdikt jsme četli. Řídit se jím nebudeme. Jestli máte koho na nás poslat, pošlete ho.') },
-    boycott: { from: t('Street News', 'Pouliční noviny'), text: t('Eleven shops left Ironhold in one day, the bakery first. Sureguard lowered its prices. Before midnight Ironhold paid Theo {sum} marks and didn’t comment.', 'Za jediný den odešlo od Ironholdu jedenáct obchodů, pekařství první. Sureguard zlevnil. Před půlnocí Ironhold Theovi zaplatil {sum} marek a nijak to nekomentoval.') },
-    racket: { from: t('Street News', 'Pouliční noviny'), text: t('Ironhold has a new service: for 200 marks a month nothing happens to you. It’s being bought even by people who never had an agency.', 'Ironhold má novou službu: za 200 marek měsíčně se vám nic nestane. Kupují si ji i lidé, kteří agenturu nikdy neměli.') },
-    files: { from: 'Magnus', text: t('Twenty new files and 2,000 marks in advance. You see, we understand each other.', 'Dvacet nových spisů a 2 000 marek předem. Vidíte, že si rozumíme.') },
+    boycott: { from: t('Street News', 'Pouliční noviny'), text: t('Eleven shops left Ironhold in one day, the bakery first. Sureguard lowered its prices. Before midnight Ironhold paid Theo {sum} nokts and didn’t comment.', 'Za jediný den odešlo od Ironholdu jedenáct obchodů, pekařství první. Sureguard zlevnil. Před půlnocí Ironhold Theovi zaplatil {sum} noktů a nijak to nekomentoval.') },
+    racket: { from: t('Street News', 'Pouliční noviny'), text: t('Ironhold has a new service: for 200 nokts a month nothing happens to you. It’s being bought even by people who never had an agency.', 'Ironhold má novou službu: za 200 noktů měsíčně se vám nic nestane. Kupují si ji i lidé, kteří agenturu nikdy neměli.') },
+    files: { from: 'Magnus', text: t('Twenty new files and 2,000 nokts in advance. You see, we understand each other.', 'Dvacet nových spisů a 2 000 noktů předem. Vidíte, že si rozumíme.') },
     'no-files': { from: t('The postman', 'Listonoš'), text: t('Nothing for you today. Ironhold’s boxes go to Libra now, I carry them past your door.', 'Dneska pro vás nic nemám. Krabice od Ironholdu teď nosím do Libry, chodím s nimi kolem vás.') },
     'said-again': { from: 'Theo', text: t('He said it again, word for word, looking at me. I’ve never been so scared and so glad that somebody was in the room.', 'Zopakoval to slovo od slova a díval se přitom na mě. Nikdy jsem se tak nebál a nebyl tak rád, že tam ještě někdo je.') },
     light: { from: 'Theo', text: t('With the tree gone I have light all day. I can see the door from every corner now.', 'Co tu není ten strom, mám celý den světlo. Na ty dveře teď vidím z každého kouta.') },

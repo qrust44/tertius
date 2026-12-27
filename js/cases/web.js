@@ -3,7 +3,7 @@ const t = (en, cs) => ({ en, cs });
 export default {
   id: 'web', day: 5, place: 'studio', maxQuestions: 3, fee: 900, echo: 'parking', title: t('The page', 'Stránka'), seats: ['iris', 'milo'],
   about: t('Milo made Iris a page for the internet. People were supposed to order cakes on it. Not a single order has come. The money for it lies in your safe.', 'Milo udělal Iris stránku na internet. Lidé si na ní měli objednávat dorty. Nepřišla ani jedna objednávka. Peníze za ni leží u tebe v trezoru.'),
-  wants: { iris: t('her 20,000 marks back', 'svých 20 000 marek zpátky'), milo: t('the 20,000, and his own 4,000', 'těch 20 000 a k tomu svoje 4 000') },
+  wants: { iris: t('her 20,000 nokts back', 'svých 20 000 noktů zpátky'), milo: t('the 20,000, and his own 4,000', 'těch 20 000 a k tomu svoje 4 000') },
   arrival: [
     { who: 'iris', mood: 'calm', say: t('Ten days and not one order. I sat in front of it on Sunday and waited. It’s like waiting for a bus where no bus goes.', 'Deset dní a ani jedna objednávka. V neděli jsem u toho seděla a čekala. Jako na autobus tam, kde žádný nejezdí.') },
     { who: 'milo', mood: 'nervous', puts: 'floppy', say: t('The page is there. You can see the cakes, you can see the prices. It’s all on this disk. I don’t sleep because of it.', 'Stránka tam je. Jsou vidět dorty, jsou vidět ceny. Všechno je tady na disketě. Kvůli tomu nespím.') },
@@ -11,7 +11,7 @@ export default {
     { who: 'iris', mood: 'smile', when: 'coatCafe', say: t('He’s been so polite since the business with the coat. He asks before he sits down.', 'Od té historie s kabátem je tak zdvořilý. Ptá se, než si sedne.') },
     { who: 'iris', mood: 'away', say: t('I didn’t want to pay somebody nobody has worked with. And he didn’t want to start for nothing. So it’s all lying in your safe.', 'Nechtěla jsem platit někomu, s kým ještě nikdo nedělal. A on nechtěl začít zadarmo. Tak to všechno leží u vás v trezoru.') },
   ],
-  terms: t('Iris put 20,000 marks in your safe, Milo 4,000 as a promise that he would finish. Neither of them can touch it until you say so. For once nobody has to obey you: you simply open the safe.', 'Iris dala do tvého trezoru 20 000 marek, Milo 4 000 jako záruku, že to dodělá. Dokud neřekneš, nikdo z nich na to nesáhne. Tentokrát tě nikdo nemusí poslechnout: prostě otevřeš trezor.'),
+  terms: t('Iris put 20,000 nokts in your safe, Milo 4,000 as a promise that he would finish. Neither of them can touch it until you say so. For once nobody has to obey you: you simply open the safe.', 'Iris dala do tvého trezoru 20 000 noktů, Milo 4 000 jako záruku, že to dodělá. Dokud neřekneš, nikdo z nich na to nesáhne. Tentokrát tě nikdo nemusí poslechnout: prostě otevřeš trezor.'),
   documents: [
     { id: 'contract', title: t('The agreement', 'Dohoda'), rows: [
       t('Milo makes a page with a form for orders. Handed over by [[due|10 October]].', 'Milo udělá stránku s formulářem na objednávky. Předá ji do [[due|10. října]].'), t('Iris brings the photos and the address for orders by [[photos|1 October]].', 'Iris dodá fotky a adresu pro objednávky do [[photos|1. října]].'), t('The money lies with an arbiter until both are satisfied.', 'Peníze leží u rozhodce, dokud nejsou spokojení oba.')],
@@ -23,7 +23,7 @@ export default {
       t('A slip from the counter has stayed inside by mistake: one small cake, for one person, for Sunday 2 November. Icing: THANK YOU. Paid ahead in coins, no name.', 'Uvnitř omylem zůstal lístek od pultu: jeden malý dort, pro jednu osobu, na neděli 2. listopadu. Nápis: DĚKUJEME. Zaplaceno předem v drobných, beze jména.')] },
     { id: 'screen', at: [58, 58], spot: t('The screen', 'Obrazovka'), title: t('The page on Milo’s screen', 'Stránka na Milově obrazovce'), rows: [
       t('Below the cakes there is a counter: [[one|1 visitor]]. It is you, right now.', 'Pod dorty je počítadlo: [[one|1 návštěvník]]. To jsi právě ty.')] },
-    { id: 'expert', paid: 500, sale: t('A woman who looks after the computers at the radio will take the form apart for 500 marks.', 'Technička z rádia ti za 500 marek ten formulář rozebere.'), title: t('What the technician found', 'Co našla technička'), rows: [
+    { id: 'expert', paid: 500, sale: t('A woman who looks after the computers at the radio will take the form apart for 500 nokts.', 'Technička z rádia ti za 500 noktů ten formulář rozebere.'), title: t('What the technician found', 'Co našla technička'), rows: [
       t('The form works. [[sent|It sends every order to “irsi”]]. Nobody of that name exists.', 'Formulář funguje. [[sent|Každou objednávku posílá na „irsi“]]. Nikdo takový není.')] },
   ],
   links: [
@@ -58,7 +58,7 @@ export default {
     { id: 'duty', name: t('And the form', 'A formulář'), options: [
       { id: 'mend', if: (v) => v.pay > 0, text: t('Milo mends it by the morning, the money leaves the safe only then', 'Milo ho do rána opraví, peníze půjdou z trezoru až potom') }, { id: 'free', if: (v) => !v.pay, text: t('Milo mends it for nothing', 'Milo ho opraví zadarmo') }, { id: 'other', text: t('Iris finds somebody else for it', 'Iris si na něj najde někoho jiného') }] },
   ],
-  summary: (v) => (v.pay ? t(`Milo gets ${v.pay} marks, Iris ${20000 - v.pay}.`, `Milo dostane ${v.pay} marek, Iris ${20000 - v.pay}.`) : t('Iris gets all her money back.', 'Iris dostane všechny peníze zpátky.')),
+  summary: (v) => (v.pay ? t(`Milo gets ${v.pay} nokts, Iris ${20000 - v.pay}.`, `Milo dostane ${v.pay} noktů, Iris ${20000 - v.pay}.`) : t('Iris gets all her money back.', 'Iris dostane všechny peníze zpátky.')),
   reasons: [
     { id: 'rule', p: 'rule', fits: (v) => v.pay !== 20000 || v.duty === 'mend', proof: ['late', 'photos', 'contract'], text: t('What was agreed counts, for both of them.', 'Platí, co bylo dohodnuto, a to pro oba.') },
     { id: 'share', p: 'share', fits: (v) => v.pay > 0 && v.pay < 20000, proof: ['late', 'typo', 'photos', 'alone'], text: t('Everyone answers for their own part of the damage.', 'Každý odpovídá za svůj díl škody.') },
@@ -69,7 +69,7 @@ export default {
   settle(k) {
     const v = k.v; k.earn(900); k.vars({ pay: v.pay });
     if (v.duty !== 'other') {
-      if (v.pay && k.roll('mend') < .55 + (k.has('typo') ? .25 : 0) + (v.pledge !== 'iris' ? .08 : 0)) { k.ev('mended'); k.flag('irisWeb'); k.flag('miloName'); k.move('people', 6); k.move('ironhold', 2); }
+      if (v.pay && k.roll('mend') < .5 + (k.has('talk-web') ? .15 : 0) + (k.has('typo') ? .25 : 0) + (v.pledge !== 'iris' ? .08 : 0)) { k.ev('mended'); k.flag('irisWeb'); k.flag('miloName'); k.move('people', 6); k.move('ironhold', 2); }
       else if (v.pay) { k.ev('mend-late'); k.move('people', -2); k.move('ironhold', -2); }
       else { k.ev('mend-nothing'); k.move('people', -5); k.flag('miloOut'); }
     } else if (k.roll('other') < .4) { k.ev('nephew'); k.move('people', -1); k.move('ironhold', v.pay >= 14000 ? -4 : 1); }
@@ -85,7 +85,7 @@ export default {
     'mend-nothing': { from: 'Milo', text: t('So I’m to mend it for nothing, to earn nothing. I’ll do it. But I won’t tell anybody who asks me that this trade is worth it.', 'Takže to mám zadarmo opravit, abych nic nedostal. Udělám to. Ale kdo se mě zeptá, jestli se tohle řemeslo vyplatí, tomu nebudu lhát.') },
     nephew: { from: 'Iris', text: t('The nephew of a guest did it in an afternoon. It works. The cakes are green now, but it works.', 'Synovec jednoho hosta to spravil za odpoledne. Funguje to. Dorty jsou teď zelené, ale funguje to.') },
     'page-off': { from: t('Street News', 'Pouliční noviny'), text: t('The café is off the internet again. “I’ve got a door,” says Iris, “people can come in through it.”', 'Kavárna už zase není na internetu. „Mám dveře,“ říká Iris, „lidi můžou dovnitř jimi.“') },
-    'milo-paid': { from: 'Milo', text: t('{pay} marks. I paid the electricity for a year ahead. And now I can say I’ve already done something for somebody.', '{pay} marek. Zaplatil jsem elektřinu na rok dopředu. A můžu říkat, že už jsem pro někoho něco dělal.') },
+    'milo-paid': { from: 'Milo', text: t('{pay} nokts. I paid the electricity for a year ahead. And now I can say I’ve already done something for somebody.', '{pay} noktů. Zaplatil jsem elektřinu na rok dopředu. A můžu říkat, že už jsem pro někoho něco dělal.') },
     'milo-broke': { from: 'Milo', text: t('I gave four thousand so that people would believe me. It’s gone. Next time I’ll have neither the money nor the name.', 'Dal jsem čtyři tisíce, aby mi lidi věřili. Jsou pryč. Příště nebudu mít ani peníze, ani jméno.') },
     'truth-irsi': { late: true, from: 'Iris', text: t('A man called Irsi rang. He has lived across the river for forty years and in ten days he got nine orders for cakes. He would like one too.', 'Volal mi člověk, který se jmenuje Irsi. Čtyřicet let bydlí za řekou a za deset dní dostal devět objednávek na dorty. Chtěl by taky jeden.') },
     'truth-counter': { late: true, from: 'Milo', text: t('I looked at the counter again. Two hundred people had been there. I’d forgotten to switch it on.', 'Koukal jsem ještě na to počítadlo. Bylo tam dvě stě lidí. Zapomněl jsem ho zapnout.') },

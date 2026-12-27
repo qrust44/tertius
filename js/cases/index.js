@@ -15,4 +15,5 @@ import candor from './candor.js';
 import tax from './tax.js';
 import third from './third.js';
 import { BACK } from '../visits.js';
-export default [coat, parking, kitchen, television, web, tables, nose, courts, dog, jaw, tree, door, candor, tax, third].map((c) => (BACK[c.id] ? { ...c, back: BACK[c.id] } : c));
+import { MORE, EXTRA } from '../replies.js';
+export default [coat, parking, kitchen, television, web, tables, nose, courts, dog, jaw, tree, door, candor, tax, third].map((c) => ({ ...c, questions: [...c.questions, ...(EXTRA[c.id] || [])].map((q) => (MORE[c.id]?.[q.id] ? { ...q, more: MORE[c.id][q.id] } : q)), ...(BACK[c.id] ? { back: BACK[c.id] } : {}) }));

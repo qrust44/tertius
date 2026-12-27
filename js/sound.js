@@ -47,6 +47,7 @@ const NOISES = {
   hangup: () => { hiss({ len: .05, vol: .5, f: 900 }); tone(150, { to: 70, len: .09, vol: .35 }); tone(1500, { at: .03, len: .3, vol: .02, type: 'triangle' }); },
   paper: () => { for (let i = 0; i < 4; i++) hiss({ at: i * .05 + R(0, .03), len: R(.05, .13), vol: R(.12, .28), f: R(2500, 5200), to: R(1800, 4200), q: .6 }); },
   pencil: () => { for (let i = 0; i < 3; i++) hiss({ at: i * .07, len: .06, vol: .16, f: 3800 + i * 500, q: 2.5 }); },
+  whirl: () => { for (let i = 0; i < 6; i++) hiss({ at: i * .16, len: .15, attack: .06, vol: .05 + i * .035, f: 700 + i * 90, to: 1500 + i * 160, q: 1.4 }); },
   stamp: () => { tone(120, { to: 38, len: .28, vol: .9 }); hiss({ len: .07, vol: .9, f: 500, q: .5 }); hiss({ at: .3, len: .25, vol: .1, f: 2600, to: 900 }); tone(62, { at: .02, len: .4, vol: .3 }); },
   knock: () => { for (const at of [0, .34, .62]) { tone(190, { to: 88, at, len: .08, vol: .3 }); hiss({ at, len: .035, vol: .16, f: 620, q: 1.4 }); } },
   coin: () => { for (const [i, n] of [96, 100, 103].entries()) tone(hz(n), { at: i * .07, len: .22, vol: .07, type: 'triangle' }); },

@@ -5,7 +5,7 @@ export default {
   about: t('Somebody broke the window of Iris’s café. Libra says Dario did it. Candor says he didn’t. Now a third one has to decide.', 'Někdo rozbil výlohu Irisiny kavárny. Podle Libry to byl Dario. Podle Candoru ne. Teď musí rozhodnout někdo třetí.'),
   wants: { dario: t('Candor’s verdict to stand', 'aby platil Candor'), magnus: t('Libra’s verdict: Dario pays 9,000', 'aby platila Libra: Dario zaplatí 9 000') },
   arrival: [
-    { who: 'magnus', mood: 'smile', puts: 'tome', say: t('Libra decided. Nine thousand marks for a window and two days closed. It’s all in there, nicely bound.', 'Libra rozhodla. Devět tisíc za výlohu a dva dny zavřeno. Je to všechno tady, pěkně svázané.') },
+    { who: 'magnus', mood: 'smile', puts: 'tome', say: t('Libra decided. Nine thousand nokts for a window and two days closed. It’s all in there, nicely bound.', 'Libra rozhodla. Devět tisíc za výlohu a dva dny zavřeno. Je to všechno tady, pěkně svázané.') },
     { who: 'dario', mood: 'calm', when: ['darioCame', '!darioListed'], puts: 'bill', say: t('Last time you left the door open for me and I came late. This time I’m here first. Candor says I didn’t do it.', 'Minule jste nechali otevřeno a já přišel pozdě. Dneska jsem tu první. Candor řekl, že jsem to neudělal.') },
     { who: 'dario', mood: 'angry', when: 'darioListed', puts: 'bill', say: t('And Candor said I didn’t do it. But when your name has been on a list once, you’re the first they think of.', 'A Candor řekl, že jsem to neudělal. Jenže když je vaše jméno jednou na seznamu, napadnete každého prvního.') },
     { who: 'dario', mood: 'nervous', when: ['!darioListed', '!darioCame'], puts: 'bill', say: t('And Candor said I didn’t do it. I have that in writing too. Just not so nicely bound.', 'A Candor řekl, že jsem to neudělal. Taky to mám písemně. Jen ne tak pěkně svázané.') },
@@ -14,16 +14,16 @@ export default {
   terms: t('There is one rule that every agency keeps: when two courts agree, it’s over. When they don’t, a third one decides and there is no appeal. This time that is you.', 'Jedno pravidlo drží všechny agentury: když se dva soudy shodnou, je konec. Když ne, rozhodne třetí a proti němu už odvolání není. Tentokrát jsi to ty.'),
   documents: [
     { id: 'libra', by: 'magnus', title: t('Libra: verdict', 'Libra: verdikt'), rows: [
-      t('A guard saw Dario by the window [[half|at 23:30]].', 'Hlídka viděla Daria u výlohy [[half|ve 23:30]].'), t('Dario pays 9,000 marks.', 'Dario zaplatí 9 000 marek.'), t('Somebody else was standing on a ladder by the lamp. Not questioned.', 'Na žebříku u lampy stál ještě někdo. Nevyslechnut.'), t('[[clean|Libra has no ties to either side]].', '[[clean|Libra není spojená s žádnou ze stran]].')] },
+      t('A guard saw Dario by the window [[half|at 23:30]].', 'Hlídka viděla Daria u výlohy [[half|ve 23:30]].'), t('Dario pays 9,000 nokts.', 'Dario zaplatí 9 000 noktů.'), t('Somebody else was standing on a ladder by the lamp. Not questioned.', 'Na žebříku u lampy stál ještě někdo. Nevyslechnut.'), t('[[clean|Libra has no ties to either side]].', '[[clean|Libra není spojená s žádnou ze stran]].')] },
     { id: 'candor', by: 'dario', title: t('Candor: verdict', 'Candor: verdikt'), rows: [
-      t('Dario [[shift|was at work until midnight]].', 'Dario [[shift|byl do půlnoci v práci]].'), t('Dario owes nothing.', 'Dario nedluží nic.'), t('A man on a ladder by the lamp may have seen it. Not questioned, nobody took his name.', 'Muž na žebříku u lampy to možná viděl. Nevyslechnut, jméno nikdo nezapsal.'), t('Fee: [[paid|4,000 marks, paid by Pennywatch]].', 'Odměna: [[paid|4 000 marek, zaplatil Pennywatch]].')] },
+      t('Dario [[shift|was at work until midnight]].', 'Dario [[shift|byl do půlnoci v práci]].'), t('Dario owes nothing.', 'Dario nedluží nic.'), t('A man on a ladder by the lamp may have seen it. Not questioned, nobody took his name.', 'Muž na žebříku u lampy to možná viděl. Nevyslechnut, jméno nikdo nezapsal.'), t('Fee: [[paid|4,000 nokts, paid by Pennywatch]].', 'Odměna: [[paid|4 000 noktů, zaplatil Pennywatch]].')] },
     { id: 'prices', title: t('Leaflet from Candor', 'Leták Candoru'), rows: [
-      t('Quick, fair, for everyone.', 'Rychle, férově, pro každého.'), t('Any dispute [[price|for 1,200 marks]].', 'Jakýkoli spor [[price|za 1 200 marek]].')] },
+      t('Quick, fair, for everyone.', 'Rychle, férově, pro každého.'), t('Any dispute [[price|for 1,200 nokts]].', 'Jakýkoli spor [[price|za 1 200 noktů]].')] },
     { id: 'smashed', when: 'raid', title: t('Note from the depot', 'Lístek z depa'), rows: [
       t('The time clock was smashed on the night with the torches. The old cards are gone, the new ones start tomorrow.', 'Píchačky někdo rozbil tu noc s baterkami. Staré karty jsou pryč, nové začínají zítra.'), t('When Dario left that evening can’t be found out any more.', 'Kdy Dario ten večer odešel, už se zjistit nedá.')] },
     { id: 'clock', by: 'dario', when: '!raid', title: t('Time clock at the depot', 'Píchačky v depu'), rows: [
       t('Dario: in 14:00, [[out|out 22:50]].', 'Dario: příchod 14:00, [[out|odchod 22:50]].')] },
-    { id: 'shares', paid: 800, sale: t('For 800 marks a clerk will copy out who owns Libra.', 'Úřednice ti za 800 marek opíše, komu patří Libra.'), title: t('Who owns Libra', 'Komu patří Libra'), rows: [
+    { id: 'shares', paid: 800, sale: t('For 800 nokts a clerk will copy out who owns Libra.', 'Úřednice ti za 800 noktů opíše, komu patří Libra.'), title: t('Who owns Libra', 'Komu patří Libra'), rows: [
       t('[[own|Ironhold: 40 %]]. The rest in small shares.', '[[own|Ironhold: 40 %]]. Zbytek drobní podílníci.')] },
   ],
   links: [
@@ -60,7 +60,7 @@ export default {
     { id: 'costs', name: t('Who pays for it all', 'Kdo zaplatí náklady'), options: [{ id: 'loser', if: (v) => v.ruling !== 'new', text: t('The side that loses', 'Strana, která prohrála') }, { id: 'half', if: (v) => v.ruling === 'new', text: t('Each side half', 'Každá strana půlku') }, { id: 'courts', text: t('Libra and Candor give their fees back', 'Libra a Candor vrátí své odměny') }] },
     { id: 'public', needs: ['tied', 'bribe'], name: t('What you found out about the courts', 'Co se o těch soudech ukázalo'), options: [{ id: 'open', text: t('Post it on the door', 'Vyvěsit na dveře') }, { id: 'quiet', text: t('Tell only the agencies', 'Říct jen agenturám') }] },
   ],
-  summary: (v) => ({ libra: t('Dario pays 9,000 marks.', 'Dario zaplatí 9 000 marek.'), candor: t('Dario pays nothing.', 'Dario neplatí nic.'), new: t('It starts from the beginning.', 'Začne se od začátku.') })[v.ruling],
+  summary: (v) => ({ libra: t('Dario pays 9,000 nokts.', 'Dario zaplatí 9 000 noktů.'), candor: t('Dario pays nothing.', 'Dario neplatí nic.'), new: t('It starts from the beginning.', 'Začne se od začátku.') })[v.ruling],
   reasons: [
     { id: 'proof', p: 'proof', fits: (v) => v.ruling !== 'libra', proof: ['clash', 'd-night', 'm-guard'], text: t('Whoever wants something has to show it is theirs to ask. One paid guard is not enough.', 'Kdo něco chce, musí to doložit. Jedna placená hlídka nestačí.') },
     { id: 'equal', p: 'equal', fits: (v) => v.ruling === 'new' || v.costs === 'courts', proof: ['tied', 'bribe', 'm-tied'], text: t('Whoever profits from a dispute can’t judge it.', 'Kdo má ze sporu zisk, nemůže ho soudit.') },
@@ -96,7 +96,7 @@ export default {
     'open-dirt': { from: t('Street News', 'Pouliční noviny'), text: t('Who owns the courts? A sheet on the arbiter’s door has more readers than we do. Both houses are losing customers.', 'Komu patří soudy? List na dveřích rozhodce má víc čtenářů než my. Oběma domům ubývají zákazníci.') },
     'quiet-leak': { from: t('Street News', 'Pouliční noviny'), text: t('The arbiter knew that both courts were bought and told only those who had bought them. We have the letter.', 'U rozhodce se vědělo, že jsou oba soudy koupené. Dozvěděli se to jen ti, kdo si je koupili. Máme ten dopis.') },
     'quiet-kept': { from: 'Magnus', text: t('We value discretion. Libra will change one sentence in its verdicts. You’ll hardly notice it.', 'Diskrétnosti si vážíme. Libra ve svých verdiktech změní jednu větu. Skoro si jí nevšimnete.') },
-    seat: { from: 'Libra', text: t('Welcome. We enclose 5,000 marks and a key. The desk is bigger than yours and it has a view of the wall.', 'Vítejte. Přikládáme 5 000 marek a klíč. Stůl je větší než váš a je od něj výhled na zeď.') },
+    seat: { from: 'Libra', text: t('Welcome. We enclose 5,000 nokts and a key. The desk is bigger than yours and it has a view of the wall.', 'Vítejte. Přikládáme 5 000 noktů a klíč. Stůl je větší než váš a je od něj výhled na zeď.') },
     'seat-gone': { from: 'Magnus', text: t('The place at Libra has been filled. It happened quickly, somehow.', 'Místo v Libře už je obsazené. Nějak rychle se to seběhlo.') },
     'offer-told': { from: t('Street News', 'Pouliční noviny'), text: t('Page two of the verdict: what Ironhold offered the arbiter an hour before it. Magnus calls it “a job advertisement”.', 'Druhá strana verdiktu: co Ironhold nabídl rozhodci hodinu předtím. Magnus tomu říká pracovní inzerát.') },
     'truth-ladder': { late: true, from: t('The window cleaner', 'Umývač oken'), text: t('It was my bucket. The wind took it. I was going to say so, but then there were two courts and I got scared.', 'Byl to můj kbelík. Vzal ho vítr. Chtěl jsem to říct, jenže pak už to řešily dva soudy a já dostal strach.') },

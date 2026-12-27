@@ -1,7 +1,7 @@
 """The other rooms: the same detailed style as the office, each with its own light. Each has a table in front, where the candle stands."""
 import numpy as np,random
 from PIL import Image
-from lib import ink,cap,ell,hx
+from lib import ink,cap,ell,hx,clear
 from room import Relief,W,H,G,xx,yy
 from scenes import A35
 from things import shoot,mug,cyl,box,turn,V
@@ -32,10 +32,10 @@ def lampshade(r,x,y,w=11):
     for k in range(8):
         h=2+k*w//8;put(x-h-1,y-6+k,x+h+1,y-6+k,.02);put(x-h,y-6+k,x+h,y-6+k,.24+.02*k);put(x-h+1,y-6+k,x-h+1+max(1,k//2),y-6+k,.55)
     put(x-w-2,y+2,x+w+2,y+2,.02);put(x-w,y+3,x+w,y+3,1.);put(x-4,y+4,x+4,y+5,1.)
-def finish(r,lights,gamma=.92):
+def finish(r,lights,gamma=.74):
     v=np.zeros((H,W))
     for i,l in enumerate(lights):s=r.light(*l);v+=s*(1 if i==0 else 1-r.e.clip(0,1))
-    return Image.fromarray(ink(np.clip(v,0,1)**gamma,r.zn))
+    return Image.fromarray(ink(clear(v,gamma),r.zn))
 def cafe():
     r=base(.55,3);r.box(0,0,W-1,3,.5,4);r.box(0,92,W-1,94,.62,6);r.box(0,95,W-1,H-1,.30,2,0)
     for x in range(0,W,13):r.box(x,97,x+10,150,.36,4)
@@ -56,7 +56,8 @@ def cafe():
     r.a[102:104,208:216]=.12;r.a[99:102,210:214]=1.1                                 # a ticket sticks out of the pocket
     r.e[126:129,228:246]=.30;r.e[127,232:240]=.7                                      # a puddle under the empty hook
     r.box(284,16,336,60,.25,6);r.box(287,19,333,57,.13,4,0)
-    for i,(y,w) in enumerate(((23,26),(30,34),(36,30),(42,36),(48,22))):r.a[y,291:291+w]=.95;r.a[y,326:331]=.95 if i else 0
+    word(r,302,22,'MENU',1.2,0,.3);
+    for i,(y,w) in enumerate(((31,28),(36,22),(41,31),(46,25),(51,18))):r.a[y,291:291+w]=.95;r.a[y,326:331]=.95
     for sy in(28,46,64):
         r.box(346,sy,W-1,sy+2,.55,14);x=349
         while x<W-4:k=random.random();h=random.randint(6,11);(r.pillow(x,sy-h,x+4,sy-1,random.choice([.4,.8,1.]),10) if k<.8 else 0);x+=random.choice([6,7,9])

@@ -2,10 +2,10 @@
 const t = (en, cs) => ({ en, cs });
 export default {
   id: 'tax', day: 14, place: 'office', maxQuestions: 3, fee: 1200, echo: 'door', title: t('Two hundred a month', 'Dvě stě měsíčně'), seats: ['iris', 'magnus'],
-  about: t('For 200 marks a month Ironhold promises that nothing will happen to you. Whoever doesn’t pay tends to have something happen. The street has collected your fee in a hat.', 'Ironhold za 200 marek měsíčně slibuje, že se vám nic nestane. Kdo neplatí, tomu se obvykle něco stane. Na tvoji odměnu se ulice složila do klobouku.'),
+  about: t('For 200 nokts a month Ironhold promises that nothing will happen to you. Whoever doesn’t pay tends to have something happen. The street has collected your fee in a hat.', 'Ironhold za 200 noktů měsíčně slibuje, že se vám nic nestane. Kdo neplatí, tomu se obvykle něco stane. Na tvoji odměnu se ulice složila do klobouku.'),
   wants: { iris: t('it to stop, and the money back', 'aby to skončilo a peníze se vrátily'), magnus: t('to be left to sell what people buy', 'prodávat to, co lidé kupují') },
   arrival: [
-    { who: 'iris', mood: 'nervous', puts: 'sticker', say: t('I’ve paid Ironhold for nine years so that they protect me. Now I’m to pay them so that they don’t do anything. I asked what the difference was. He said two hundred marks.', 'Devět let platím Ironholdu, aby mě chránil. Teď mám platit, aby mi nic neudělal. Ptala jsem se, jaký je v tom rozdíl. Prý dvě stě marek.') },
+    { who: 'iris', mood: 'nervous', puts: 'sticker', say: t('I’ve paid Ironhold for nine years so that they protect me. Now I’m to pay them so that they don’t do anything. I asked what the difference was. He said two hundred nokts.', 'Devět let platím Ironholdu, aby mě chránil. Teď mám platit, aby mi nic neudělal. Ptala jsem se, jaký je v tom rozdíl. Prý dvě stě noktů.') },
     { who: 'magnus', mood: 'smile', puts: 'envelope', say: t('It’s a voluntary service. People sleep better. I don’t know a single one who would complain that nothing happened to them.', 'Je to dobrovolná služba. Lidé líp spí. Neznám nikoho, kdo by si stěžoval, že se mu nic nestalo.') },
     { who: 'magnus', mood: 'calm', when: ['racket', 'unjudged'], say: t('We used to offer it to a few people. Since Thursday we offer it to everybody. Nobody wanted to judge us, not even you. So we had to decide ourselves what we may do.', 'Dřív jsme ji nabízeli pár lidem. Od čtvrtka ji nabízíme všem. Soudit nás nikdo nechtěl, ani vy. Tak jsme si museli sami rozhodnout, co smíme.') },
     { who: 'magnus', mood: 'calm', when: ['racket', '!unjudged'], say: t('We used to offer it to a few people. Since Thursday we offer it to everybody. After your last verdict on us, by the way. When nobody can tell us what to do, one has to find something to do.', 'Dřív jsme ji nabízeli pár lidem. Od čtvrtka ji nabízíme všem. Mimochodem po vašem posledním verdiktu o nás. Když nám nikdo nemůže nic nařídit, musíme si práci najít sami.') },
@@ -18,7 +18,7 @@ export default {
     { id: 'frame', at: [26, 64], spot: t('Your doorframe', 'Futra u dveří'), title: t('A sticker on your own doorframe', 'Nálepka na tvých vlastních futrech'), rows: [
       t('A small red tower. Under it in pencil: [[paid|landlord, paid until January]].', 'Malá červená věž. Pod ní tužkou: [[paid|domácí, zaplaceno do ledna]].'), t('Nobody told you.', 'Nikdo ti to neřekl.')] },
     { id: 'leaflet', by: 'magnus', title: t('Leaflet: Peace of mind', 'Leták: Klid'), rows: [
-      t('200 marks a month and nothing happens to you. [[choice|Nobody has to buy it]].', '200 marek měsíčně a nic se vám nestane. [[choice|Nikdo si ho kupovat nemusí]].'), t('[[kids|We have nothing to do with the broken windows. Kids.]]', '[[kids|S rozbitými okny nemáme nic společného. To děti.]]')] },
+      t('200 nokts a month and nothing happens to you. [[choice|Nobody has to buy it]].', '200 noktů měsíčně a nic se vám nestane. [[choice|Nikdo si ho kupovat nemusí]].'), t('[[kids|We have nothing to do with the broken windows. Kids.]]', '[[kids|S rozbitými okny nemáme nic společného. To děti.]]')] },
     { id: 'map', by: 'iris', title: t('Iris’s map of the street', 'Irisina mapa ulice'), rows: [
       t('Six doors without a sticker. [[six|Six broken windows, each within a week of saying no]].', 'Šestery dveře bez nálepky. [[six|Šest rozbitých oken, každé do týdne po odmítnutí]].'), t('[[all|All thirty-one shops want it to end]].', '[[all|Všech jednatřicet obchodů chce, aby to skončilo]].'),
       t('One flat on the map is crossed out: number 3. Next to it Iris has written: nobody.', 'Jeden byt je na mapě škrtnutý: číslo 3. Iris k němu připsala: nikdo.')] },
@@ -28,10 +28,10 @@ export default {
       t('Under “message for the baker” forty-one people wrote what they pay and to whom. Nobody asked them. Nobody signed.', 'Do kolonky „vzkaz pro cukrárnu“ napsalo jednačtyřicet lidí, kolik platí a komu. Nikdo se jich neptal. Nikdo se nepodepsal.')] },
     { id: 'river', when: ['otisCame'], title: t('A page from behind the fence', 'List zpoza plotu'), rows: [
       t('“They came to me as well. I told them no. I have no window on the street. Otis.”', '„U mě byli taky. Řekl jsem ne. Okno do ulice nemám. Otis.“')] },
-    { id: 'rota', paid: 1000, sale: t('Somebody left an envelope with the postman: a sheet from Ironhold’s rota. 1,000 marks and nobody will hear of it.', 'Někdo nechal u listonoše obálku s listem ze služeb Ironholdu. 1 000 marek a nikdo se o tom nedozví.'), title: t('Sheet from Ironhold’s rota', 'List ze služeb Ironholdu'), rows: [
+    { id: 'rota', paid: 1000, sale: t('Somebody left an envelope with the postman: a sheet from Ironhold’s rota. 1,000 nokts and nobody will hear of it.', 'Někdo nechal u listonoše obálku s listem ze služeb Ironholdu. 1 000 noktů a nikdo se o tom nedozví.'), title: t('Sheet from Ironhold’s rota', 'List ze služeb Ironholdu'), rows: [
       t('Tuesday: laundry. Wednesday: news stand. [[brick|Bring your own brick]].', 'Úterý: prádelna. Středa: trafika. [[brick|Cihlu s sebou]].')] },
     { id: 'umbrella', title: t('Letter from Sureguard', 'Dopis od Sureguardu'), rows: [
-      t('We are ready to stand in front of every door on Third Street, together with Pennywatch, day and night. From 220 marks a month.', 'Jsme připraveni stát před každými dveřmi na Třetí ulici, spolu s Pennywatchem, ve dne v noci. Od 220 marek měsíčně.')] },
+      t('We are ready to stand in front of every door on Third Street, together with Pennywatch, day and night. From 220 nokts a month.', 'Jsme připraveni stát před každými dveřmi na Třetí ulici, spolu s Pennywatchem, ve dne v noci. Od 220 noktů měsíčně.')] },
   ],
   links: [
     { id: 'free', against: 'magnus', a: 'choice', b: 'six', text: t('Nobody has to buy it. The six who didn’t have a broken window.', 'Nikdo nemusí. Těch šest, kdo si ho nekoupili, má rozbité okno.') },
@@ -115,7 +115,7 @@ export default {
     ring: { from: 'Magnus', text: t('We have written you in. Somebody will ring tomorrow. You needn’t get up.', 'Připsali jsme vás. Zítra někdo zazvoní. Vstávat nemusíte.') },
     sentence: { from: t('Street News', 'Pouliční noviny'), text: t('“Crossing out is work, and so is writing in.” Somebody has painted it on the wall opposite Ironhold. It’s the most read sentence of the year.', '„Škrtání je práce a připisování taky.“ Někdo to napsal na zeď naproti Ironholdu. Je to nejčtenější věta roku.') },
     'truth-silas': { late: true, from: t('No signature', 'Bez podpisu'), text: t('The one who had your desk before you got the same offer. He said thank you. That’s why he had it so quiet up there for thirty years.', 'Ten, kdo měl váš stůl před vámi, dostal stejnou nabídku. Poděkoval. Proto tam měl třicet let takový klid.') },
-    'truth-hat': { late: true, from: 'Iris', text: t('I counted the hat again. Two hundred marks in it were from Magnus. In one note, folded into four.', 'Přepočítala jsem ještě ten klobouk. Dvě stě marek v něm bylo od Magnuse. V jedné bankovce, složené na čtyřikrát.') },
+    'truth-hat': { late: true, from: 'Iris', text: t('I counted the hat again. Two hundred nokts in it were from Magnus. In one note, folded into four.', 'Přepočítala jsem ještě ten klobouk. Dvě stě noktů v něm bylo od Magnuse. V jedné bankovce, složené na čtyřikrát.') },
     refused: { from: 'Iris', text: t('I gave the people back what they had put in the hat. Everybody took it. Most of them went straight across the road with it.', 'Vrátila jsem lidem, co dali do klobouku. Vzali si to všichni. Většina s tím šla rovnou přes ulici.') },
   },
 };
