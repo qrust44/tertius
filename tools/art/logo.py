@@ -4,9 +4,11 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from lib import ink
 from things import shoot,candle
-FONT=Path(__file__).resolve().parent/"bebas-neue.woff2"   # SIL OFL 1.1
-def wordmark(cap=44,gap=7):
-    big=ImageFont.truetype(str(FONT),cap*8)
+# Two finalists: A is in the game, C (a typewriter) waits. To swap them change USE; css needs the candle position the script prints.
+USE="A"
+LOGO={"A":("bebas-neue.woff2",44,7),"C":("special-elite.woff2",36,4)}   # SIL OFL 1.1, Apache 2.0
+def wordmark(use=USE):
+    name,cap,gap=LOGO[use];big=ImageFont.truetype(str(Path(__file__).resolve().parent/name),cap*8)
     def gl(ch):
         im=Image.new('L',(cap*16,cap*16),0);ImageDraw.Draw(im).text((cap*3,cap*12),ch,font=big,fill=255,anchor='ls');return im.crop(im.getbbox())
     g=[gl(c) for c in 'TERT']+[None]+[gl(c) for c in 'US'];k=cap/g[0].height

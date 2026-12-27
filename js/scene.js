@@ -30,8 +30,10 @@ function aim() {
   if (out.canvas.width !== W || out.canvas.height !== H) { el.width = W; el.height = H; }
   let k, x, y; const low = (n) => Math.max(1, Math.floor(n));
   if (now.kind === 'street') {
-    k = big ? low(Math.min(W / 320, H / 190)) : low(Math.min(W / 172, H / 260)); const w = W / k, h = H / k;
-    x = big ? (now.title ? 206 - w / 2 : 176 - w * .32) : (now.title ? 180 : 190) - w / 2; y = 212 - h * (now.title ? (big ? .70 : .60) : big ? .80 : .52);
+    // on the title the road ends right above the button (or the note on a phone), so nothing covers the people
+    const sill = now.title && document.querySelector('.note, .go'), floor = sill ? (sill.getBoundingClientRect().top - 12) * d : 0, side = now.title && innerWidth > innerHeight && sill?.matches('.note'), base = side ? H : floor;
+    k = big ? low(Math.min(W / 320, H / 190)) : low(Math.min(W / 172, H / 260)); if (sill && !big) k = Math.max(1, Math.min(Math.round(W / 230), Math.round(base / 200))); if (now.title) k = Math.max(k, Math.ceil(W / 480)); const w = W / k, h = H / k;
+    x = big ? (now.title ? 206 - w / 2 : 176 - w * .32) : (now.title ? 184 : 190) - w / 2; y = sill ? 238 - base / k : 212 - h * (big ? .80 : .52);
     if (w <= 480) x = Math.max(0, Math.min(480 - w, x)); else x = 240 - w / 2;
   } else if (now.kind === 'room') {
     k = big ? Math.max(1, Math.round(H / 176), Math.ceil(W / 400)) : low(Math.min(W / 150, H / 250)); const w = W / k;

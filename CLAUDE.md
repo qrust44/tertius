@@ -12,7 +12,7 @@
 - **Červená svíčka** prostupuje hrou, ale střídmě: je to „I“ v nápisu, hoří na stole a s každou otázkou kus shoří, vedle ní zbytek včerejší. Další nepřidávat.
 - **Agentury** nejsou nikdy jen slovo v textu: `signs()` v `js/app.js` jim všude dá barevný štítek se znakem.
 - **Zvuk** (`js/sound.js`) se počítá na místě, žádné nahrávky. Začne až po prvním kliknutí, hudba a zvuky se vypínají zvlášť.
-- **Obrázky kreslí skript** `python3 tools/art/build.py [people|scenes]`, ručně se neupravují. Nápis je v `tools/art/logo.py` (písmo Bebas Neue), věci na stole v `tools/art/things.py`, tváře jsou řádky čísel v `CH` v `tools/art/portraits.py`.
+- **Obrázky kreslí skript** `python3 tools/art/build.py [people|scenes]`, ručně se neupravují. Nápis je v `tools/art/logo.py` (finalisté: A Bebas Neue je ve hře, C Special Elite čeká, přepíná `USE`), věci na stole v `tools/art/things.py`, tváře jsou řádky čísel v `CH` v `tools/art/portraits.py`.
 - **Před pushem `npm test`:** `test/rules.mjs` projde všechny stavy a verdikty, `test/browser.cjs` hru zahraje ve třech velikostech okna myší i klávesnicí, změří zvuky a ověří hru bez internetu (`SHOTS=složka` uloží snímky, `node test/browser.cjs desktop` pustí jednu část: sound, desktop, laptop, small, phone).
 - Při změně souborů zvednout verzi ve `version.json`, `package.json`, `js/ui.js` a `sw.js` (test hlídá, že sedí). Nový soubor patří do `CORE` v `sw.js`.
 - Text nesmí hráči ani hráčce přisoudit rod.

@@ -30,7 +30,10 @@ const facing = (o) => ({ cls: 'talk', scene: { kind: 'room', who: o.who, mood: o
   <section class="bubble"><p class="who"><b>${WHO[o.who].name}</b>${o.role ? `, ${c(WHO[o.who].role)}` : ''} ${c(WHO[o.who].agency)}</p>${o.you ? `<p class="you">${t('you')} ${o.you}</p>` : ''}<blockquote class="line">${quote(o.say)}</blockquote>${o.aside ? `<p class="aside">${o.aside}</p>` : ''}</section>
   <div class="table">${o.table}</div>` });
 const slips = (body, cls = '') => `<div class="choices slips ${cls}">${body}</div>`;
-const langs = () => `<span class="langs" role="group" aria-label="${t('lang')}">${btn('lang:en', 'English', 'small', `lang="en" aria-pressed="${lang === 'en'}"`)}${btn('lang:cs', 'Čeština', 'small', `lang="cs" aria-pressed="${lang === 'cs'}"`)}</span>`;
+const NOTE = '<path d="M4 1h7v8H8V7h1V3H6v7H3V8h1z"/>', HORN = '<path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1zM8 4h1v4H8zM10 2h1v8h-1z"/>', SLASH = '<path class="cut" d="M0 11h1v-1h1V9h1V8h1V7h1V6h1V5h1V4h1V3h1V2h1V1h1V0h1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H5v1H4v1H3v1H2v1H1v1H0z"/>';
+/** Note and loudspeaker for the corner; the words stay for screen readers and as a hint under the mouse. */
+const icons = () => [['music', NOTE, off.music ? 'off' : 'on'], ['sound', HORN, off.sound ? 'off2' : 'on2']].map(([k, d, w]) => btn(`toggle:${k}`, `<svg viewBox="0 0 12 12" aria-hidden="true">${d}${off[k] ? SLASH : ''}</svg>`, 'icon', `aria-pressed="${!off[k]}" aria-label="${t(k)}" title="${t(k)}: ${t(w)}"`)).join('');
+const langs = () => `<span class="langs" role="group" aria-label="${t('lang')}">${btn('lang:en', 'EN', 'small', `lang="en" aria-label="English" title="English" aria-pressed="${lang === 'en'}"`)}${btn('lang:cs', 'CS', 'small', `lang="cs" aria-label="Čeština" title="Čeština" aria-pressed="${lang === 'cs'}"`)}</span>`;
 const hears = () => btn('toggle:music', `${t('music')}: ${t(off.music ? 'off' : 'on')}`, 'small', `aria-pressed="${!off.music}"`) + btn('toggle:sound', `${t('sound')}: ${t(off.sound ? 'off2' : 'on2')}`, 'small', `aria-pressed="${!off.sound}"`);
 const phone = (k, label) => `<button type="button" data-k="${k}" class="phone"><i aria-hidden="true"></i><span>${label}</span></button>`;
 
@@ -38,7 +41,7 @@ const foot = () => `<footer><span>${t('made')} <a href="https://hrot.org"><img s
 
 const SCREENS = {
   title: () => ({ cls: 'title', scene: { kind: 'street', title: true, theo: 'lit', cafe: 'lit', rain: 1, label: t('scTitle') }, html: `
-    <div class="top"><span class="hears">${hears()}</span>${langs()}</div>
+    <div class="top"><span class="hears">${icons()}</span>${langs()}</div>
     <h1><img src="img/wordmark.png" alt="Tertius" width="621" height="198"><i aria-hidden="true"></i></h1>
     <div class="go">${s ? phone('continue', t('resume')) + btn('restart', t('again')) : phone('new', t('start'))}</div>
     ${foot()}` }),
@@ -113,7 +116,7 @@ let fresh = false, sitter = '', waiting = 0;
 const pc = matchMedia('(any-hover: hover) and (any-pointer: fine)').matches;
 function note4phones() {
   document.documentElement.lang = lang; document.body.className = 'title phoneless';
-  $('#app').innerHTML = `<div class="top">${langs()}</div><h1><img src="img/wordmark.png" alt="Tertius" width="621" height="198"><i aria-hidden="true"></i></h1><div class="note"><p><b>${t('pcOnly')}</b></p><p>${t('pcWhy')}</p><p><a href="https://tertius.hrot.org">tertius.hrot.org</a></p></div>${foot()}`;
+  $('#app').innerHTML = `<div class="top">${langs()}</div><h1><img src="img/wordmark.png" alt="Tertius" width="621" height="198"><i aria-hidden="true"></i></h1><div class="note"><img src="img/seal.png" alt="" width="60" height="60"><p><b>${t('pcOnly')}</b></p><p>${t('pcWhy')}</p><p class="url">tertius.hrot.org</p>${btn('send', t('send'), 'main')}</div>${foot()}`;
   scene.show({ kind: 'street', title: true, theo: 'lit', cafe: 'lit', rain: 1, label: t('scTitle') }).catch(() => {});
 }
 function render(isNew) {
@@ -143,7 +146,8 @@ const DO = {
   new: () => { sfx('pickup'); start(); }, continue: () => { sfx('pickup'); title = false; mail = 0; butt = false; render(true); }, restart: () => ask(t('againAsk'), start), home: () => { title = true; render(true); },
   lang: (l) => { lang = l; store.set(LANG, l); note = ''; render(); if ($('#dialog').open) menu(); }, next: () => { arr++; render(true); }, accept: () => play({ t: 'accept' }), decline: () => ask(t('declineAsk'), () => { mail = 0; play({ t: 'decline' }); }),
   turn: () => { seat = seat === 'iris' ? 'theo' : 'iris'; render(true); }, then: () => { butt = true; render(true); }, heard: () => { butt = false; s.talk = null; save(); render(true); }, letter: () => { mail++; sfx('paper'); render(true); },
-  toggle: (k) => { toggle(k); sfx('click'); if ($('#dialog').open) menu(); else { const b = document.querySelectorAll('.hears'); b.forEach((x) => { x.innerHTML = hears(); }); document.querySelector(`[data-k="toggle:${k}"]`)?.focus(); } },
+  send: async () => { const url = 'https://tertius.hrot.org'; try { if (navigator.share) await navigator.share({ title: 'Tertius', url }); else { await navigator.clipboard.writeText(url); document.querySelector('[data-k=send]').textContent = t('copied'); } } catch { /* closed without sending */ } },
+  toggle: (k) => { toggle(k); sfx('click'); if ($('#dialog').open) menu(); else { const b = document.querySelectorAll('.hears'); b.forEach((x) => { x.innerHTML = icons(); }); document.querySelector(`[data-k="toggle:${k}"]`)?.focus(); } },
   go: (to) => { sfx('paper'); butt = false; s.talk = null; note = ''; pick = null; play({ t: 'go', to }); }, buy: () => { sfx('coin'); setTimeout(sfx, 260, 'paper'); play({ t: 'buy' }, false); },
   mark: (id) => { sfx('pencil');
     if (!pick || pick === id) { pick = pick ? null : id; note = pick ? t('picked') : ''; return render(); }

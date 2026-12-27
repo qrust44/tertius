@@ -26,7 +26,7 @@ const ONLY = process.argv[2];   // node test/browser.cjs [sound|desktop|laptop|s
   // a phone gets a note, not the game
   const phone = async () => {
     const x = await b.newContext({ ...devices['Pixel 5'], locale: 'cs-CZ' }), p = await x.newPage(), bad = []; p.on('pageerror', (e) => bad.push(String(e))); await p.goto(url); await p.locator('.note').waitFor(); await p.waitForTimeout(900);
-    assert.equal(await p.locator('[data-k=new]').count(), 0); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'phone-1-note.png') });
+    assert.equal(await p.locator('[data-k=new]').count(), 0); assert.ok(await p.locator('[data-k=send]').isVisible()); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'phone-1-note.png') });
     await p.locator('[data-k="lang:en"]').tap(); assert.match(await p.locator('.note').textContent(), /computer/); assert.deepEqual(bad, []);
   };
   const run = async (name, viewport, locale, dpr) => {
@@ -45,7 +45,8 @@ const ONLY = process.argv[2];   // node test/browser.cjs [sound|desktop|laptop|s
     const alive = async (id) => { const a = await pixels(); await p.waitForTimeout(400); const c = await pixels(); assert.notEqual(a.h, c.h, `${name} ${id}: nothing moves`); assert.ok(c.red < .05 && c.brown < .012, `${name} ${id}: too much colour ${JSON.stringify(c)}`); };
     const all = () => p.waitForFunction(() => !document.querySelector('#app .w:not(.on)'));
     await p.goto(url); await p.evaluate(() => document.fonts.ready); assert.equal(await p.getAttribute('html', 'lang'), locale.slice(0, 2)); await p.waitForTimeout(1500); await look('title'); await alive('title');
-    assert.deepEqual(await p.locator('.langs button').allTextContents(), ['English', 'Čeština']);
+    for (const q of ['.phone', 'footer button', '.title h1']) { const off = await p.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.left + r.width / 2 - document.documentElement.clientWidth / 2; }, q); assert.ok(Math.abs(off) < 14, `${name}: ${q} is ${off} px off the middle`); }
+    assert.deepEqual(await p.locator('.langs button').allTextContents(), ['EN', 'CS']);
     if (name === 'desktop') { await p.waitForTimeout(31000); await look('title-end'); }
     await k('support'); await look('support'); await k('shut'); await k('toggle:music'); assert.equal(await p.getAttribute('[data-k="toggle:music"]', 'aria-pressed'), 'false'); await k('toggle:music');
     await k('new'); await p.waitForTimeout(1600); await look('arrival'); await alive('arrival'); for (let i = 0; i < 4; i++) await k('next'); await all(); await look('terms'); await k('accept'); await p.waitForTimeout(700); await look('file'); await alive('file');

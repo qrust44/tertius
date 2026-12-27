@@ -1,7 +1,7 @@
 // Words of the interface. English first, Czech second.
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 export const T = {
-  pcOnly: ['Tertius is played on a computer.', 'Tertius se hraje na počítači.'], pcWhy: ['Papers, faces and evidence need more room than a phone has. Open this address on a computer:', 'Papíry, tváře a důkazy potřebují víc místa, než má telefon. Otevři si tuhle adresu na počítači:'],
+  pcOnly: ['Tertius is played on a computer.', 'Tertius se hraje na počítači.'], pcWhy: ['Send yourself the link and open it there. The arbiter’s desk won’t fit on a small screen.', 'Pošli si odkaz a otevři ho tam. Stůl rozhodce se na malou obrazovku nevejde.'], send: ['Send the link', 'Poslat odkaz'],
   start: ['Pick up the phone', 'Zvednout telefon'], resume: ['Back to the case', 'Zpátky k případu'], music: ['Music', 'Hudba'], sound: ['Sounds', 'Zvuky'], on: ['on', 'zapnutá'], off: ['off', 'vypnutá'], on2: ['on', 'zapnuté'], off2: ['off', 'vypnuté'], cont: ['Continue', 'Pokračovat'], again: ['Start over', 'Začít znovu'],
   day: ['Day 1', 'Den 1'], money: ['You have', 'Máš'], marks: ['marks', 'marek'], menu: ['Menu', 'Nabídka'], close: ['Close', 'Zavřít'], lang: ['Language', 'Jazyk'], home: ['Title screen', 'Úvodní obrazovka'],
   accept: ['Take the case', 'Vzít případ'], decline: ['Turn the case down', 'Odmítnout případ'],
