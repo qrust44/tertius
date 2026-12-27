@@ -6,11 +6,12 @@ from lib import smin,ell,cap,sm,ink
 CH={
 'iris':dict(pin=1,hair='wave',jaw=.44,jawy=-.42,chin=.14,nose=.060,nosew=.85,cheek=.16,brow=.022,eye=1.12,lash=1,lips=.50,mane=.46),
 'theo':dict(pin=2,jaw=.54,jawy=-.44,chin=.20,hair='part',nose=.075,skin=.95,glasses=1,coat='suit',brow=.036),
-'dario':dict(jaw=.46,hair='short',skin=.50,nose=.085,nosew=1.35,coat='hood',brow=.034),
-'rufus':dict(jaw=.60,jawy=-.40,face=1.10,hair='bald',beard=1,skin=.86,nose=.10,coat='crew',brow=.044),
+'dario':dict(pin=3,jaw=.46,hair='short',skin=.50,nose=.085,nosew=1.35,coat='hood',brow=.034),
+'rufus':dict(pin=3,jaw=.60,jawy=-.40,face=1.10,hair='bald',beard=1,skin=.86,nose=.10,coat='crew',brow=.044),
 'milo':dict(jaw=.40,jawy=-.46,chin=.13,hair='curl',skin=.92,nose=.055,coat='hood',brow=.024,eye=1.1),
 'silas':dict(jaw=.42,jawy=-.52,chin=.17,face=.96,hair='long',hat=1,skin=.74,nose=.085,coat='collar',brow=.040,cheek=.10,stub=1),
-'magnus':dict(tie=1,jaw=.60,jawy=-.42,face=1.06,chin=.21,hair='sides',skin=.90,nose=.07,coat='suit',brow=.050,cheek=.15),
+'magnus':dict(pin=1,tie=1,jaw=.60,jawy=-.42,face=1.06,chin=.21,hair='sides',skin=.90,nose=.07,coat='suit',brow=.050,cheek=.15),
+'abel':dict(jaw=.43,jawy=-.50,chin=.16,face=.97,hair='short',skin=.62,nose=.078,nosew=1.1,coat='collar',brow=.044,cheek=.09,stub=1,plaster=1,hat=2),
 'vera':dict(jaw=.45,hair='bun',skin=.80,nose=.062,coat='suit',brow=.026,old=1),
 }
 EX={'calm':dict(),
@@ -72,7 +73,9 @@ def parts(p0,C,E):
         b=np.maximum(b,-ell(p,(0,-.515,.95),(.18,.055,.4)))+.018*np.sin(x*34)*np.sin(yy*24);h=np.minimum(h,b)
     if g('hat'):
         k=cap(p,(0,.62,-.05),(0,.98,-.05),.76,.62);k=np.maximum(k,.50-yy)
-        k=np.minimum(k,ell(p,(0,.52,.12),(1.02,.07,1.05)));h=np.minimum(h,k)
+        k=np.minimum(k,ell(p,(0,.52,.12),(1.02,.07,1.05)))
+        if g('hat')==2:k=np.maximum(ell(p,(0,.56,-.02),(.90,.46,.98)),.48-yy);k=np.minimum(k,ell(p,(0,.48,.70),(.62,.06,.46)))   # a flat cap
+        h=np.minimum(h,k)
     k=ell(p0,(0,-2.35,-.2),(1.75,1.05,.72));r=sm(p0);co=g('coat','collar')
     if co in('collar','suit'):
         k=smin(k,cap(r,(.30,-1.12,-.1),(.62,-1.75,.52),.17 if co=='collar' else .10,.20 if co=='collar' else .12),.06)
@@ -122,13 +125,15 @@ def render(w,h,cx,cy,sc,ch='iris',ex='calm',pose=None):
         r=np.maximum(np.abs(q[...,0]-.27)/1.15,np.abs(pp[...,1]-.09));val[(m<=3)&(m!=1)&(np.abs(r-.155)<.021)&(pp[...,2]>.3)]=.03
         val[(m==0)&(np.abs(pp[...,1]-.13)<.018)&(q[...,0]<.10)]=.03
     if C.get('stub'):val[face&(pp[...,1]<-.30)]*=.72
+    if C.get('plaster'):   # somebody broke this nose
+        z=(m==0)&(np.abs(pp[...,1]-.03)<.055)&(q[...,0]<.17)&(pp[...,2]>.72);val[z]=np.maximum(val[z]*1.2,.82)
     if C.get('old'):
         for a,b in((.03,-.02),(.42,0)):val[face&(np.abs(pp[...,1]+a-.0-.4*(q[...,0]-.27)**2)<.012)&(q[...,0]>.18)&(q[...,0]<.40)]*=.55
     zone=np.zeros((h,w),int)
     if C.get('ring'):val[(np.linalg.norm(q-np.array([.71,-.30,.02]),axis=-1)<.085)]=1.
     p0x,p0y=p[...,0],p[...,1];
     if C.get('pin'):   # whose client this is
-        z=(m==2)&(np.abs(p0x-.60)<.062)&(np.abs(p0y+1.44)<.075);zone[z]=C['pin'];val[z]=.72
+        z=(m==2)&(np.abs(p0x-.60)<.062)&(np.abs(p0y+1.44)<.075);zone[z]=C['pin']%3;val[z]=.72 if C['pin']<3 else .98
     if C.get('tie'):
         ty=-p[...,1]-1.36;z=(m==4)&(ty>0)&(np.abs(p[...,0]-.02)<np.where(ty<.13,.10-.35*ty,.055+.10*(ty-.13)));zone[z]=1;val[z]=val[z]*.58+.10;val[z&(np.abs(ty-.14)<.022)]=.2
     return val,hit,zone

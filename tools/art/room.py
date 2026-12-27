@@ -13,11 +13,11 @@ class Relief:
     def __init__(s,alb):
         s.a=np.full((H,W),alb,float);s.z=np.zeros((H,W));s.nx=np.zeros((H,W));s.ny=np.zeros((H,W));s.zn=np.zeros((H,W),int);s.e=np.zeros((H,W))
     def box(s,x0,y0,x1,y1,a,z,bev=1,zn=0):
-        q=np.s_[y0:y1+1,x0:x1+1];s.a[q]=a;s.z[q]=z;s.nx[q]=0;s.ny[q]=0;s.zn[q]=zn;s.e[q]=0
+        x0,y0,x1,y1=(min(max(int(v),0),m) for v,m in((x0,W-1),(y0,H-1),(x1,W-1),(y1,H-1)));q=np.s_[y0:y1+1,x0:x1+1];s.a[q]=a;s.z[q]=z;s.nx[q]=0;s.ny[q]=0;s.zn[q]=zn;s.e[q]=0
         if bev:s.nx[y0:y1+1,x0]=-.7;s.nx[y0:y1+1,x1]=.7;s.ny[y0,x0:x1+1]=-.7;s.ny[y1,x0:x1+1]=.7
     def pillow(s,x0,y0,x1,y1,a,z,up=False,zn=0,r=.85):
         """A rounded box: a book spine standing (or lying with up)."""
-        s.box(x0,y0,x1,y1,a,z,0,zn);n=(y1-y0 if up else x1-x0)+1;u=(np.arange(n)+.5)/n*2-1;b=(1-u*u)*2
+        x0,y0,x1,y1=max(x0,0),max(y0,0),min(x1,W-1),min(y1,H-1);s.box(x0,y0,x1,y1,a,z,0,zn);n=(y1-y0 if up else x1-x0)+1;u=(np.arange(n)+.5)/n*2-1;b=(1-u*u)*2
         q=np.s_[y0:y1+1,x0:x1+1]
         if up:s.ny[q]=(u*r)[:,None];s.z[q]=z+b[:,None]
         else:s.nx[q]=(u*r)[None];s.z[q]=z+b[None]
@@ -141,6 +141,26 @@ def paper():
     sh=np.clip((xx2+yy2-n*1.25)/n,0,1)*.0+np.where((n-1-yy2<5)|(n-1-xx2<4),.42,0)+np.where(e<2,.25,0);o[sh>bayer(n,n)]=hx("#d3c9b2")+(255,)
     o[(rng.uniform(0,1,(n,n))<.022)&(e>5)]=hx("#e2d9c4")+(255,);o[(yy2==n-1)|(xx2==n-1)]=hx("#a9a294")+(255,)
     out=((e==0)&(rng.uniform(0,1,(n,n))<.30));out[[0,0,-1,-1],[0,-1,0,-1]]=True;o[out]=0;return Image.fromarray(o)
+def news():
+    """A cutting from the paper: grey, torn at the top and bottom."""
+    n=48;rng=np.random.RandomState(4);from lib import bayer
+    o=np.zeros((n,n,4),np.uint8);o[...]=hx("#d3c9b2")+(255,);o[rng.uniform(0,1,(n,n))<.05]=hx("#c2b8a1")+(255,)
+    for x in range(n):
+        a,b=rng.randint(0,3),rng.randint(0,3)
+        if 8<=x<40:a=[0,1,2,1][x//2%4];b=[1,2,0,1][x//3%4]
+        o[:a,x]=0;o[n-b:,x]=0
+    o[:, -1]=hx("#a9a294")+(255,);return Image.fromarray(o)
+def tape(red=False):
+    """Embossed label tape: what this office writes on its drawers."""
+    n=24;o=np.zeros((n,n,4),np.uint8);b,hi,lo=(("#7a1420","#a52034","#4c0b13") if red else ("#26262b","#45444a","#121215"));o[...]=hx(b)+(255,)
+    o[0:2]=hx(hi)+(255,);o[-3:]=hx(lo)+(255,);o[1:3,::6]=hx("#605e5b" if not red else "#c2182b")+(255,)
+    for y in range(n):
+        if y%4<2:o[y,0]=0;o[y,-1]=0
+    return Image.fromarray(o)
+def folder():
+    """Brown-grey card of a file cover."""
+    n=48;rng=np.random.RandomState(6);yy2,xx2=np.mgrid[0:n,0:n];e=np.minimum.reduce([xx2,yy2,n-1-xx2,n-1-yy2]);o=np.zeros((n,n,4),np.uint8);o[...]=hx("#8b8374")+(255,)
+    o[rng.uniform(0,1,(n,n))<.10]=hx("#7d7567")+(255,);o[e==1]=hx("#a9a294")+(255,);o[(yy2>n-4)|(xx2>n-4)]=hx("#605e5b")+(255,);o[[0,0,-1,-1],[0,-1,0,-1]]=0;return Image.fromarray(o)
 def photo():
     """What the owner of the car park saw: a white car over the line between 14 and 15, a grey one against its nose."""
     w,h=140,66;yy2,xx2=np.mgrid[0:h,0:w];rng=np.random.RandomState(1);v=.24+.10*np.exp(-((xx2-84)/50.)**2-((yy2-26)/26.)**2)+rng.uniform(-.03,.03,(h,w));z=np.zeros((h,w),int)

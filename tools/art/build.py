@@ -3,13 +3,14 @@ from multiprocessing import Pool
 from pathlib import Path
 import sys
 from PIL import Image
-from room import back,front,desk,paper,photo
+from room import back,front,desk,paper,photo,news,tape,folder
+from places import PLACES,table
 from things import candles,flames,button
 from portraits import sheet
-from scenes import street,city,seal
+from scenes import street,city,seal,cars,snow
 from logo import wordmark
 OUT=Path(__file__).resolve().parents[2]/"img"
-SITTERS={"theo":("calm","nervous","angry"),"iris":("calm","nervous","caught","angry"),"magnus":("calm",)}
+SITTERS={"theo":("calm","nervous","angry"),"iris":("calm","nervous","caught","angry"),"magnus":("calm","angry"),"milo":("calm","nervous"),"dario":("calm","nervous","angry"),"rufus":("calm","nervous","angry"),"abel":("calm","nervous","angry"),"silas":("calm",)}
 def save(im,name):
     im.quantize(32,method=Image.Quantize.FASTOCTREE if im.mode=="RGBA" else Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE).save(OUT/f"{name}.png",optimize=True)
 if __name__=="__main__":
@@ -19,9 +20,10 @@ if __name__=="__main__":
             for who,moods in SITTERS.items():
                 for m in moods:save(sheet(pool,who,m),f"{who}-{m}")
     if "scenes" in what:
-        for t in("lit","dark","guards"):
-            if t!="guards":
-                for c in("lit","dark"):save(street(theo=t,cafe=c),f"street-{t}-{c}")
+        for t in("lit","dark"):
+            for c in("lit","dark"):save(street(theo=t,cafe=c),f"street-{t}-{c}")
+        save(cars(),"cars");save(snow(street()),"snow");save(news(),"news");save(tape(),"tape");save(tape(True),"tape-red");save(folder(),"folder")
+        for n,f in PLACES.items():save(f(),n);save(table(n),f"{n}-table")
         save(city(),"city-night");save(city(True),"city-day");save(back(),"room-back");save(front(),"room-front");save(front(False),"room-call");save(desk(),"desk");save(paper(),"paper");save(photo(),"photo");save(button(),"phone");save(candles(),"candle");save(candles(40,40,22,1.02,False),"candle-top");save(flames(11),"flame");save(flames(19),"flame-logo")
         save(wordmark(),"wordmark")
         s=seal();save(s,"seal")

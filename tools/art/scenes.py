@@ -2,7 +2,7 @@
 import numpy as np, math, random
 from PIL import Image, ImageDraw
 from lib import cap,smin,ink
-SW,SH,OX,OY,GR=480,240,80,60,212   # street picture, offset of the houses in it, ground line
+SW,SH,OX,OY,GR=1120,300,400,120,272   # street picture, offset of the houses in it, ground line
 class Pen:
     """Draws lightness, coverage and colour zone at once. Coordinates are those of the houses."""
     def __init__(s):s.im=[Image.new('L',(SW,SH),0) for _ in range(3)];s.d=[ImageDraw.Draw(i) for i in s.im]
@@ -17,29 +17,37 @@ class Pen:
     def arrays(s):return [np.array(i).astype(float) for i in s.im]
 def city(day=False):
     """Sky and skyline: some American-looking city between 1990 and 2005, nowhere in particular."""
-    yy,xx=np.mgrid[0:SH,0:SW];random.seed(23)
-    v=np.clip((.20 if day else .03)+(.45 if day else .34)*(yy/GR)**1.6,0,1);im=Image.fromarray((v*255).astype('uint8'));d=ImageDraw.Draw(im);z=Image.new('L',(SW,SH),0);dz=ImageDraw.Draw(z)
-    for depth,(lo,hi,shade) in enumerate(((95,178,52 if not day else 105),(62,132,18 if not day else 62))):
+    yy,xx=np.mgrid[0:SH,0:SW];random.seed(23);Z=60
+    v=np.clip((.20 if day else .03)+(.45 if day else .34)*(yy/GR)**1.6,0,1)
+    if day:v+=.05*np.sin(xx/47.+3*np.sin(yy/31.))*(yy<150)
+    im=Image.fromarray((np.clip(v,0,1)*255).astype('uint8'));d=ImageDraw.Draw(im);z=Image.new('L',(SW,SH),0);dz=ImageDraw.Draw(z)
+    for depth,(lo,hi,shade) in enumerate(((120,235,62 if not day else 118),(90,180,46 if not day else 96),(62,135,18 if not day else 62))):
         x=-4
         while x<SW:
-            w=random.randint(14,32);h=random.randint(lo,hi);t=GR-h;d.rectangle([x,t,x+w,GR],fill=shade)
+            w=random.randint(14,34);h=random.randint(lo,hi);t=GR-h;d.rectangle([x,t,x+w,GR],fill=shade);d.line([x,t,x,GR],fill=min(255,shade+22))
             k=random.random()
-            if k<.3 and w>18:d.rectangle([x+4,t-8,x+w-4,t],fill=shade);d.rectangle([x+8,t-14,x+w-8,t-8],fill=shade)
-            elif k<.5:d.line([x+w//2,t-22,x+w//2,t],fill=shade)
-            elif k<.7 and depth:
+            if k<.25 and w>18:d.rectangle([x+4,t-8,x+w-4,t],fill=shade);d.rectangle([x+8,t-14,x+w-8,t-8],fill=shade)
+            elif k<.4:d.line([x+w//2,t-22,x+w//2,t],fill=shade)
+            elif k<.52 and w>16:d.polygon([(x,t),(x+w//2,t-18),(x+w,t)],fill=shade)
+            elif k<.68 and depth==2:
                 m=x+w//2;d.rectangle([m-6,t-15,m+6,t-5],fill=shade);d.polygon([(m-7,t-15),(m,t-21),(m+7,t-15)],fill=shade)
                 for q in(-5,0,5):d.line([m+q,t-5,m+q,t],fill=shade)
             for wx in range(x+2,x+w-1,3):
                 for wy in range(t+4,GR,5):
-                    if random.random()<(.05 if day else .17):
+                    if random.random()<(.05 if day else .11+.03*depth):
                         b=random.random()<.4;d.rectangle([wx,wy,wx,wy+1],fill=random.choice([110,150,200]));dz.rectangle([wx,wy,wx,wy+1],fill=2*(b and random.random()<.2))
             x+=w+random.randint(-2,4)
-    # elevated railway
-    d.rectangle([0,100,SW,103],fill=0);d.line([0,100,SW,100],fill=120)
-    for x in range(6,SW,38):d.rectangle([x,103,x+3,GR],fill=0);d.line([x+3,104,x+14,103],fill=0)
-    for x in range(0,SW,5):d.line([x,103,x+5,107],fill=0)
+    d.rectangle([0,Z+100,SW,Z+103],fill=0);d.line([0,Z+100,SW,Z+100],fill=120)          # elevated railway
+    for x in range(6,SW,38):d.rectangle([x,Z+103,x+3,GR],fill=0);d.line([x+3,Z+104,x+14,Z+103],fill=0)
+    for x in range(0,SW,5):d.line([x,Z+103,x+5,Z+107],fill=0)
     return Image.fromarray(ink(np.array(im)/255.,np.array(z)))
-A35={'A':'010101111101101','B':'110101110101110','C':'011100100100011','E':'111100110100111','F':'111100110100100','H':'101101111101101','L':'100100100100111','N':'101111111111101','O':'010101101101010','P':'110101110100100','R':'110101110101101','S':'011100010001110','T':'111010010010010','X':'101101010101101'}
+def snow(front):
+    """White on every roof and ledge of the street, and on the ground."""
+    c=np.array(front)[...,3]>0;o=np.zeros((SH,SW,4),np.uint8);rng=np.random.RandomState(3)
+    top=c.copy();top[1:]&=~c[:-1];top[GR-2:]=False;o[top]=(240,233,216,255);u=np.roll(top,1,0)&c&(rng.uniform(0,1,c.shape)<.7);o[u]=(240,233,216,255)
+    from lib import bayer
+    y=np.arange(SH)[:,None];g=(y>=GR)&((.62-.012*(y-GR)+.12*np.sin(np.arange(SW)[None]/23.+y/3.))>bayer(SW,SH));o[g]=(201,194,178,255);o[GR-1]=(240,233,216,255);return Image.fromarray(o)
+A35={'D':'110101101101110','W':'101101111111101','V':'101101101101010','G':'011100101101011','I':'111010010010111','K':'101101110101101','Y':'101101010010010','U':'101101101101111','M':'101111111101101','A':'010101111101101','B':'110101110101110','C':'011100100100011','E':'111100110100111','F':'111100110100100','H':'101101111101101','L':'100100100100111','N':'101111111111101','O':'010101101101010','P':'110101110100100','R':'110101110101101','S':'011100010001110','T':'111010010010010','X':'101101010101101'}
 def word(R,x,y,w,c,z=0,down=False):
     """Letters three by five for the signs in the street."""
     for i,ch in enumerate(w):
@@ -81,6 +89,43 @@ def street(theo="lit",cafe="lit"):
     room(20,106,78,148,140,(49,110,1.0));room(20,62,78,100,120,(36,74,.95 if theo!='dark' else 0))
     room(106,106,176,148,165,(141,110,1.1 if cafe=='lit' else .22));room(106,58,176,100,150,(136,74,1.35));room(184,58,206,148,95,(195,74,1.0))
     room(234,112,278,148,120,(256,116,.9));room(234,72,278,106,130,(256,76,.6))
+    # ---- further left: a lodging house, the depot, the market
+    def win(x0,y0,cols,rows,dx=14,dy=18,w=7,h=10,on=.4,seed=1):
+        rr=random.Random(seed)
+        for j in range(rows):
+            for i in range(cols):
+                x,y=x0+i*dx,y0+j*dy;l=rr.random()<on;R(x-1,y-1,x+w,y+h,30);R(x,y,x+w-1,y+h-1,rr.choice([150,190,215]) if l else 14,2 if l and rr.random()<.12 else 0);R(x-2,y+h+1,x+w+1,y+h+1,120)
+                if l and rr.random()<.45:R(x+2,y+4,x+4,y+h-1,40);R(x+2,y+2,x+4,y+4,60)          # somebody stands there
+                elif l and rr.random()<.5:R(x,y,x+1,y+h-1,90);R(x+w-2,y,x+w-1,y+h-1,90)
+                if rr.random()<.18:R(x-1,y+h+2,x+w,y+h+4,70);[p.dot(x+k,y+h+1,150) for k in(0,2,5)]    # window boxes
+    house(-178,-92,-6,'flat',46);win(-170,6,6,2,on=.3,seed=5);win(-170,102,2,1,on=.5,seed=6);win(-114,102,2,1,on=1,seed=7)
+    room(-150,54,-108,94,130,(-122,72,.8));room(-142,106,-124,150,70,(-133,112,.9))
+    R(-128,80,-110,82,60);R(-126,82,-125,93,60);R(-112,82,-111,93,60);R(-124,70,-114,79,30);R(-123,71,-115,77,235);R(-120,79,-118,80,60);R(-148,84,-134,92,170);R(-148,80,-146,92,60);R(-146,62,-138,72,80);[R(-108-k*4,58,-106-k*4,64,[200,90,150][k]) for k in range(3)]   # Milo's room
+    word(R,-153,-4,'ROOMS',200);R(-146,-22,-124,-8,30);[R(x,-8,x,-5,60) for x in(-144,-126)];p.poly([(-148,-22),(-135,-30),(-122,-22)],40)
+    # depot: a long hall with a round window and a clock
+    p.poly([(-318,58),(-312,36),(-296,20),(-272,10),(-250,8),(-228,10),(-204,20),(-190,36),(-184,58)],38);p.line([(-318,58),(-312,36),(-296,20),(-272,10),(-250,8),(-228,10),(-204,20),(-190,36),(-184,58)],140)
+    R(-316,58,-186,G,56);[p.line([(-250,56),(-250+int(60*math.cos(q)),56-int(42*math.sin(q)))],110) for q in(.35,.8,1.2,1.57,1.94,2.34,2.8)];p.disc(-250,38,11,20);p.disc(-250,38,9,235);p.line([(-250,38),(-250,32)],20);p.line([(-250,38),(-246,40)],20)
+    for x in range(-312,-190,2):p.dot(x,60,120)
+    room(-306,76,-256,148,120,(-281,80,1.0));room(-246,76,-196,148,120,(-221,80,.95));word(R,-262,64,'DEPOT',235)
+    for x,y,w,h,c in((-302,132,12,16,90),(-289,138,10,10,160),(-302,120,10,11,140),(-276,128,14,20,70),(-240,136,10,12,150),(-229,130,12,18,80),(-214,140,12,8,170),(-229,122,9,7,120)):R(x,y,x+w,y+h,c);R(x,y,x+w,y,min(255,c+60));R(x+w//2,y,x+w//2,y+h,c//2)
+    [R(x,76,x,80,30) or R(x-4,81,x+4,82,30) or R(x-3,83,x+3,83,255) for x in(-281,-221)];R(-262,96,-257,110,215);[R(-261,98+k*3,-258,98+k*3,60) for k in range(4)]
+    # market under the railway
+    for i,(x,z0) in enumerate(((-398,0),(-370,0),(-342,0))):
+        R(x,112,x+1,G,90);R(x+22,112,x+23,G,90)
+        for k in range(6):R(x-2+k*5,102,x+2+k*5,112,[210,70][k%2]);R(x-2+k*5,112,x+1+k*5,114,[210,70][k%2])
+        R(x-1,132,x+24,G,60);R(x-1,131,x+24,131,170);[p.disc(x+3+k*4,129-(k%2),1,[200,150,230][(k+i)%3],1 if i==1 and k==2 else 0) for k in range(5)];R(x+11,114,x+12,117,30);R(x+9,117,x+14,119,250);R(x+3,140,x+10,150,110);R(x+13,138,x+20,150,80)
+    # ---- further right: a news stand, Sureguard, the hall of Codex, Ironhold
+    R(404,118,426,G,60);R(401,114,429,118,190);[R(406+k*5,122,409+k*5,128,[230,120,200,160][k]) for k in range(4)];R(406,131,424,140,200);word(R,407,133,'NEWS',30);R(404,142,426,142,130)
+    house(434,506,8,'flat',60);[ (R(440+i*16,16+j*22,452+i*16,30+j*22,random.choice([180,205,150]) if (i+j*3)%4!=1 else 20),R(446+i*16,16+j*22,446+i*16,30+j*22,50),R(442+i*16,24+j*22,444+i*16,30+j*22,60) if (i*2+j)%3==0 else 0) for i in range(4) for j in range(4)]
+    R(450,-24,490,4,30);[R(x,4,x+1,8,60) for x in(456,483)];p.poly([(457,-7),(459,-14),(464,-19),(470,-21),(476,-19),(481,-14),(483,-7)],150,2);R(470,-8,470,1,200);p.line([(470,2),(473,2),(474,0)],200);R(436,106,504,114,170);word(R,453,108,'SUREGUARD',30);R(462,118,478,G,200);R(470,118,470,G,60);R(440,118,456,146,120);R(484,118,500,146,120)
+    p.poly([(518,56),(572,30),(626,56)],90);p.line([(518,56),(572,30),(626,56)],210);p.disc(572,47,5,200);R(516,56,628,64,130);word(R,561,58,'CODEX',20);R(520,64,624,140,34)
+    for k in range(6):x=524+k*18;R(x,66,x+8,140,170);R(x+1,66,x+1,140,230);R(x+6,66,x+8,140,90);R(x-1,64,x+9,66,200);R(x-1,138,x+9,140,200)
+    R(562,88,582,140,16);R(564,90,580,140,150,2);R(572,90,572,140,30);[R(514-k*3,140+k*4,630+k*3,143+k*4,[170,140,110][k]) for k in range(3)]
+    house(646,720,-62,'flat',40);win(654,-52,5,7,dx=13,dy=20,w=8,h=12,on=.45,seed=9);R(664,-104,702,-66,20);R(666,-102,700,-68,165,1);R(672,-92,694,-72,250,1);[R(x,-98,x+4,-92,250,1) for x in(672,681,690)];R(680,-82,686,-72,120,1);[R(x,-66,x+1,-62,90) for x in(668,697)]
+    R(650,96,716,104,150,1);word(R,667,98,'IRONHOLD',250);R(668,110,698,G,14);R(670,112,682,150,60);R(684,112,696,150,60);[R(x,114,x+3,124,190,1) for x in(656,707)];R(652,126,664,146,90);R(702,126,714,146,90)
+    # trees and lamps out there
+    for x in(-88,-322,428,508,638):p.line([(x,G),(x,118)],70);[p.line([(x,132-q*5),(x+dx,122-q*6)],70) for q,dx in((0,6),(0,-6),(1,5),(1,-5),(2,3),(2,-3))]
+    for x in(-180,-330,512,634):R(x,112,x,G,70);R(x-3,110,x+3,111,70);R(x-2,112,x+2,113,250)
     # details on the walls and roofs: pipes, vents, wires, a pigeon or two
     R(12,60,13,G,105);[R(11,y,14,y+1,140) for y in(76,100,124)];R(214,84,215,G,40);[R(213,y,216,y+1,100) for y in(96,120,142)]
     R(262,58,274,65,60);R(262,58,274,58,150);[R(264+k*3,60,264+k*3,63,20) for k in range(4)];R(252,54,254,65,70);R(250,52,256,54,120)
@@ -149,14 +194,18 @@ def street(theo="lit",cafe="lit"):
     for x in(84,180,236,276):R(x,140,x,152,90);R(x-1,134,x+1,139,160);R(x,135,x,136,30)                                  # parking meters
     R(368,136,376,151,60);R(369,138,375,144,200);R(369,146,375,147,130)                                                  # newspapers
     R(284,100,284,152,60);R(281,92,287,106,40);R(283,94,285,95,150,1);R(283,98,285,99,60);R(283,102,285,103,60)
-    for x in range(-76,400,46):q.line([(x,154),(x-5,166)],70)
-    for x in range(-60,400,58):R(x,171,x+22,171,120)
+    for x in range(-396,716,46):q.line([(x,154),(x-5,166)],70)
+    for x in range(-390,700,58):R(x,171,x+22,171,120)
     R(150,164,164,165,70);R(152,163,162,163,40);R(-40,160,-30,160,150);R(110,168,128,168,90)
     # street lamp, agency sign, phone box, hydrant, wires
     R(92,112,92,152,70);R(89,110,95,111,70);R(90,112,94,113,250)
     R(214,60,214,61,120);R(213,62,226,78,170,1);R(216,68,223,75,250,1);[R(x,66,x+1,67,250,1) for x in(216,219,222)];R(219,72,220,75,90,1)
     R(288,124,299,152,40);R(290,127,297,148,190);R(293,132,295,139,20);R(288,121,299,124,60)
     R(6,145,10,152,170,1);R(5,147,11,148,170,1)
+    v,cv,zo=q.arrays();o=np.zeros((SH,SW,4),np.uint8);o[...,:3]=ink(v/255,zo.astype(int));o[...,3]=(cv>0)*255;return Image.fromarray(o)
+def cars():
+    """The two cars of the first day, cut out: they are towed away later."""
+    q=Pen();R=q.R
     def car(x,y,c,fl,z):
         m=lambda k:x+(k if fl>0 else 42-k)
         q.poly([(m(0),y-5),(m(0),y-11),(m(9),y-12),(m(13),y-19),(m(29),y-19),(m(33),y-12),(m(41),y-10),(m(42),y-4)],c,z)
@@ -164,7 +213,7 @@ def street(theo="lit",cafe="lit"):
         q.line([(m(13),y-19),(m(29),y-19)],min(255,c+90),z);q.line([(m(1),y-8),(m(41),y-8)],max(0,c-50),z);a,b=sorted((m(0),m(1)));R(a,y-10,b,y-8,220,1)
         for k in(9,32):q.disc(m(k),y-4,4,5);q.disc(m(k),y-4,1,110)
     car(16,170,95,1,0);car(56,173,190,-1,0)
-    v,cv,zo=q.arrays();o=np.zeros((SH,SW,4),np.uint8);o[...,:3]=ink(v/255,zo.astype(int));o[...,3]=(cv>0)*255;return Image.fromarray(o)
+    v,cv,zo=q.arrays();o=np.zeros((SH,SW,4),np.uint8);o[...,:3]=ink(v/255,zo.astype(int));o[...,3]=(cv>0)*255;return Image.fromarray(o).crop((412,272,502,296))
 def seal():
     n=30;yy,xx=np.mgrid[0:n,0:n];cx=14.5;a=np.arctan2(yy-cx,xx-cx);r=np.hypot(xx-cx,yy-cx);R0=12.6+.9*np.sin(a*5+1)+.6*np.sin(a*3)
     o=np.zeros((n,n,4),np.uint8);o[r<R0]=(168,18,36,255);o[(r<R0)&(r>R0-1.4)&((xx+yy)<28)]=(226,70,84,255);o[(r<R0)&(r>R0-1.5)&((xx+yy)>32)]=(98,8,22,255);o[np.abs(r-9)<.5]=(110,10,26,255)

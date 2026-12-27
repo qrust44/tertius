@@ -1,0 +1,11 @@
+// Who is who. acc is the Czech form after "na" (turn to somebody).
+const t = (en, cs) => ({ en, cs });
+export default {
+  iris: { name: 'Iris', acc: 'Iris', agency: 'Ironhold', role: t('runs the café downstairs', 'má dole kavárnu') },
+  theo: { name: 'Theo', acc: 'Thea', agency: 'Sureguard', role: t('lives next door, works with numbers', 'bydlí vedle, dělá s čísly') },
+  milo: { name: 'Milo', acc: 'Mila', agency: null, role: t('odd jobs, computers mostly', 'dělá, co se namane, hlavně počítače') },
+  dario: { name: 'Dario', acc: 'Daria', agency: 'Pennywatch', role: t('night shifts at the depot', 'chodí na noční do depa') },
+  rufus: { name: 'Rufus', acc: 'Rufuse', agency: 'Pennywatch', role: t('carpenter, has the workshop next door', 'truhlář, má vedle dílnu') },
+  abel: { name: 'Abel', acc: 'Abela', agency: null, role: t('carries crates at the market', 'nosí bedny na trhu') },
+  magnus: { name: 'Magnus', acc: 'Magnuse', agency: 'Ironhold', role: t('speaks for the agency', 'mluví za agenturu') },
+};

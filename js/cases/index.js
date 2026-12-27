@@ -1,0 +1,9 @@
+// The order in which the cases come to the desk.
+import coat from './coat.js';
+import parking from './parking.js';
+import kitchen from './kitchen.js';
+import television from './television.js';
+import nose from './nose.js';
+import courts from './courts.js';
+import door from './door.js';
+export default [coat, parking, kitchen, television, nose, courts, door];

@@ -34,7 +34,7 @@ function hiss(o = {}) {
 }
 
 /* ---- noises ---- */
-const VOICE = { iris: 235, theo: 150, magnus: 98, silas: 112, passer: 180, ironhold: 105, sureguard: 128 };
+const VOICE = { iris: 235, theo: 150, magnus: 98, silas: 112, dario: 132, rufus: 88, milo: 178, abel: 120 };
 const NOISES = {
   voice: (who) => { const f = (VOICE[who] || 150) * R(.9, 1.14); tone(f, { to: f * R(.86, 1.06), len: .085, vol: .11, type: 'triangle', cut: 900 }); },
   click: () => { hiss({ len: .03, vol: .25, f: 3200 }); tone(420, { to: 180, len: .035, vol: .05 }); },

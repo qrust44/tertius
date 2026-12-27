@@ -26,6 +26,6 @@ No framework, no build step, no tracking. The game is saved only in your browser
 
 ## Licence
 
-Code, texts and pictures: [MIT](LICENSE), © Hrot. Fonts: Newsreader and Bebas Neue (in the logo; the spare one uses Special Elite, Apache 2.0), SIL Open Font License (`fonts/`).
+Code, texts and pictures: [MIT](LICENSE), © Hrot. Fonts: Newsreader, Courier Prime and Bebas Neue (in the logo; the spare one uses Special Elite, Apache 2.0), SIL Open Font License (`fonts/`).
 
-Kód, texty a obrázky: [MIT](LICENSE), © Hrot. Písma Newsreader a Bebas Neue (v logu) mají licenci SIL OFL (`fonts/`).
+Kód, texty a obrázky: [MIT](LICENSE), © Hrot. Písma Newsreader, Courier Prime a Bebas Neue (v logu) mají licenci SIL OFL (`fonts/`).
