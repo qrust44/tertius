@@ -1,16 +1,16 @@
 """Portraits are numbers, not drawings: a head model, one lamp and a dither. Add a line to CH for a new face."""
 import numpy as np, math, random
 from PIL import Image, ImageDraw
-from lib import smin,ell,cap,sm,PA,dither
+from lib import smin,ell,cap,sm,ink
 # characters: numbers, not drawings
 CH={
-'iris':dict(),
-'theo':dict(jaw=.54,jawy=-.44,chin=.22,hair='side',nose=.075,skin=.95,glasses=1,coat='suit',brow=.036),
+'iris':dict(pin=1,hair='wave',jaw=.44,jawy=-.42,chin=.14,nose=.060,nosew=.85,cheek=.16,brow=.022,eye=1.12,lash=1,lips=.50,mane=.46),
+'theo':dict(pin=2,jaw=.54,jawy=-.44,chin=.20,hair='part',nose=.075,skin=.95,glasses=1,coat='suit',brow=.036),
 'dario':dict(jaw=.46,hair='short',skin=.50,nose=.085,nosew=1.35,coat='hood',brow=.034),
 'rufus':dict(jaw=.60,jawy=-.40,face=1.10,hair='bald',beard=1,skin=.86,nose=.10,coat='crew',brow=.044),
 'milo':dict(jaw=.40,jawy=-.46,chin=.13,hair='curl',skin=.92,nose=.055,coat='hood',brow=.024,eye=1.1),
 'silas':dict(jaw=.42,jawy=-.52,chin=.17,face=.96,hair='long',hat=1,skin=.74,nose=.085,coat='collar',brow=.040,cheek=.10,stub=1),
-'magnus':dict(jaw=.60,jawy=-.42,face=1.06,chin=.21,hair='bald',skin=.90,nose=.07,coat='suit',brow=.050,cheek=.15),
+'magnus':dict(tie=1,jaw=.60,jawy=-.42,face=1.06,chin=.21,hair='sides',skin=.90,nose=.07,coat='suit',brow=.050,cheek=.15),
 'vera':dict(jaw=.45,hair='bun',skin=.80,nose=.062,coat='suit',brow=.026,old=1),
 }
 EX={'calm':dict(),
@@ -35,11 +35,25 @@ def parts(p0,C,E):
     f=smin(f,cap(q,(0,-.56,.74),(.13,-.555,.67),.045,.02),.04)
     f=smin(f,ell(q,(.70*fw,-.02,-.02),(.08,.20,.13)),.04)
     f=smin(f,cap(p0,(0,-.6,-.12),(0,-1.5,-.2),.30*fw,.36),.12)
-    eye=ell(q,(.27,.10,.60),(.135,.085,.12));H=g('hair','bob')
+    ez=g('eye',1);eye=ell(q,(.27,.10,.60),(.135*ez,.085*ez,.12));H=g('hair','bob')
     x,yy=p[...,0],p[...,1]
     if H=='bob':
         h=ell(p,(0,.34,-.10),(.83,.86,.90));h=smin(h,cap(q,(.68,.2,-.12),(.70,-.62,.02),.24,.20),.2)
         h=np.maximum(h,-ell(p,(.05,-.12,.95),(.60,.70,.75)))+.012*np.sin(x*38+4*np.sin(yy*3))
+    elif H=='wave':   # parted on the left, falls in one wave to the jaw and turns in, tucked behind the near ear
+        h=ell(p,(.02,.44,-.12),(.82,.82,.88))
+        h=smin(h,ell(p,(-.74,.02,.02),(.25,.70,.44)),.12);h=smin(h,ell(p,(-.70,-.50,.10),(.25,.30,.34)),.12)
+        h=smin(h,ell(p,(.76,.02,.02),(.26,.72,.50)),.12);h=smin(h,ell(p,(.72,-.52,.12),(.27,.30,.36)),.12)
+        h=np.maximum(h,-ell(p,(-.02,-.14,1.0),(.62,.88,.74)))
+        h=smin(h,cap(p,(-.26,1.04,.40),(.40,.80,.64),.11,.17),.10);h=smin(h,cap(p,(.40,.80,.64),(.72,.16,.46),.17,.12),.10);h=smin(h,cap(p,(-.26,1.04,.40),(-.70,.36,.46),.12,.11),.10)
+        h=np.maximum(h,-(yy+.72+.05*np.sin(p[...,2]*5)))
+        gr=p[...,2]*13+2.6*np.sin(yy*2.4+.6)+x*2;h=h+.013*np.sin(gr)
+    elif H=='part':   # short sides, longer top combed over from a parting
+        h=ell(p,(0,.40,-.14),(.735,.80,.84));h=np.maximum(h,-ell(p,(0,-.10,.95),(.70,.88,.80)))
+        tp=cap(p,(-.34,.90,.34),(.40,.96,.26),.17,.24);tp=smin(tp,cap(p,(-.30,1.0,-.10),(.34,1.02,-.20),.20,.24),.16)
+        h=smin(h,tp,.08);h=np.maximum(h,-(yy+.12+.5*np.maximum(z*0+p[...,2],0)));h=h+.012*np.sin(p[...,2]*20+x*9)
+    elif H=='sides':   # what is left of it, cut close
+        h=ell(p,(0,.22,-.06),(.735*fw,.86,.86));h=np.maximum(h,yy-.52+.25*p[...,2]);h=np.maximum(h,-(yy+.16));h=np.maximum(h,p[...,2]-.16)
     elif H=='side':
         h=ell(p,(.04,.46,-.10),(.78,.74,.86));h=smin(h,ell(p,(.22,.98,.30),(.50,.20,.42)),.18)
         h=np.maximum(h,-ell(p,(-.02,-.10,.92),(.70,.88,.78)))+.010*np.sin(x*30+yy*22)
@@ -67,8 +81,10 @@ def parts(p0,C,E):
     else:k=smin(k,ell(p0,(0,-1.42,-.1),(.52,.20,.46)),.12)
     sh=ell(p0,(0,-2.0,.05),(.7,.75,.62)) if co in('collar','suit') else np.full(x.shape,9.)
     return f,h,k,eye,sh,q,p
-def render(w,h,cx,cy,sc,ch='iris',ex='calm'):
-    C=CH[ch];E=EX[ex];yy,xx=np.mgrid[0:h,0:w]
+def render(w,h,cx,cy,sc,ch='iris',ex='calm',pose=None):
+    C=CH[ch];E=dict(EX[ex]);
+    for k,v in (pose or {}).items():E[k]=E.get(k,0)+v if k in('turn','tilt','gx','gy') else v
+    yy,xx=np.mgrid[0:h,0:w]
     D=lambda p:np.minimum.reduce(parts(p,C,E)[:5])
     u=(xx-cx)/sc;v=-(yy-cy)/sc
     ro=np.stack([u,v,np.full_like(u,3.2)],-1);rd=np.array([0,0,-1.]);t=np.zeros((h,w))
@@ -81,24 +97,49 @@ def render(w,h,cx,cy,sc,ch='iris',ex='calm'):
         d=D(p+l*tt[...,None]);s=np.minimum(s,np.clip(9*d/tt,0,1));tt+=np.clip(d,.03,.2)
     rim=np.clip(n@np.array([.86,.35,-.25]),0,1)**1.5
     X=parts(p,C,E);m=np.argmin(np.stack(X[:5]),0);sk=C.get('skin',.95)
-    val=np.choose(m,[sk,.20,.50,1.,.95])*(dif*s*1.12*(3.4/dl)**1.1+.07)+rim*np.choose(m,[.30,.34,.42,0,.1])
-    q,pp=X[5],X[6];sx=np.where(pp[...,0]>0,-1,1)
+    val=np.choose(m,[sk,C.get('mane',.20),.50,1.,.95])*(dif*s*1.12*(3.4/dl)**1.1+.07)+rim*np.choose(m,[.34,.34,.42,0,.1])+np.choose(m,[.055,0,0,0,.03])
+    q,pp=X[5],X[6];hz=m==1;H=C.get('hair','bob')
+    if H in('wave','part'):
+        g=pp[...,2]*30+6*np.sin(pp[...,1]*2.6+.6)+pp[...,0]*(6 if H=='wave' else 16);st=.5+.5*np.sin(g+1.5*np.sin(g*.37))
+        band=np.exp(-((n[...,1]-.62)/.20)**2)+.7*np.exp(-((n[...,1]+.10)/.16)**2)*(H=='wave')
+        val[hz]=(val*(.62+.55*st)+.34*band*st**2*(dif*s*.8+.12))[hz]
+    elif H=='sides':val[hz]=val[hz]*.9
+    sx=np.where(pp[...,0]>0,-1,1)
     face=(m==0)&(pp[...,2]>.35)
     lidl=.145+E.get('lid',0);wh=(m==3);val[wh]=np.maximum(val[wh],.12)
     ir=wh&(np.hypot(q[...,0]-.27+sx*(E.get('gx',.05)),pp[...,1]-.095-E.get('gy',0))<.058);val[ir]=.02
     val[wh&(pp[...,1]>lidl)]=.08
+    ex=q[...,0]-.27+sx*(E.get('gx',.05));ey=pp[...,1]-.095-E.get('gy',0);val[wh&(np.hypot(pp[...,0]*0+ex*sx+.022,ey-.030)<.017)]=1.
+    if C.get('lash'):val[(m!=1)&(np.abs(pp[...,1]-lidl-.012-.10*(q[...,0]-.27))<.016)&(q[...,0]>.12)&(q[...,0]<.45)&(pp[...,2]>.2)]=.02
+    if E.get('blink'):val[wh]=.40*sk;val[wh&(np.abs(pp[...,1]-.065)<.022)]=.04
     k=(q[...,0]-.12)/.34;yb=.27+.10*(.27-q[...,0])+E.get('bi',0)*(1-k)+E.get('bo',0)*k
     val[face&(np.abs(pp[...,1]-yb)<C.get('brow',.032))&(k>0)&(k<1)]=.08
     mw=.19*E.get('mw',1);ml=pp[...,1]+.515-E.get('mc',.03)*q[...,0]/.19
     val[face&(np.abs(ml)<.018+E.get('mo',0)*np.clip(1-(q[...,0]/mw)**2,0,1))&(q[...,0]<mw)]=.04
+    if C.get('lips'):
+        w1=.17*E.get('mw',1);k2=np.clip(1-(q[...,0]/w1)**2,0,1);lp=face&(q[...,0]<w1)&(ml<.050*k2**.6)&(ml>-.075*k2**.8)&(np.abs(ml)>=.018+E.get('mo',0)*k2);val[lp]*=C['lips']
     if C.get('glasses'):
         r=np.maximum(np.abs(q[...,0]-.27)/1.15,np.abs(pp[...,1]-.09));val[(m<=3)&(m!=1)&(np.abs(r-.155)<.021)&(pp[...,2]>.3)]=.03
         val[(m==0)&(np.abs(pp[...,1]-.13)<.018)&(q[...,0]<.10)]=.03
     if C.get('stub'):val[face&(pp[...,1]<-.30)]*=.72
     if C.get('old'):
         for a,b in((.03,-.02),(.42,0)):val[face&(np.abs(pp[...,1]+a-.0-.4*(q[...,0]-.27)**2)<.012)&(q[...,0]>.18)&(q[...,0]<.40)]*=.55
-    return val,hit
-def bust(w,h,cx,cy,sc,ch,ex,pal=PA,bg=None):
-    yy,xx=np.mgrid[0:h,0:w]
-    v=np.clip(.40-np.hypot((xx-w*.12)/1.2,yy-h*.62)/(h*1.7),0,.4)*.75 if bg is None else bg
-    im=dither(v,pal);val,hit=render(w,h,cx,cy,sc,ch,ex);F=dither(np.clip(val,0,1.2)**.80,pal);im[hit]=F[hit];return Image.fromarray(im)
+    zone=np.zeros((h,w),int)
+    if C.get('ring'):val[(np.linalg.norm(q-np.array([.71,-.30,.02]),axis=-1)<.085)]=1.
+    p0x,p0y=p[...,0],p[...,1];
+    if C.get('pin'):   # whose client this is
+        z=(m==2)&(np.abs(p0x-.60)<.062)&(np.abs(p0y+1.44)<.075);zone[z]=C['pin'];val[z]=.72
+    if C.get('tie'):
+        ty=-p[...,1]-1.36;z=(m==4)&(ty>0)&(np.abs(p[...,0]-.02)<np.where(ty<.13,.10-.35*ty,.055+.10*(ty-.13)));zone[z]=1;val[z]=val[z]*.58+.10;val[z&(np.abs(ty-.14)<.022)]=.2
+    return val,hit,zone
+MOUTH=({},{'mo':.03,'mw':.85},{'mo':.075,'mw':.8},{'blink':1})
+SWAY=((-.05,-.012),(-.015,.0),(.02,.012),(.05,.0))
+FW,FH=140,132
+def frame(a):
+    who,mood,i=a;t,l=SWAY[i%4];pose=dict(turn=t,tilt=l,**MOUTH[i//4])
+    val,hit,zone=render(FW,FH,FW//2,62,42,who,mood,pose)
+    o=np.zeros((FH,FW,4),np.uint8);o[...,:3]=ink(np.clip(val,0,1.2)**.80,zone);o[...,3]=hit*255;return o
+def sheet(pool,who,mood):
+    """16 frames: four sways across, rows = mouth shut, half open, open, blink."""
+    f=pool.map(frame,[(who,mood,i) for i in range(16)])
+    return Image.fromarray(np.vstack([np.hstack(f[r*4:r*4+4]) for r in range(4)]))

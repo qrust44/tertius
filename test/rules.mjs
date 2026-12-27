@@ -39,7 +39,7 @@ while (stack.length) {
     for (const v of R.verdicts(s, cs)) {
       n++;
       const seed = SEEDS[(n + seen.size) % SEEDS.length], e = R.act({ ...s, seed }, { t: 'verdict', ...v }, cs); done(e);
-      if (e.result.why.points === 3) { defensible.add(v.share); const id = JSON.stringify(v); if (!byVerdict.has(id)) byVerdict.set(id, new Set()); byVerdict.get(id).add(e.result.events.includes('bastion-force')); }
+      if (e.result.why.points === 3) { defensible.add(v.share); const id = JSON.stringify(v); if (!byVerdict.has(id)) byVerdict.set(id, new Set()); byVerdict.get(id).add(e.result.events.includes('ironhold-force')); }
       finals.add(e.result.final);
     }
     assert.ok(n >= 80); continue;

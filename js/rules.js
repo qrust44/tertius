@@ -1,8 +1,8 @@
 // The rules of Tertius. No DOM, no Date, no Math.random: state in, new state out.
 // State is plain JSON, so saving is JSON.stringify and a test can walk every path.
 
-export const SAVE_VERSION = 1;
-const START = { money: 2000, trust: { aegis: 50, bastion: 50, people: 50 } };
+export const SAVE_VERSION = 2;
+const START = { money: 2000, trust: { sureguard: 50, ironhold: 50, people: 50 } };
 const clamp = (n) => Math.max(0, Math.min(100, n));
 const copy = (o) => JSON.parse(JSON.stringify(o));
 
@@ -69,9 +69,9 @@ const move = (s, who, by) => { s.trust[who] = clamp(s.trust[who] + by); };
 
 function decline(s, cs) {
   s.money -= cs.living;
-  const bastion = roll(s.seed, 'declined') < 0.5;
-  move(s, 'people', -8); move(s, 'aegis', -3); move(s, 'bastion', -3);
-  s.result = { declined: true, events: [bastion ? 'declined-force' : 'declined-libra'], theo: bastion ? 'guards' : 'dark', cafe: 'lit', income: 0, final: 0 };
+  const ironhold = roll(s.seed, 'declined') < 0.5;
+  move(s, 'people', -8); move(s, 'sureguard', -3); move(s, 'ironhold', -3);
+  s.result = { declined: true, events: [ironhold ? 'declined-force' : 'declined-libra'], theo: ironhold ? 'guards' : 'dark', cafe: 'lit', income: 0, final: 0 };
   s.phase = 'after';
 }
 
@@ -93,39 +93,39 @@ function settle(s, cs) {
 
   // 1. Whoever dislikes a badly reasoned ruling takes it to Codex, the third court.
   const pleased = award >= full * 0.8;
-  const appellant = why.points <= 1 ? (award > full / 2 ? 'aegis' : 'bastion') : null;
+  const appellant = why.points <= 1 ? (award > full / 2 ? 'sureguard' : 'ironhold') : null;
   let overturned = false;
   if (appellant) {
     overturned = why.points === 0 || roll(s.seed, 'codex') < 0.6;
-    ev.push(appellant === 'aegis' ? 'appeal-aegis' : 'appeal-bastion', overturned ? 'codex-overturns' : 'codex-upholds');
+    ev.push(appellant === 'sureguard' ? 'appeal-sureguard' : 'appeal-ironhold', overturned ? 'codex-overturns' : 'codex-upholds');
     if (overturned) { final = Math.round(cs.damages[1] / 2); move(s, 'people', -10); } else move(s, 'people', 4);
   }
 
-  // 2. Aegis pays what stands. Sometimes it pays and quietly drops the arbiter.
+  // 2. Sureguard pays what stands. Sometimes it pays and quietly drops the arbiter.
   if (final > 0) {
     ev.push(v.duty === 'parts' ? 'theo-parts' : 'theo-pays');
-    if (final === full) { theo = 'dark'; if (roll(s.seed, 'aegis-list') < 0.5) { ev.push('aegis-drops'); move(s, 'aegis', -14); } else move(s, 'aegis', -6); }
+    if (final === full) { theo = 'dark'; if (roll(s.seed, 'sureguard-list') < 0.5) { ev.push('sureguard-drops'); move(s, 'sureguard', -14); } else move(s, 'sureguard', -6); }
   } else ev.push('theo-free');
-  if (!overturned) move(s, 'aegis', award <= full / 2 ? 7 : -2);
+  if (!overturned) move(s, 'sureguard', award <= full / 2 ? 7 : -2);
 
-  // 3. Bastion accepts, grumbles, or collects the rest itself. A sound ruling lowers the odds of force. It never removes them.
-  if (final >= full * 0.8) { ev.push('bastion-content'); move(s, 'bastion', 8); }
+  // 3. Ironhold accepts, grumbles, or collects the rest itself. A sound ruling lowers the odds of force. It never removes them.
+  if (final >= full * 0.8) { ev.push('ironhold-content'); move(s, 'ironhold', 8); }
   else {
     const odds = 0.7 - 0.12 * why.points + (v.duty === 'van' ? 0.12 : 0) - (overturned || appellant ? 0.1 : 0);
     if (roll(s.seed, 'force') < odds) {
       const stand = roll(s.seed, 'stand') < 0.5;
-      ev.push('bastion-force', stand ? 'force-stands' : 'force-paid');
-      theo = 'guards'; move(s, 'bastion', -8); move(s, 'people', stand ? -2 : -8);
-    } else { ev.push('bastion-accepts'); move(s, 'bastion', -4); move(s, 'people', 6); }
+      ev.push('ironhold-force', stand ? 'force-stands' : 'force-paid');
+      theo = 'guards'; move(s, 'ironhold', -8); move(s, 'people', stand ? -2 : -8);
+    } else { ev.push('ironhold-accepts'); move(s, 'ironhold', -4); move(s, 'people', 6); }
   }
   if (final <= cs.damages[1] / 4) { cafe = 'dark'; ev.push('iris-closes'); }
-  if (v.duty === 'van') { ev.push('van-ignored'); move(s, 'people', 5); move(s, 'bastion', -5); }
+  if (v.duty === 'van') { ev.push('van-ignored'); move(s, 'people', 5); move(s, 'ironhold', -5); }
 
-  // 4. What was said to Bastion's man behind closed doors.
-  if (s.offer === 'later' && pleased) { ev.push('contract'); income += cs.advance; move(s, 'bastion', 6); }
-  if (s.offer === 'later' && roll(s.seed, 'leak') < (pleased ? 0.7 : 0.35)) { ev.push('leak'); move(s, 'aegis', -12); move(s, 'people', -12); }
-  if (s.offer === 'tell') { ev.push('told'); move(s, 'people', 8); move(s, 'aegis', 4); move(s, 'bastion', -6); }
-  if (s.offer === 'no') move(s, 'bastion', -2);
+  // 4. What was said to Ironhold's man behind closed doors.
+  if (s.offer === 'later' && pleased) { ev.push('contract'); income += cs.advance; move(s, 'ironhold', 6); }
+  if (s.offer === 'later' && roll(s.seed, 'leak') < (pleased ? 0.7 : 0.35)) { ev.push('leak'); move(s, 'sureguard', -12); move(s, 'people', -12); }
+  if (s.offer === 'tell') { ev.push('told'); move(s, 'people', 8); move(s, 'sureguard', 4); move(s, 'ironhold', -6); }
+  if (s.offer === 'no') move(s, 'ironhold', -2);
 
   // 5. Some of what really happened comes out later. Some never does.
   ev.push(s.bought ? 'truth-paint' : 'truth-recording');

@@ -2,11 +2,18 @@
 
 - **Název je vždy Tertius**, v obou jazycích.
 - **Žádná agitka.** Hra neříká, že společnost bez státu funguje, ani že nefunguje. Stejně dobrý verdikt musí někdy uspět a někdy selhat. Žádné razítko „správně“, žádný vítězný konec.
-- **Jména lidí, agentur a míst nejsou česká.** Jsou mezinárodní a stejná v obou jazycích: Theo, Iris, Dario, Rufus, Milo, Silas; agentury Aegis, Bastion, Pharos; arbitrážní domy Libra, Candor, Codex. Měna je smyšlená.
-- **Bez frameworku a bez sestavování.** `js/cases/*.js` jsou jen data (jeden soubor na případ, texty v obou jazycích), `js/rules.js` pravidla bez DOM, času a `Math.random`, `js/app.js` obrazovky, `js/scene.js` kreslení, `js/ui.js` texty rozhraní a verze.
-- **Vzhled: jedna lampa, tři vzdálenosti.** Ulice v řezu (mezi případy), tvář naproti přes stůl (výslech), ruce shora (spis a verdikt). Paleta Saze: `#0b0b0d #26262b #605e5b #a9a294 #f0e9d8`. Červená `#c2182b` jen pro pečeť, důležité stopy a „I“ v logu. Obrázky se zvětšují jen celočíselně, aby se nerozbil rastr. Písma Newsreader a Courier Prime, dlouhý text nikdy pixelovým písmem.
-- **Obrázky kreslí skript** `python3 tools/art/build.py`, ručně se neupravují. Nová tvář je řádek čísel v `CH` v `tools/art/portraits.py`.
-- **Před pushem `npm test`:** `test/rules.mjs` projde všechny stavy a verdikty, `test/browser.cjs` hru zahraje na počítači, notebooku a mobilu, myší i klávesnicí (`SHOTS=složka` uloží snímky).
+- **Jména lidí, agentur a míst nejsou česká.** Jsou mezinárodní a stejná v obou jazycích: Theo, Iris, Dario, Rufus, Milo, Silas; agentury Ironhold (červená, znak věže) a Sureguard (hnědá, znak deštníku); názvy agentur musí na první pohled znít jako firma, ne jako člověk; arbitrážní domy Libra, Candor, Codex. Měna je smyšlená.
+- **Bez frameworku a bez sestavování.** `js/cases/*.js` jsou jen data (jeden soubor na případ, texty v obou jazycích), `js/rules.js` pravidla bez DOM, času a `Math.random`, `js/app.js` obrazovky, `js/scene.js` kreslení a pohyb, `js/sound.js` hudba a zvuky, `js/ui.js` texty rozhraní a verze.
+- **Vzhled: jedna lampa, tři vzdálenosti.** Ulice v řezu (úvod a ráno po verdiktu), tvář naproti přes stůl (rozhovory), ruce shora (spis a verdikt). Paleta Saze: `#0b0b0d #26262b #605e5b #a9a294 #f0e9d8`. **Hra je hlavně černobílá.** S velkým odstupem druhá je červená `#c2182b` (pečeť, telefon, Ironhold, „I“ v logu), úplně poslední a jen v drobnostech hnědá (Sureguard, okno). Podíl barev hlídá test. Obrázky se zvětšují jen celočíselně. Písma Newsreader a Courier Prime, dlouhý text nikdy pixelovým písmem.
+- **Doba a místo:** 1990–2005, neurčité město, nejvíc podobné americkému, ale nepoznatelné.
+- **Obraz žije:** každá scéna se hýbe (`js/scene.js`, 12 snímků za sekundu, při omezeném pohybu v systému stojí). Rozhovory jsou v obraze v bublině u úst, odpovědi leží jako lístky na stole. Žádný postranní panel s rozhovorem.
+- **Úvod** vypráví případ beze slov: nabouraná auta, hádka, dvě dodávky, telefon, kolemjdoucí. Žádné bubliny a pod názvem žádný slogan ani věta o hře.
+- **Jen pro počítač.** Telefon a tablet bez myši dostane lístek „Tertius se hraje na počítači“ (`note4phones()` v `js/app.js`). Úzké okno na počítači hrát jde.
+- **Červená svíčka** prostupuje hrou, ale střídmě: je to „I“ v nápisu, hoří na stole a s každou otázkou kus shoří, vedle ní zbytek včerejší. Další nepřidávat.
+- **Agentury** nejsou nikdy jen slovo v textu: `signs()` v `js/app.js` jim všude dá barevný štítek se znakem.
+- **Zvuk** (`js/sound.js`) se počítá na místě, žádné nahrávky. Začne až po prvním kliknutí, hudba a zvuky se vypínají zvlášť.
+- **Obrázky kreslí skript** `python3 tools/art/build.py [people|scenes]`, ručně se neupravují. Nápis je v `tools/art/logo.py` (písmo Bebas Neue), věci na stole v `tools/art/things.py`, tváře jsou řádky čísel v `CH` v `tools/art/portraits.py`.
+- **Před pushem `npm test`:** `test/rules.mjs` projde všechny stavy a verdikty, `test/browser.cjs` hru zahraje ve třech velikostech okna myší i klávesnicí, změří zvuky a ověří hru bez internetu (`SHOTS=složka` uloží snímky, `node test/browser.cjs desktop` pustí jednu část: sound, desktop, laptop, small, phone).
 - Při změně souborů zvednout verzi ve `version.json`, `package.json`, `js/ui.js` a `sw.js` (test hlídá, že sedí). Nový soubor patří do `CORE` v `sw.js`.
 - Text nesmí hráči ani hráčce přisoudit rod.
 

@@ -1,8 +1,8 @@
 // Words of the interface. English first, Czech second.
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 export const T = {
-  tagline: ['A verdict nobody has to obey.', 'Verdikt, který nikdo nemusí poslechnout.'],
-  start: ['Open the office', 'Otevřít kancelář'], cont: ['Continue', 'Pokračovat'], again: ['Start over', 'Začít znovu'],
+  pcOnly: ['Tertius is played on a computer.', 'Tertius se hraje na počítači.'], pcWhy: ['Papers, faces and evidence need more room than a phone has. Open this address on a computer:', 'Papíry, tváře a důkazy potřebují víc místa, než má telefon. Otevři si tuhle adresu na počítači:'],
+  start: ['Pick up the phone', 'Zvednout telefon'], resume: ['Back to the case', 'Zpátky k případu'], music: ['Music', 'Hudba'], sound: ['Sounds', 'Zvuky'], on: ['on', 'zapnutá'], off: ['off', 'vypnutá'], on2: ['on', 'zapnuté'], off2: ['off', 'vypnuté'], cont: ['Continue', 'Pokračovat'], again: ['Start over', 'Začít znovu'],
   day: ['Day 1', 'Den 1'], money: ['You have', 'Máš'], marks: ['marks', 'marek'], menu: ['Menu', 'Nabídka'], close: ['Close', 'Zavřít'], lang: ['Language', 'Jazyk'], home: ['Title screen', 'Úvodní obrazovka'],
   accept: ['Take the case', 'Vzít případ'], decline: ['Turn the case down', 'Odmítnout případ'],
   declineAsk: ['Turn this case down? They will settle it some other way.', 'Opravdu případ odmítnout? Vyřeší si to jinak.'],
@@ -11,7 +11,7 @@ export const T = {
   picked: ['Marked. Now the second place.', 'Označeno. Teď druhé místo.'], found: ['Contradiction', 'Rozpor'], buy: ['Buy the recording for 600', 'Koupit záznam za 600'],
   toHearing: ['Question them', 'Vyslechnout strany'], toFile: ['Back to the file', 'Zpátky ke spisu'], hearing: ['Hearing', 'Výslech'],
   left: ['Questions left: {n}', 'Zbývá otázek: {n}'], noneLeft: ['They have had enough of questions. It’s your turn.', 'Víc otázek už nesnesou. Řada je na tobě.'],
-  youIris: ['You ask Iris:', 'Ptáš se Iris:'], youTheo: ['You ask Theo:', 'Ptáš se Thea:'], said: ['What has been said', 'Co už zaznělo'], end: ['Close the hearing', 'Ukončit výslech'], listening: ['She is waiting for your question.', 'Čeká na tvou otázku.'],
+  you: ['You:', 'Ty:'], turnIris: ['Turn to Iris', 'Obrátit se na Iris'], turnTheo: ['Turn to Theo', 'Obrátit se na Thea'], nextLetter: ['Next letter', 'Další dopis'], sum: ['What is left of it', 'Co po tom zůstalo'], said: ['What has been said', 'Co už zaznělo'], end: ['Close the hearing', 'Ukončit výslech'], listenIris: ['Go on, ask.', 'Tak se ptejte.'], listenTheo: ['What do you want to know?', 'Co chcete vědět?'],
   offer: ['A word in private', 'Mezi čtyřma očima'],
   verdict: ['The verdict', 'Verdikt'], vShare: ['Blame, Theo:Iris', 'Vina Theo:Iris'], vDamage: ['Damage you recognise', 'Uznaná škoda'], vFull: ['the whole bill', 'celý účet'], vCut: ['the crash only, without the rear door', 'jen náraz, bez zadních dveří'],
   vDuty: ['What has to be done', 'Co se má stát'], vReason: ['Main reason. People will remember it.', 'Hlavní důvod. Lidé si ho budou pamatovat.'], vSum: ['Theo pays {n} marks.', 'Theo zaplatí {n} marek.'], vZero: ['Theo pays nothing.', 'Theo neplatí nic.'],
@@ -21,13 +21,13 @@ export const T = {
   lawNone: ['None. You turned the case down and somebody else decided.', 'Žádné. Případ zůstal bez tebe a rozhodl někdo jiný.'],
   trust: ['Who trusts you', 'Kdo ti věří'], people: ['People on the street', 'Lidé z ulice'], up: ['more than yesterday', 'víc než včera'], down: ['less than yesterday', 'míň než včera'], same: ['the same as yesterday', 'stejně jako včera'],
   purse: ['Money', 'Peníze'], pFee: ['Fee and advances', 'Odměna a zálohy'], pRec: ['Recording', 'Záznam z kamery'], pLiving: ['Rent and food', 'Nájem a jídlo'], pNow: ['You have', 'Zbývá ti'],
-  retry: ['Judge it again', 'Rozsoudit to znovu'], proto: ['This is a prototype with one case. The other cases, sound and endings come later.', 'Tohle je prototyp s jedním případem. Další případy, zvuk a konce přijdou později.'],
+  retry: ['Judge it again', 'Rozsoudit to znovu'], proto: ['This is a prototype with one case. The other cases and endings come later.', 'Tohle je prototyp s jedním případem. Další případy a konce přijdou později.'],
   made: ['Made by', 'Vytvořili'], and: ['and Claude', 'a Claude'], support: ['Support me', 'Podpoř mě'], version: ['Version', 'Verze'], dev: ['In development', 'Ve vývoji'], code: ['Code on GitHub', 'Kód na GitHubu'],
   sIntro: ['Tertius is free, without ads or a subscription, and it stays that way. If you enjoy it, you can chip in. Thank you!', 'Tertius je zdarma, bez reklam a předplatného, a tak to i zůstane. Jestli tě baví, můžeš přispět. Díky!'],
   sCoffee: ['A one-off tip by card, in a couple of clicks.', 'Jednorázové spropitné kartou, na pár kliknutí.'], sCoffeeB: ['☕ Buy me a coffee', '☕ Kup mi kafe'],
   sLibera: ['Pay by card. Liberapay is open source and takes no cut of its own.', 'Platba kartou. Liberapay je open source a nebere si vlastní provizi.'], sLiberaB: ['♥ Donate', '♥ Přispět'],
   sBtc: ['On-chain, native SegWit address.', 'Přímo na blockchainu (on-chain), nativní SegWit adresa.'], sLn: ['A reusable Lightning offer. Fast and cheap.', 'Opakovaně použitelná platební nabídka (offer) přes Lightning. Rychlé a levné.'],
   sXmr: ['Private by default: amounts and addresses stay hidden.', 'Soukromé už z principu: částky i adresy zůstanou skryté.'], copy: ['Copy', 'Kopírovat'], copied: ['Copied', 'Zkopírováno'],
-  scTitle: ['A street at night in section, rain. The arbiter’s office is lit upstairs.', 'Noční ulice v řezu, prší. V patře svítí kancelář rozhodce.'], scDesk: ['The desk from above. Theo’s hands lie still, Iris’s fingers are clenched.', 'Stůl shora. Theovy ruce leží klidně, Irisiny prsty jsou skrčené.'], scLamp: ['{n} across the desk, half of the face in lamplight.', '{n} naproti přes stůl, půl tváře ve světle lampy.'],
-  scGuards: ['The street in the morning rain. Two Bastion people stand at Theo’s door.', 'Ulice v ranním dešti. U Theových dveří stojí dva lidé z Bastionu.'],
+  scTitle: ['A rainy street at night. Two people argue over two crashed cars, vans of two agencies arrive. The arbiter’s office is lit upstairs.', 'Noční ulice v dešti. Dva lidé se hádají u nabouraných aut, přijíždějí dodávky dvou agentur. V patře svítí kancelář rozhodce.'], scAfter: ['The street the next morning.', 'Ulice druhý den ráno.'], scDesk: ['The desk from above. Theo’s hands lie still, Iris’s fingers are clenched.', 'Stůl shora. Theovy ruce leží klidně, Irisiny prsty jsou skrčené.'], scLamp: ['{n} across the desk, half of the face in lamplight.', '{n} naproti přes stůl, půl tváře ve světle lampy.'],
+  scGuards: ['The street in the morning rain. Two Ironhold people stand at Theo’s door.', 'Ulice v ranním dešti. U Theových dveří stojí dva lidé z Ironholdu.'],
 };

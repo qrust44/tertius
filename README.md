@@ -6,6 +6,8 @@ Krátká pixelartová hra v prohlížeči o soukromém rozhodci ve společnosti 
 
 In development / Ve vývoji: https://tertius.hrot.org
 
+For computers only, phones get a note. / Jen pro počítač, telefon ukáže lístek.
+
 ## Run it / Spuštění
 
 ```bash
@@ -18,10 +20,12 @@ Tests / testy (Node and Playwright):
 npm test
 ```
 
+Pictures are drawn by scripts in `tools/art`, music and sounds are synthesised in the browser. / Obrázky kreslí skripty v `tools/art`, hudbu a zvuky počítá prohlížeč.
+
 No framework, no build step, no tracking. The game is saved only in your browser. / Bez frameworku, sestavování a sledování. Hra se ukládá jen v prohlížeči.
 
 ## Licence
 
-Code, texts and pictures: [MIT](LICENSE), © Hrot. Fonts: Newsreader and Courier Prime, SIL Open Font License (`fonts/`).
+Code, texts and pictures: [MIT](LICENSE), © Hrot. Fonts: Newsreader, Courier Prime and Bebas Neue (in the logo), SIL Open Font License (`fonts/`).
 
-Kód, texty a obrázky: [MIT](LICENSE), © Hrot. Písma Newsreader a Courier Prime mají licenci SIL OFL (`fonts/`).
+Kód, texty a obrázky: [MIT](LICENSE), © Hrot. Písma Newsreader, Courier Prime a Bebas Neue (v logu) mají licenci SIL OFL (`fonts/`).
