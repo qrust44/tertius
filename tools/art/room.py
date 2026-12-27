@@ -72,6 +72,8 @@ def back(how=''):
                 for y in range(sy-h+6,sy-h+6+random.randint(4,8),2):r.a[y,x+1+random.randint(0,1):e]=g
             x+=w
         r.box(250,sy,W-1,sy+3,.55,17)
+    # your own door, standing open a little
+    r.box(0,10,20,H-1,.30,3);r.box(0,14,17,H-1,.42,7);r.box(0,24,11,62,.34,5);r.box(0,72,11,108,.34,5);r.box(21,8,28,H-1,.66,9);r.box(0,8,28,14,.66,9);r.disc(14,84,2,1.05,12)
     # radio
     r.box(301,48,331,67,.36,13);r.box(303,50,329,65,.28,13,0)
     for cx in(309,323):r.disc(cx,59,6,.55,14,2);r.disc(cx,59,3,.14,13)

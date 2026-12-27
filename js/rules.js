@@ -2,7 +2,7 @@
 // State is plain JSON, so saving is JSON.stringify and a test can walk every path.
 // `cases` is the ordered list from js/cases/index.js; state.n says which of them lies on the desk.
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const WHO = ['sureguard', 'ironhold', 'pennywatch', 'people'];
 export const LIVING = 2100;   // rent and food, paid at the end of a day
 const PHASES = ['arrival', 'file', 'hearing', 'offer', 'verdict', 'explain', 'after', 'end'];
@@ -120,7 +120,7 @@ function finish(s, cases, how, explained) {
 
 /** What stands in the office because of earlier verdicts. clips is the number of cuttings on the wall. */
 export function office(s) {
-  const f = s.flags, things = { box: f.bound, threat: f.threat, plate: f.rufusFixed || f.rufusFree, apples: f.abelPaid, coffee: f.irisThanks, thread: f.coatDario, poor: s.money < 1200 && s.n > 0 };
+  const f = s.flags, things = { box: f.bound, threat: f.threat, plate: f.rufusFixed || f.rufusFree, apples: f.abelPaid, coffee: f.irisThanks, thread: f.coatDario, jam: f.treeStays, poor: s.money < 1200 && s.n > 0 };
   return { things: Object.keys(things).filter((k) => things[k]), clips: s.log.length };
 }
 /** The reason that was used most often, or undefined. */
@@ -132,14 +132,14 @@ function streetEnd(s) {
   const f = s.flags;
   if ([f.rufusBroke, f.theoOut, f.abelAlone].filter(Boolean).length >= 2) return 'gone';
   if (f.darioListed) return 'names';
-  if ((habit(s)?.times || 0) >= 3 && s.trust.people >= 45) return 'law';
+  if ((habit(s)?.times || 0) >= 5 && s.trust.people >= 45) return 'law';
   return s.trust.people >= 62 ? 'tables' : 'quarrel';
 }
-function powerEnd(s) { const f = s.flags; return f.racket ? 'tax' : f.boycott ? 'boycott' : f.ruleSigned ? 'bell' : f.courtLibra ? 'libra' : f.ironPaid ? 'paid' : 'same'; }
+function powerEnd(s) { const f = s.flags; return f.racket ? 'tax' : f.boycott ? 'boycott' : f.pact ? 'same' : f.ruleSigned ? 'bell' : f.courtLibra ? 'libra' : f.ironPaid ? 'paid' : 'same'; }
 
 /** How the arbiter ends up. None of them is marked as winning. */
 export function ending(s) {
-  if (s.log.filter((l) => l.declined).length >= 4) return 'away';
+  if (s.log.filter((l) => l.declined).length >= 6) return 'away';
   if (s.trust.people < 32) return 'empty';
   if (s.flags.bound && s.trust.ironhold >= 45) return 'house';
   if (s.money < 0) return 'broke';

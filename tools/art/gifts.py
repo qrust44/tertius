@@ -2,7 +2,7 @@
 import numpy as np
 from PIL import Image
 from lib import ell,cap,ink
-from things import V,box,cyl,turn,torus,at,shoot,keys,ruler,crowbar
+from things import V,box,cyl,turn,torus,at,shoot,keys,ruler,crowbar,floppies,tableleg,rope,shells,wire,jam
 from room import back
 
 # ---- presents (and the opposite) on the desk of the office, seen from the chair
@@ -38,7 +38,7 @@ def apples(p):
     for i,(u,v) in enumerate(((-.6,-.25),(-.15,-.3),(.32,-.25),(.68,-.1),(-.62,.22),(-.2,.2),(.24,.24),(.62,.28),(.0,-.02),(-.4,.0),(.42,.02))):h=.62+.12*(i>7);o.append((np.minimum(ell(q,(u,h,v),(.22,.20,.22)),cap(q,(u,h+.16,v),(u+.05,h+.28,v),.018,.018)),(.62,.9,.75,.55)[i%4],int(i in(2,8))))
     return o
 # name: (thing, width, height, centre x, ground y, scale, pitch)
-GIFTS={"box":(redbox,56,50,26,39,24,.30),"brick":(brick,56,34,28,22,21,.42),"coffee":(coffee,40,44,20,35,22,.26),"thread":(spool,48,32,16,24,17,.36),"plate":(plate,56,28,28,20,20,.24),"apples":(apples,56,44,27,32,22,.36)}
+GIFTS={"box":(redbox,56,50,26,39,24,.30),"brick":(brick,56,34,28,22,21,.42),"coffee":(coffee,40,44,20,35,22,.26),"thread":(spool,48,32,16,24,17,.36),"plate":(plate,56,28,28,20,20,.24),"apples":(apples,56,44,27,32,22,.36),"jam":(jam,56,44,24,34,24,.30)}
 def frames(d,w,h):
     o=Image.new("RGBA",(w*len(d),h),(0,0,0,0))
     for i,(f,a,b,cx,cy,sc,pi) in enumerate(d.values()):o.paste(shoot(f,a,b,cx,cy,sc,pi,light=(-3.0,2.8,1.4)),(i*w,h-b))
@@ -75,7 +75,20 @@ def envelope(p):
     return[(box(q,(0,.05,0),(.95,.045,.58),.02),np.where(s,.9,np.where(f,.35,1.1)),np.where(s,1,0))]
 def carkeys(p):return keys(p*V(.8,.8,.8))
 def rule(p):return ruler(p)
-PROPS={"tea":(tea,56,40,28,31,24,.30),"bill":(sheet,56,40,28,24,22,.46),"keys":(carkeys,56,40,30,26,18,.46),"doorlet":(doorlet,56,40,28,28,21,.34),"rule":(rule,56,40,28,24,20,.44),"remote":(zapper,56,40,28,25,20,.42),"money":(coins,56,40,25,26,21,.40),"tome":(tome,56,40,28,26,21,.42),"lock":(lockset,56,40,28,26,22,.40),"envelope":(envelope,56,40,28,24,22,.44)}
+def sprig(p):
+    """A cut branch with buds on it."""
+    q=turn(p,.3);o=[(cap(q,(-1.05,.10,.1),(.9,.18,-.05),.075,.045),.5,0)]
+    for a,b,c in((-.4,-.15,-.55),(.05,.55,.5),(.4,.85,-.5)):o.append((cap(q,(a,.13,.05),(b,.22,c),.045,.025),.5,0));o.append((ell(q,(b,.27,c),(.085,.09,.085)),1.25,0));o.append((ell(q,((a+b)/2,.24,c/2),(.075,.08,.075)),1.25,0))
+    return o+[(ell(q,(.95,.24,-.05),(.10,.10,.10)),1.1,1)]
+def sticker(p):
+    """Two hundred marks a month: a red tower the size of a palm."""
+    q=turn(p,.2);x,z=q[...,0],q[...,2];t=(np.abs(x)<.42)&(z>-.42)&(z<.52)&~((z<-.18)&(np.abs(np.abs(x)-.20)<.075))&~((np.abs(x)<.11)&(z>.18));c=np.hypot(x,z)<.80
+    return[(np.maximum(cyl(q,(0,.04,0),.88,.03,.01)-.05*np.clip(x-.3,0,1)**2,-9.),np.where(c,np.where(t,1.1,.9),1.1),np.where(c&~t,1,0)),(box(turn(p,-.15),(.15,.012,.1),(1.05,.012,.85),.0),.6,0)]
+def notepad(p):
+    q=turn(p,.25);x,y,z=q[...,0],q[...,1],q[...,2];ln=(np.abs(np.mod(z,.2)-.1)<.035)&(np.abs(x)<.5-.25*(np.floor(z*5)%2==0))&(np.abs(z)<.62);o=[(box(q,(0,.08,.05),(.70,.07,.90),.02),np.where(ln,.12,1.1),0),(cap(q,(.95,.08,-.5),(1.15,.08,.55),.05,.03),.9,1)]
+    for i in range(7):o.append((torus(q[...,[1,0,2]],(.10,-.54+.18*i,-.86),.09,.025),.7,0))
+    return o
+PROPS={"tea":(tea,56,40,28,31,24,.30),"bill":(sheet,56,40,28,24,22,.46),"keys":(carkeys,56,40,30,26,18,.46),"doorlet":(doorlet,56,40,28,28,21,.34),"rule":(rule,56,40,28,24,20,.44),"remote":(zapper,56,40,28,25,20,.42),"money":(coins,56,40,25,26,21,.40),"tome":(tome,56,40,28,26,21,.42),"lock":(lockset,56,40,28,26,22,.40),"envelope":(envelope,56,40,28,24,22,.44),"floppy":(floppies,56,40,28,25,20,.52),"leg":(tableleg,56,40,29,25,18,.40),"rope":(rope,56,40,23,25,20,.42),"shell":(shells,56,40,28,26,24,.40),"pad":(notepad,56,40,26,25,20,.50),"branch":(sprig,56,40,28,27,20,.44),"jam":(jam,56,40,24,31,24,.30),"sticker":(sticker,56,40,28,24,22,.55)}
 props=lambda:frames(PROPS,56,40)
 
 # ---- the walls: the office as it is and as it could be; only the part that differs is kept
@@ -83,10 +96,10 @@ SHELVES=(250,4,400,104);PANE=(39,7,130,106)
 def wall(how):
     x0,y0,x1,y1=SHELVES if how=="poor" else PANE;return back(how).crop((x0,y0,x1,y1))
 def clips():
-    """Cuttings from Street News, pinned to the wall one after another: seven of them side by side."""
-    w,h=20,26;o=Image.new("RGBA",(w*7,h),(0,0,0,0));rng=np.random.RandomState(9)
-    for i in range(7):
-        a=np.zeros((h,w,4),np.uint8);W,H=[(15,19),(12,22),(16,15),(13,18),(15,20),(12,17),(16,21)][i];x,y=(w-W)//2,2;v=np.full((h,w),.70)
+    """Cuttings from Street News, pinned to the wall one after another: fourteen of them side by side."""
+    w,h=20,26;o=Image.new("RGBA",(w*14,h),(0,0,0,0));rng=np.random.RandomState(9)
+    for i in range(14):
+        a=np.zeros((h,w,4),np.uint8);W,H=[(15,19),(12,22),(16,15),(13,18),(15,20),(12,17),(16,21),(14,16),(13,21),(16,18),(12,15),(15,22),(16,17),(14,20)][i];x,y=(w-W)//2,2;v=np.full((h,w),.70)
         for r in range(y+3,y+H-1):
             if (r-y)%2:v[r,x+2:x+W-2-rng.randint(0,4)]=.36
         v[y+2:y+4,x+2:x+W-2]=.12

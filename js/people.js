@@ -7,5 +7,8 @@ export default {
   dario: { name: 'Dario', acc: 'Daria', agency: 'Pennywatch', role: t('night shifts at the depot', 'chodí na noční do depa') },
   rufus: { name: 'Rufus', acc: 'Rufuse', agency: 'Pennywatch', role: t('carpenter, has the workshop next door', 'truhlář, má vedle dílnu') },
   abel: { name: 'Abel', acc: 'Abela', agency: null, role: t('carries crates at the market', 'nosí bedny na trhu') },
+  nora: { name: 'Nora', acc: 'Noru', agency: 'Sureguard', role: t('runs the hotel', 'vede hotel') },
+  otis: { name: 'Otis', acc: 'Otise', agency: null, role: t('lives alone by the river', 'žije sám u řeky') },
+  vera: { name: 'Vera', acc: 'Veru', agency: null, role: t('judges at Candor', 'soudí v Candoru') },
   magnus: { name: 'Magnus', acc: 'Magnuse', agency: 'Ironhold', role: t('speaks for the agency', 'mluví za agenturu') },
 };

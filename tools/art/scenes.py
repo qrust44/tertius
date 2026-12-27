@@ -290,7 +290,7 @@ def cars():
 W1,H1=86,32
 def boards():
     """One picture under another. The first eight take turns, the others only come up when the city has a reason."""
-    names="sureguard coffee ironhold cinema penny radio free taxi tolet glass door libra list snow".split();o=Image.new('RGB',(W1,H1*len(names)))
+    names="sureguard coffee ironhold cinema penny radio free taxi tolet glass door libra list snow peace books".split();o=Image.new('RGB',(W1,H1*len(names)))
     for n,name in enumerate(names):
         p=Pen();X,Y=-OX,-OY;R=lambda a,b,c,d,v,z=0:p.R(a+X,b+Y,c+X,d+Y,v,z);D=lambda a,b,q,v,z=0:p.disc(a+X,b+Y,q,v,z);L=lambda q,v,z=0:p.line([(a+X,b+Y) for a,b in q],v,z);P=lambda q,v,z=0:p.poly([(a+X,b+Y) for a,b in q],v,z);T=lambda x,y,w,c=0,z=0,k=1:word(p,x+X,y+Y,w,c,z,False,k)
         dark=name in("cinema","radio","list","glass");R(0,0,85,31,0 if dark else 255)
@@ -308,6 +308,8 @@ def boards():
         if name=="libra":L([(18,5),(18,27)],0);L([(7,8),(29,8)],0);[L([(x,8),(x-4,17)],0) or L([(x,8),(x+4,17)],0) or R(x-5,17,x+5,18,0) for x in(8,28)];R(12,27,24,28,0);T(40,6,"LIBRA",0,0,2);T(40,21,"SETTLED",128)
         if name=="list":D(18,11,6,191);P([(6,29),(9,20),(27,20),(30,29)],191);R(15,18,21,21,191);T(40,7,"DO YOU",255);T(40,15,"KNOW",255);T(40,23,"THIS MAN",250,1)
         if name=="snow":[L([(18,16),(18+int(11*math.cos(q)),16+int(11*math.sin(q)))],0) or D(18+int(11*math.cos(q)),16+int(11*math.sin(q)),1,128) for q in[k*math.pi/3 for k in range(6)]];T(38,9,"WARM",0);T(56,9,"COATS",0);T(38,18,"THIRD",128);T(60,18,"STREET",128)
+        if name=="peace":R(6,4,28,28,170,1);[R(x,4,x+4,9,255) for x in(11,19)];R(13,17,21,28,255);D(17,22,2,0);T(34,6,"PEACE",0,0,2);T(36,21,"200",170,1);T(52,21,"A",0);T(58,21,"MONTH",0)
+        if name=="books":[R(5+k*6,4+(k*5)%7,9+k*6,27,[0,128,64,191,0][k%5]) for k in range(5)];R(4,28,36,29,0);T(40,5,"NOTHING",0);T(40,13,"IS EVER",128);T(40,21,"CLOSED",170,1)
         v,cv,zo=p.arrays();a=ink(v/255,zo.astype(int))
         for x,y,k,c,z in p.words:
             x-=X;y-=Y;a[max(0,y):y+k,max(0,x):x+k]=RAMPS[z][c]

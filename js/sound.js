@@ -34,7 +34,7 @@ function hiss(o = {}) {
 }
 
 /* ---- noises ---- */
-const VOICE = { iris: 235, theo: 150, magnus: 98, silas: 112, dario: 132, rufus: 88, milo: 178, abel: 120 };
+const VOICE = { iris: 235, theo: 150, magnus: 98, silas: 112, dario: 132, rufus: 88, milo: 178, abel: 120, nora: 205, vera: 192, otis: 92 };
 const NOISES = {
   voice: (who) => { const f = (VOICE[who] || 150) * R(.9, 1.14); tone(f, { to: f * R(.86, 1.06), len: .085, vol: .11, type: 'triangle', cut: 900 }); },
   click: () => { hiss({ len: .03, vol: .25, f: 3200 }); tone(420, { to: 180, len: .035, vol: .05 }); },
@@ -50,11 +50,16 @@ const NOISES = {
   pickup: () => { hiss({ len: .05, vol: .5, f: 1500 }); tone(180, { to: 90, len: .06, vol: .3 }); tone(350, { at: .12, len: .5, vol: .04, attack: .02 }); tone(440, { at: .12, len: .5, vol: .04, attack: .02 }); },
   train: () => { hiss({ len: 9, attack: 4, vol: .32, f: 160, to: 110, q: .7 }); for (let i = 0; i < 16; i++) { const v = .13 * Math.sin((i + 1) / 17 * Math.PI); for (const j of [0, .13]) hiss({ at: 1 + i * .5 + j, len: .07, vol: v, f: 420 }); } },
   thunder: () => { hiss({ at: .9, len: 4.5, attack: .35, vol: .9, f: 130, to: 50, type: 'lowpass' }); hiss({ at: 1.5, len: 3, attack: .5, vol: .5, f: 90, type: 'lowpass' }); },
+  // what an old house does at night: nothing loud, nothing sudden
+  creak: () => { for (let i = 0; i < 7; i++) hiss({ at: i * .09 + R(0, .05), len: .05, vol: .14 + i * .02, f: 300 + i * 34, q: 14 }); },
+  sag: () => { tone(98, { to: 82, len: 1.5, attack: .3, vol: .09, type: 'sawtooth', cut: 240 }); tone(49, { len: 1.8, attack: .3, vol: .12 }); },
+  horn: () => { for (const [at, len] of [[0, 2.4], [3.4, 3.6]]) { tone(87, { at, len, attack: .7, vol: .07, type: 'triangle', cut: 260 }); tone(92.5, { at, len, attack: .9, vol: .045, type: 'triangle', cut: 220 }); } },
+  hush: () => { rainGain.gain.cancelScheduledValues(ac.currentTime); rainGain.gain.setTargetAtTime(0, ac.currentTime, .09); tone(55, { len: 2.4, attack: .5, vol: .16 }); setTimeout(() => weather(want.rain, want.inside), 1500); },
   van: () => { hiss({ len: 2, attack: .9, vol: .3, f: 180, to: 300, q: 1.2 }); tone(48, { to: 70, len: 1.8, attack: .7, vol: .16, type: 'sawtooth', cut: 260 }); hiss({ at: 1.5, len: .35, vol: .06, f: 2600, to: 1900, q: 9 }); },
 };
 export function sfx(name, arg) { if (!ac || off.sound || ac.state !== 'running') return; NOISES[name]?.(arg); }
 
-/* ---- music: a dozen short pieces, all in the same few keys. Every screen has a mood; a piece plays through, then there is only rain for a while, then another one. ---- */
+/* ---- music: fourteen short pieces, all in the same few keys. Every screen has a mood; a piece plays through, then there is only rain for a while, then another one. ---- */
 /** bpm, beats in a bar, chords (bass first), top (notes to improvise with), lead and back (instruments), feel (how the bar is played), bars (how long the piece is). */
 const SONGS = {
   lamp: { bpm: 54, chords: [[38, 53, 57, 60, 64], [34, 50, 53, 57, 60], [31, 53, 58, 62, 65], [33, 49, 55, 58, 64], [38, 53, 57, 60, 65], [41, 52, 55, 57, 60], [34, 50, 53, 57, 64], [33, 50, 52, 55, 61]], top: [69, 72, 74, 76, 77, 81], lead: 'keys', feel: 'slow', bars: 16 },
@@ -67,10 +72,13 @@ const SONGS = {
   smoke: { bpm: 76, chords: [[34, 53, 56, 62], [39, 55, 61, 65], [34, 53, 56, 62], [41, 57, 63, 67]], top: [70, 73, 75, 76, 77, 80], lead: 'keys', feel: 'swing', bars: 24 },
   marble: { bpm: 50, chords: [[38, 50, 57, 62, 65], [36, 52, 55, 60, 67], [34, 50, 58, 62, 65], [33, 52, 57, 61, 64]], top: [74, 76, 77, 81], lead: 'organ', back: 'organ', feel: 'float', bars: 12 },
   wire: { bpm: 63, chords: [[26, 53, 57], [26, 53, 58], [26, 52, 57], [25, 53, 56]], top: [77, 80, 81, 86], lead: 'bell', back: 'pad', feel: 'pulse', bars: 16 },
+  // two that never quite come home: a music box with one tooth bent, and something under the floor
+  hollow: { bpm: 52, len: 3, chords: [[38, 62, 65, 69], [38, 61, 65, 69], [34, 62, 65, 70], [33, 61, 64, 68], [38, 62, 65, 69], [31, 58, 62, 67], [33, 61, 64, 70], [33, 61, 64, 69]], top: [74, 75, 77, 81, 86, 87], lead: 'box', feel: 'waltz', bars: 24 },
+  under: { bpm: 40, chords: [[26, 50, 57], [26, 51, 57], [26, 50, 56], [25, 49, 56]], top: [69, 70, 74, 75], lead: 'far', back: 'pad', feel: 'float', bars: 10 },
   morning: { bpm: 58, chords: [[41, 57, 60, 64, 67], [36, 55, 60, 64], [38, 57, 60, 65], [34, 53, 57, 62], [41, 57, 60, 65], [43, 58, 62, 65], [36, 53, 58, 62], [36, 52, 58, 60]], top: [72, 74, 76, 77, 79, 81, 84], lead: 'keys', feel: 'roll', bars: 16 },
   stairs: { bpm: 48, chords: [[34, 53, 57, 62], [36, 55, 60, 64], [33, 52, 57, 60], [38, 53, 57, 60], [31, 50, 58, 62], [36, 52, 58, 60], [41, 53, 57, 60], [41, 53, 57, 60]], top: [69, 72, 74, 77, 81], lead: 'keys', back: 'pad', feel: 'slow', bars: 24 },
 };
-const MOODS = { title: ['lamp', 'river'], film: ['river'], office: ['lamp', 'ink'], desk: ['papers', 'waltz', 'ink'], home: ['kettle', 'waltz'], bar: ['corner', 'smoke'], hall: ['marble'], tense: ['wire'], street: ['morning', 'river'], end: ['stairs'] };
+const MOODS = { title: ['lamp', 'river'], film: ['river', 'hollow'], night: ['under'], office: ['lamp', 'ink', 'hollow'], desk: ['papers', 'waltz', 'ink', 'hollow'], home: ['kettle', 'waltz'], bar: ['corner', 'smoke'], hall: ['marble'], tense: ['wire', 'under'], street: ['morning', 'river'], end: ['stairs'] };
 let want2 = 'title', song = null, bars = 0, step = 0, heard = '', tape = null;
 /** Which kind of music belongs to this screen. The one that plays fades out within a bar and the next one waits a moment. */
 export function mood(m) {
@@ -81,6 +89,8 @@ export const playing = () => song;
 const INSTRUMENTS = {
   keys: (n, when, vol, len) => { tone(hz(n), { when, len, vol, out: tape, attack: .012, cut: 1300 }); tone(hz(n) * 2.004, { when, len: len * .45, vol: vol * .22, out: tape, attack: .006 }); tone(hz(n) * .998, { when, len, vol: vol * .4, type: 'triangle', out: tape, attack: .03, cut: 700 }); },
   vibes: (n, when, vol, len) => { tone(hz(n), { when, len: len * 1.3, vol: vol * 1.1, out: tape, attack: .004 }); tone(hz(n) * 4, { when, len: len * .3, vol: vol * .18, out: tape, attack: .002 }); tone(hz(n) * 1.003, { when, len: len * 1.2, vol: vol * .4, out: tape, attack: .02 }); },
+  box: (n, when, vol, len) => { const bent = n % 12 === 9 ? .982 : 1.002; tone(hz(n + 12) * bent, { when, len: Math.min(1.6, len * 1.4), vol: vol * .7, out: tape, attack: .002 }); tone(hz(n + 12) * 3.01, { when, len: .18, vol: vol * .16, out: tape, attack: .001 }); },
+  far: (n, when, vol, len) => { for (const d of [.994, 1.006]) tone(hz(n) * d, { when, len: len * 1.8, vol: vol * .5, out: tape, attack: len * .5 }); },
   bell: (n, when, vol, len) => { tone(hz(n), { when, len: len * 2, vol: vol * .7, out: tape, attack: .01 }); tone(hz(n) * 2.76, { when, len: len * .7, vol: vol * .12, out: tape, attack: .004 }); },
   pluck: (n, when, vol, len) => { tone(hz(n), { when, len: Math.min(len, .7), vol: vol * 1.2, type: 'triangle', out: tape, attack: .004, cut: 1500 }); tone(hz(n) * 2, { when, len: .12, vol: vol * .3, out: tape, attack: .002 }); },
   organ: (n, when, vol, len) => { for (const [k, v] of [[1, .6], [2, .28], [3, .1], [.5, .3]]) tone(hz(n) * k, { when, len: len * 1.15, vol: vol * v, out: tape, attack: .35, cut: 1600 }); },

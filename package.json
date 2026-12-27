@@ -1,10 +1,10 @@
 {
   "name": "tertius",
-  "version": "0.6.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 8124",
-    "test": "node test/rules.mjs && node test/browser.cjs"
+    "test": "node test/all.mjs"
   }
 }

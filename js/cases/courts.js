@@ -1,7 +1,7 @@
 // Case: two courts, two verdicts. The third one decides, and neither of the first two is clean.
 const t = (en, cs) => ({ en, cs });
 export default {
-  id: 'courts', day: 3, place: 'hall', maxQuestions: 3, fee: 2400, echo: 'television', title: t('Two courts', 'Dva soudy'), seats: ['dario', 'magnus'],
+  id: 'courts', day: 4, place: 'hall', maxQuestions: 3, fee: 2400, echo: 'television', title: t('Two courts', 'Dva soudy'), seats: ['dario', 'magnus'],
   about: t('Somebody broke the window of Iris’s café. Libra says Dario did it. Candor says he didn’t. Now a third one has to decide.', 'Někdo rozbil výlohu Irisiny kavárny. Podle Libry to byl Dario. Podle Candoru ne. Teď musí rozhodnout někdo třetí.'),
   wants: { dario: t('Candor’s verdict to stand', 'aby platil Candor'), magnus: t('Libra’s verdict: Dario pays 9,000', 'aby platila Libra: Dario zaplatí 9 000') },
   arrival: [

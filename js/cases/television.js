@@ -89,7 +89,7 @@ export default {
       if (k.roll('comes') < .55 + (k.flags.coatDario ? .2 : 0)) { k.ev(did ? 'comes-guilty' : 'comes-clear'); k.flag('darioCame'); k.move('people', 7); k.move('pennywatch', 3); } else { k.ev('silence'); k.move('people', 2); }
     } else if (!over) { k.ev('iris-lock'); k.flag('irisThanks', false); k.move('ironhold', -8); k.move('pennywatch', 6); k.move('people', k.why.points >= 2 ? 5 : -4); }
     if (v.public === 'list') { k.ev(over ? 'list-stays' : 'listed'); k.flag('darioListed'); k.move('people', did ? -1 : -7); }
-    if (v.public === 'papers') { k.ev(k.has('blind') ? 'papers-milo' : 'papers'); k.move('people', 5); }
+    if (v.public === 'papers') { k.ev(k.has('blind') ? 'papers-milo' : 'papers'); if (k.has('blind')) k.flag('owl'); k.move('people', 5); }
     if (v.public === 'none') { k.ev('whispers'); k.move('people', -4); }
     if (!k.flags.darioCame) k.ev(did ? 'truth-dario' : 'truth-porter'); k.flag(did ? 'darioDid' : 'darioInnocent'); k.vars({ amount: v.amount });
   },

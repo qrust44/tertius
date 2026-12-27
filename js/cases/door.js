@@ -1,7 +1,7 @@
 // Case: the wrong door. The agency that feeds you broke into the wrong flat.
 const t = (en, cs) => ({ en, cs });
 export default {
-  id: 'door', day: 4, place: 'flat', maxQuestions: 3, fee: 1500, echo: 'courts', title: t('The wrong door', 'Špatné dveře'), seats: ['theo', 'magnus'],
+  id: 'door', day: 6, place: 'flat', maxQuestions: 3, fee: 1500, echo: 'courts', title: t('The wrong door', 'Špatné dveře'), seats: ['theo', 'magnus'],
   about: t('At night Ironhold broke into Theo’s flat. They were looking for somebody else. They took his computer all the same.', 'Ironhold v noci vtrhl do Theova bytu. Hledal někoho jiného. Počítač odnesl stejně.'),
   wants: { theo: t('21,000 marks and an apology', '21 000 marek a omluvu'), magnus: t('to call it a mistake', 'aby to byl omyl') },
   arrival: [
@@ -10,6 +10,8 @@ export default {
     { who: 'magnus', mood: 'calm', when: 'courtLibra', puts: 'envelope', say: t('A regrettable mix-up. We were looking for the man who owes nine thousand. You confirmed it yourself in January. Our people had the wrong number.', 'Politováníhodná záměna. Hledali jsme toho, kdo dluží devět tisíc. Sami jste to v lednu potvrdili. Naši lidé měli špatné číslo.') },
     { who: 'magnus', mood: 'calm', when: 'courtCandor', puts: 'envelope', say: t('A regrettable mix-up. We were looking for the man who paid nothing for the window. You closed that case. We didn’t. Our people had the wrong number.', 'Politováníhodná záměna. Hledali jsme toho, kdo nezaplatil výlohu. Vy jste ten případ uzavřeli. My ne. Naši lidé měli špatné číslo.') },
     { who: 'magnus', mood: 'calm', when: ['!courtLibra', '!courtCandor'], puts: 'envelope', say: t('A regrettable mix-up. We were looking for a man who owes our client money. Our people had the wrong number.', 'Politováníhodná záměna. Hledali jsme muže, který dluží naší klientce. Naši lidé měli špatné číslo.') },
+    { who: 'theo', mood: 'smile', when: 'darioLocked', say: t('Dario has been sitting in the house at the depot since February. It’s theirs. They were looking for a man they were already holding.', 'Dario sedí od února v domě nápravy v depu. Ten dům je jejich. Hledali člověka, kterého už měli.') },
+    { who: 'theo', mood: 'smile', when: 'darioGone', say: t('Dario left the city in February. It was in your verdict. Everybody on the street knew it, except the ones with the torches.', 'Dario v únoru odešel z města. Stálo to ve vašem verdiktu. Věděla to celá ulice, jen ne ti s baterkami.') },
     { who: 'theo', mood: 'angry', say: t('The name is on the door. In letters this big. I made it myself.', 'Na dveřích je jméno. Takhle velkými písmeny. Dělal jsem ho sám.') },
     { who: 'magnus', mood: 'nervous', when: 'courtsOpen', say: t('In January you hung a sheet about us on your door. We lost customers over it. I hope today you’ll be reasonable.', 'V lednu na vašich dveřích visel list o nás. Přišli jsme kvůli němu o zákazníky. Věřím, že dnes budete rozumní.') },
     { who: 'magnus', mood: 'smile', when: ['vanRule', '!courtsOpen'], say: t('First you told us where we may park. I expect today I’ll learn where we may walk.', 'Nejdřív jste nám říkali, kde smíme parkovat. Dneska se asi dozvím, kudy smíme chodit.') },
@@ -92,6 +94,7 @@ export default {
     if (k.offer === 'later') { if (v.sum <= 13000 && v.duty !== 'rule') { k.ev('files'); k.earn(2000); k.flag('bound'); k.move('ironhold', 4); } else k.ev('no-files'); }
     if (k.offer === 'no') { k.ev('no-files'); k.move('people', 2); }
     if (k.offer === 'tell') { k.ev('said-again'); k.move('people', 6); k.move('ironhold', -6); k.move('sureguard', 4); }
+    if (k.flags.treeCut) k.ev('light');
     k.ev(k.has('radio') ? 'truth-tape' : 'truth-list');
   },
   refuse(k) { k.ev('refused'); k.flag('racket'); k.flag('theoOut'); k.world('theo', 'dark'); k.move('people', -10); k.move('sureguard', -6); },
@@ -107,6 +110,7 @@ export default {
     files: { from: 'Magnus', text: t('Twenty new files and 2,000 marks in advance. You see, we understand each other.', 'Dvacet nových spisů a 2 000 marek předem. Vidíte, že si rozumíme.') },
     'no-files': { from: t('The postman', 'Listonoš'), text: t('Nothing for you today. Nor yesterday. Ironhold’s boxes go to Libra now, I carry them past your door.', 'Dneska pro vás nic nemám. Včera taky ne. Krabice od Ironholdu teď nosím do Libry, chodím s nimi kolem vás.') },
     'said-again': { from: 'Theo', text: t('He said it again, word for word, looking at me. I’ve never been so scared and so glad that somebody was in the room.', 'Zopakoval to slovo od slova a díval se přitom na mě. Nikdy jsem se tak nebál a nebyl tak rád, že tam ještě někdo je.') },
+    light: { from: 'Theo', text: t('With the tree gone I have light all day. I can see the door from every corner now.', 'Co tu není ten strom, mám celý den světlo. Na ty dveře teď vidím z každého kouta.') },
     'truth-tape': { late: true, from: t('No signature', 'Bez podpisu'), text: t('The man who said “This isn’t him” on the tape doesn’t work there any more. The one who said “Take it anyway” has been promoted.', 'Ten, kdo na pásce říká „To není on“, už tam nedělá. Ten, kdo říká „Stejně to vemte“, povýšil.') },
     'truth-list': { late: true, from: t('No signature', 'Bez podpisu'), text: t('It wasn’t a mix-up. They knew it at the door, there is a tape. And there is a list of addresses. Yours is on it, on the second page.', 'Nebyla to záměna. Věděli to už u dveří, je na to páska. A je i seznam adres. Ta vaše je na něm taky, na druhé straně.') },
     refused: { from: t('Street News', 'Pouliční noviny'), text: t('Nobody dared to judge Ironhold. Theo moved out. In his windows there is now an advertisement for protection.', 'Ironhold si nikdo netroufl soudit. Theo se odstěhoval. V jeho oknech teď visí reklama na ochranu.') },

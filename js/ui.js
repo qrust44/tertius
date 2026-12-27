@@ -1,5 +1,5 @@
 // Words of the interface. English first, Czech second.
-export const VERSION = '0.6.0';
+export const VERSION = '1.0.0';
 export const T = {
   pcOnly: ['Tertius is played on a computer.', 'Tertius se hraje na počítači.'], pcWhy: ['Send yourself the link and open it there. The arbiter’s desk won’t fit on a small screen.', 'Pošli si odkaz a otevři ho tam. Stůl rozhodce se na malou obrazovku nevejde.'], send: ['Send the link', 'Poslat odkaz'],
   start: ['Pick up the phone', 'Zvednout telefon'], resume: ['Back to the case', 'Zpátky k případu'], resumeEnd: ['What is left of it', 'Co po tobě zůstalo'], music: ['Music', 'Hudba'], sound: ['Sounds', 'Zvuky'], on: ['on', 'zapnutá'], off: ['off', 'vypnutá'], on2: ['on', 'zapnuté'], off2: ['off', 'vypnuté'], cont: ['Continue', 'Pokračovat'], again: ['Start over', 'Začít znovu'],
@@ -29,7 +29,7 @@ export const T = {
   endLaw: ['The law you made', 'Právo, které po tobě zůstalo'], endMost: ['Your most frequent reason:', 'Nejčastější důvod:'], endFate: ['What became of them', 'Co s nimi bylo dál'], endP: ['Nobody will tell you whether it was right. With other reasons the street would look different.', 'Jestli to bylo správně, ti nikdo neřekne. S jinými důvody by ulice vypadala jinak.'], playAgain: ['Play again', 'Hrát znovu'],
   ends: ['Endings', 'Konce'], endsHelp: ['Every ending is made of three pictures. The ones you have already had stay here, the rest are outlines.', 'Každý konec se skládá ze tří obrázků. Ty, které už máš za sebou, tu zůstanou, zbytek jsou obrysy.'], 'ends-you': ['You', 'Ty'], 'ends-street': ['The street', 'Ulice'], 'ends-power': ['The agencies', 'Agentury'], notYet: ['not yet', 'zatím ne'],
   binder: ['Your verdicts', 'Tvoje verdikty'], scBinder: ['The office. What people have brought here because of your verdicts stands on the desk and hangs on the wall.', 'Kancelář. Na stole stojí a na zdi visí, co sem lidé kvůli tvým verdiktům přinesli.'],
-  made: ['Made by', 'Vytvořili'], and: ['and Claude', 'a Claude'], support: ['Support me', 'Podpoř mě'], version: ['Version', 'Verze'], dev: ['In development', 'Ve vývoji'], code: ['Code on GitHub', 'Kód na GitHubu'],
+  made: ['Made by', 'Vytvořili'], and: ['and Claude', 'a Claude'], support: ['Support me', 'Podpoř mě'], version: ['Version', 'Verze'], code: ['Code on GitHub', 'Kód na GitHubu'],
   sIntro: ['Tertius is free, without ads or a subscription, and it stays that way. If you enjoy it, you can chip in. Thank you!', 'Tertius je zdarma, bez reklam a předplatného, a tak to i zůstane. Jestli tě baví, můžeš přispět. Díky!'],
   sCoffee: ['A one-off tip by card, in a couple of clicks.', 'Jednorázové spropitné kartou, na pár kliknutí.'], sCoffeeB: ['☕ Buy me a coffee', '☕ Kup mi kafe'],
   sLibera: ['Pay by card. Liberapay is open source and takes no cut of its own.', 'Platba kartou. Liberapay je open source a nebere si vlastní provizi.'], sLiberaB: ['♥ Donate', '♥ Přispět'],

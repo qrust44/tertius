@@ -4,7 +4,7 @@ A short pixel-art browser game about a private arbiter in a society without a st
 
 Krátká pixelartová hra v prohlížeči o soukromém rozhodci ve společnosti bez státu. Projdeš spis, vyslechneš strany a vyneseš verdikt, který nikdo nemusí poslechnout.
 
-In development / Ve vývoji: https://tertius.hrot.org
+Play / Hrát: https://tertius.hrot.org
 
 For computers only, phones get a note. / Jen pro počítač, telefon ukáže lístek.
 
@@ -26,6 +26,6 @@ No framework, no build step, no tracking. The game is saved only in your browser
 
 ## Licence
 
-Code, texts and pictures: [MIT](LICENSE), © Hrot. Fonts: Newsreader, Courier Prime and Bebas Neue (in the logo; the spare one uses Special Elite, Apache 2.0), SIL Open Font License (`fonts/`).
+Code, texts and pictures: [MIT](LICENSE), © Hrot. Fonts: Newsreader, Jost, Courier Prime and Bebas Neue (in the logo; the spare one uses Special Elite, Apache 2.0), SIL Open Font License (`fonts/`).
 
-Kód, texty a obrázky: [MIT](LICENSE), © Hrot. Písma Newsreader, Courier Prime a Bebas Neue (v logu) mají licenci SIL OFL (`fonts/`).
+Kód, texty a obrázky: [MIT](LICENSE), © Hrot. Písma Newsreader, Jost, Courier Prime a Bebas Neue (v logu) mají licenci SIL OFL (`fonts/`).

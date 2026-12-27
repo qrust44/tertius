@@ -172,4 +172,89 @@ def tornlock(p):
 def walkie(p):
     q=turn(p,.3);x,z=q[...,0],q[...,2];g=(np.abs(np.mod(z,.12)-.06)<.03)&(np.abs(x)<.2)&(z>.05)&(z<.55);on=np.hypot(x-.17,z+.42)<.07
     return[(box(q,(0,.16,.1),(.33,.15,.68),.06),np.where(g,.02,np.where(on,1.,np.where((np.abs(z+.22)<.1)&(np.abs(x)<.2),1.,.34))),np.where(on,1,0)),(cap(q,(-.2,.18,-.55),(-.2,.2,-1.25),.055,.04),.3,0),(cyl(q,(.18,.2,-.62),.08,.12,.02),.8,0)]
-CASES={'coat':(mug,thread,coat,ticket),'parking':(mug,keys,cars2,cone),'kitchen':(mug,ruler,warped,gauge),'television':(mug,remote,telly,torch),'nose':(beer,bandage,crate,medicine),'courts':(mug,gavel,verdicts,shards),'door':(cassette,crowbar,tornlock,walkie)}
+# December to May
+def floppies(p):
+    o=[]
+    for i,(x,z,a,c,r) in enumerate(((-.40,.0,.35,.30,0),(.45,.05,-.25,.55,1))):
+        q=turn(p-V(x,.0,z),a);u,w=q[...,0],q[...,2];l=(np.abs(u)<.34)&(w>.02)&(w<.44);sh=(np.abs(u-.03)<.26)&(w<-.18)&(w>-.52);o.append((box(q,(0,.05,0),(.50,.045,.52),.02),np.where(l,np.where(np.abs(np.mod(w,.13)-.06)<.025,.2,1.1),np.where(sh,.95,c)),np.where(l,0,r)))
+    return o
+def keyboard(p):
+    q=turn(p,-.10);x,y,z=q[...,0],q[...,1],q[...,2];k=(np.abs(np.mod(x,.24)-.12)<.088)&(np.abs(np.mod(z,.24)-.12)<.088)&(np.abs(z)<1.18)&(np.abs(x)<.72);sp=(np.abs(x-.60)<.09)&(np.abs(z)<.5);r=(x<-.48)&(z<-.96)
+    return[(box(q,(0,.10,0),(.86,.10,1.32),.05),np.where(k|sp,1.15,.42),np.where(k&r,1,0)),(cap(q,(.2,.08,-1.3),(.45,.05,-1.62),.05,.04),.3,0)]
+def mouse(p):
+    q=turn(p,.4);x,z=q[...,0],q[...,2];b=ell(q,(0,.08,0),(.36,.26,.52));b=np.maximum(b,-(q[...,1]-.01));o=[(b,np.where((np.abs(x)<.03)&(z<-.05)|(np.abs(z+.07)<.03),.15,.95),0)]
+    for i in range(22):o.append((np.linalg.norm(q-V(.10*np.sin(i*.5),.04,-.5-.05*i),axis=-1)-.04,.35,0))
+    return o
+def tableleg(p):
+    q=turn(p,.12);x=q[...,0];R=.13+.05*np.sin(x*7.5)+.03*np.sin(x*17);o=[(np.maximum(np.hypot(q[...,1]-.2,q[...,2])-R,np.abs(x)-1.05)*.7,np.where(np.abs(np.sin(x*8.5))<.18,.4,.80),0),(box(q,(-1.18,.2,0),(.16,.16,.16),.02),.80,0)]
+    return o+[(cap(p,(.2,.04,.55),(.8,.06,.45),.03,.02),1.1,0)]
+def setting(p):
+    """One place laid at a table: a plate, a fork, a knife and a napkin with a red band."""
+    x,z=p[...,0],p[...,2];r=np.hypot(x,z);o=[(np.maximum(cyl(p,(0,.07,0),.78,.06,.03),-cyl(p,(0,.16,0),.60,.07,.03)),np.where(np.abs(r-.70)<.02,.5,1.1),0)]
+    f=p-V(-1.0,0,0);k=p-V(1.0,0,0);o.append((cap(f,(0,.05,.75),(0,.05,-.25),.045,.04),.85,0));o.append((box(f,(0,.05,-.32),(.13,.025,.05),.01),.85,0));o+=[(cap(f,(u,.05,-.35),(u,.05,-.72),.022,.018),.85,0) for u in(-.10,0,.10)]
+    o+=[(cap(k,(0,.05,.75),(0,.05,.15),.05,.045),.5,0),(box(k,(-.01,.05,-.30),(.07,.02,.45),.02),1.05,0)]
+    q=turn(p,.35);o+=[(box(q,(0,.17,0),(.16,.05,.46),.04),1.15,0),(box(q,(0,.18,.02),(.18,.055,.07),.01),.95,1)];return o
+def hotelbell(p):
+    y=p[...,1];return[(np.maximum(ell(p,(0,.16,0),(.55,.48,.55)),-(y-.16)),1.05,0),(cyl(p,(0,.08,0),.64,.08,.03),.25,0),(cyl(p,(0,.68,0),.09,.06,.02),.95,1),(box(turn(p,.3),(.95,.02,.2),(.3,.015,.4),.0),1.1,0)]
+def rope(p):
+    o=[];pts=[V(.55*np.cos(t)*(1-.012*i),.07+.004*i,.40*np.sin(t)*(1-.012*i)) for i,t in((i,i*.42) for i in range(34))]
+    for i,q in enumerate(pts):o.append((np.linalg.norm(p-q,axis=-1)-.095,.95 if i%2 else .55,0))
+    for i in range(9):o.append((np.linalg.norm(p-V(.6+.09*i,.07,.1+.03*i),axis=-1)-(.09 if i<8 else .05),.95 if i%2 else .55,0))
+    for k in(-1,0,1):o.append((cap(p,(1.32,.06,.34),(1.55,.05,.36+.13*k),.03,.012),1.1,0))
+    return o
+def bowl(p):
+    """A dog's bowl, empty, with a name scratched into it."""
+    y=p[...,1];r=np.hypot(p[...,0],p[...,2]);b=np.maximum(np.abs(r-(1.0-.28*np.clip(y/.45,0,1)))*.8-.05,np.abs(y-.22)-.22);a=np.arctan2(p[...,2],p[...,0])
+    c=turn(p-V(0,0,1.35),.15);u,w=c[...,0],c[...,2];return[(b,.95,0),(cyl(p,(0,.05,0),.90,.05,.01),.34,0),(ell(p,(.15,.13,.05),(.35,.05,.25)),.10,0),(np.maximum(np.abs(np.hypot(u,w*1.5)-.50)-.05,np.abs(c[...,1]-.06)-.05),.5,1),(cyl(c,(.0,.05,.36),.12,.03,.01),1.2,0)]
+def shells(p):
+    o=[]
+    for x,z,a,r in((-.4,-.15,.5,1),(.35,.25,-.7,1)):q=turn(p-V(x,0,z),a);u=q[...,0];o.append((np.maximum(np.hypot(q[...,1]-.17,q[...,2])-.17,np.abs(u)-.42),np.where(u<-.22,1.15,.75),np.where(u<-.22,0,1)))
+    return o
+def wire(p):
+    """The wire that held a jaw together."""
+    o=[]
+    for i in range(30):t=i*.62;o.append((np.linalg.norm(p-V(-.75+.045*i,.12+.09*np.sin(t),.12*np.cos(t)),axis=-1)-.035,1.1,0))
+    q=turn(p,.5);o+=[(cap(q,(.35,.05,.45),(1.05,.05,.12),.045,.03),.6,0),(cap(q,(.35,.05,.15),(1.05,.05,.45),.045,.03),.6,0),(torus(q,(.22,.05,.55),.13,.035),.75,1),(torus(q,(.22,.05,.05),.13,.035),.75,1)];return o
+def keyring(p):
+    o=[(torus(p,(0,.07,-.55),.42,.05),.95,0)]
+    for i,a in enumerate((-.75,-.35,.02,.42,.8)):
+        q=turn(p-V(.42*np.sin(a),0,-.55+.42*np.cos(a)),-a+1.571);l=.95+.1*(i%2);o.append((np.minimum.reduce([torus(q,(.16,.07+.03*(i%2),0),.13,.04),box(q,(.25+l/2,.07+.03*(i%2),0),(l/2,.03,.045),.01),box(q,(.16+l,.07+.03*(i%2),.11),(.06,.03,.10),.01),box(q,(.0+l,.07+.03*(i%2),.09),(.04,.03,.08),.01)]),(.75,1.05,.6)[i%3],int(i==3)))
+    return o
+def bedslip(p):
+    q=turn(p,-.2);x,z=q[...,0],q[...,2];t=((np.abs(z+.28)<.07)&(np.abs(x)<.55))|((np.abs(np.mod(z,.17)-.08)<.03)&(z>-.12)&(z<.42)&(np.abs(x+.1)<.5));s=np.abs(np.hypot(x-.5,z-.28)-.15)<.035
+    return[(box(q,(0,.03,0),(.85,.02,.55),.01),np.where(s,.9,np.where(t,.15,1.1)),np.where(s,1,0)),(cap(q,(-.55,.06,-.42),(-.15,.06,-.42),.03,.03),.7,0)]
+def saw(p):
+    q=turn(p,-.18);x,z=q[...,0],q[...,2];e=.34-.14*np.clip((x+.3)/1.3,0,1);b=np.maximum(box(q,(.35,.06,0),(.90,.02,.40),.0),np.abs(z+.02)-e+.045*np.abs(np.mod(x*9,1)-.5)*(z>0))
+    h=np.maximum(box(q,(-.78,.09,.02),(.30,.07,.36),.10),-box(q,(-.80,.09,.02),(.12,.2,.17),.05));return[(b*.8,1.05,0),(h,.55,1)]
+def bigbranch(p):
+    q=turn(p,.25);o=[(cap(q,(0,.14,-1.5),(-.1,.12,1.3),.16,.09),.42,0)]
+    for a,b,c,d in((-.05,-.7,.75,-1.2),(-.05,-.1,-.8,.45),(-.05,.35,.65,.95),(.35,-.95,.72,-.55),(-.5,.25,-.55,.85),(-.1,1.2,.25,1.55)):
+        o.append((cap(q,(a,.13,b),(c,.12,d),.07,.03),.5,0))
+        for k in(.55,.8,1.):o.append((ell(q,(a+(c-a)*k+.05,.18,b+(d-b)*k),(.075,.07,.075)),1.25,int(k==.8 and a==.35)))
+    return o
+def jam(p):
+    y=p[...,1];return[(cyl(p,(0,.38,0),.36,.38,.08),np.where(np.abs(y-.34)<.17,1.1,.45),np.where(np.abs(y-.34)<.17,0,1)),(cyl(p,(0,.82,0),.38,.08,.03),np.where(np.abs(np.sin(np.arctan2(p[...,2],p[...,0])*7))<.4,.4,1.05),0),(ell(p,(.72,.12,.35),(.14,.13,.14)),.85,1),(cap(p,(.72,.2,.35),(.95,.3,.05),.02,.02),.5,0)]
+def coinrow(p):
+    o=[]
+    for x,z,n in((-.7,.1,5),(-.25,-.15,3),(.2,.12,2),(.65,-.05,1)):
+        for i in range(n):o.append((cyl(p,(x+.02*(i%2),.05+.09*i,z),.19,.04,.015),.95-.25*(i%2),0))
+    return o+[(cyl(p,(1.05,.05,.25),.19,.04,.015),.8,1)]
+def ledger(p):
+    """A ledger lying open: every line has a name, and two of them are in red."""
+    q=turn(p,.08);x,y,z=q[...,0],q[...,1],q[...,2];k=q.copy();k[...,1]=y-.10*np.exp(-(x/.35)**2)*-1;u=np.abs(x)-.52;ln=(np.abs(np.mod(z,.18)-.09)<.028)&(np.abs(u)<.34-.12*(np.floor(z*5.5)%3==0))&(np.abs(z)<1.05);rd=ln&(x>0)&((np.abs(z-.27)<.07)|(np.abs(z+.45)<.07));c=np.abs(x)<.03
+    return[(box(q,(0,.05,0),(1.08,.05,1.28),.03),.30,1),(box(q,(0,.13,0),(1.0,.07,1.20),.04),np.where(c,.2,np.where(rd,.9,np.where(ln,.25,1.1))),np.where(rd,1,0)),(cap(q,(.75,.24,.9),(.1,.26,.2),.05,.03),.3,0)]
+def wetstamp(p):
+    y=p[...,1];q=turn(p-V(.75,0,.2),.3);x,z=q[...,0],q[...,2];s=np.abs(np.hypot(x,z)-.22)<.05;return[(box(p-V(-.35,0,0),(0,.14,0),(.36,.14,.28),.04),.55,0),(cap(p,(-.35,.3,0),(-.35,.8,0),.10,.14),.35,1),(box(q,(0,.02,0),(.42,.015,.4),.0),np.where(s,.9,1.1),np.where(s,1,0))]
+def roll(p):
+    """A roll of stickers. There are a thousand on one."""
+    q=turn(p-V(-.45,0,0),.0);r=np.hypot(q[...,0],q[...,2]);o=[(np.maximum(cyl(q,(0,.20,0),.48,.20,.03),-cyl(q,(0,.3,0),.20,.5,.0)),np.where(np.sin(r*80)>.4,.6,1.05),0)]
+    for i in range(3):k=turn(p-V(.30+.40*i,0,.36-.10*i),-.25);x,z=k[...,0],k[...,2];o.append((box(k,(0,.03+.01*i,0),(.20,.015,.20),.0),np.where((np.abs(x)<.13)&(np.abs(z)<.15)&~((z<-.07)&(np.abs(np.abs(x)-.065)<.03)),.95,1.1),np.where((np.abs(x)<.13)&(np.abs(z)<.15)&~((z<-.07)&(np.abs(np.abs(x)-.065)<.03)),1,0)))
+    return o
+def hat(p):
+    """The hat went round the street. There are coins in it and one folded note."""
+    y=p[...,1];r=np.hypot(p[...,0],p[...,2]*1.12);o=[(np.maximum(np.abs(r-1.02)-.30,np.abs(y-.30)-.035),.42,0),(np.maximum(np.abs(r-.74)*.85-.05,np.abs(y-.18)-.18),.50,0),(cyl(p,(0,.05,0),.72,.05,.0),.12,0)]
+    for x,z,c in((-.3,-.2,.9),(.1,-.35,.65),(.35,.0,1.),(-.05,.05,.8),(-.38,.25,.7),(.18,.36,.95),(.42,-.32,.7),(-.12,.45,.9)):o.append((cyl(p,(x,.14,z),.15,.035,.01),c,0))
+    o.append((box(turn(p-V(.05,.2,.0),.6),(0,.02,0),(.24,.03,.13),.0),1.1,1));return o
+def sbrick(p):
+    q=turn(p,-.3);x,y,z=q[...,0],q[...,1],q[...,2];pa=np.abs(x+.05)<.34;return[(box(q,(0,.2,0),(.80,.2,.40),.04),np.where(pa,1.1,.55),0),(box(q,(-.05,.41,0),(.37,.015,.43),.0),np.where(np.abs(np.mod(z,.16)-.08)<.03,.3,1.1),0)]
+CASES={'web':(mug,floppies,keyboard,mouse),'tables':(mug,tableleg,setting,hotelbell),'dog':(mug,rope,bowl,shells),'jaw':(mug,wire,keyring,bedslip),'tree':(mug,saw,bigbranch,jam),'candor':(mug,coinrow,ledger,wetstamp),'tax':(mug,roll,hat,sbrick),'coat':(mug,thread,coat,ticket),'parking':(mug,keys,cars2,cone),'kitchen':(mug,ruler,warped,gauge),'television':(mug,remote,telly,torch),'nose':(beer,bandage,crate,medicine),'courts':(mug,gavel,verdicts,shards),'door':(cassette,crowbar,tornlock,walkie)}

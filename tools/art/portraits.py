@@ -12,7 +12,9 @@ CH={
 'silas':dict(jaw=.42,jawy=-.52,chin=.17,face=.96,hair='long',hat=1,skin=.74,nose=.085,coat='collar',brow=.040,cheek=.10,stub=1),
 'magnus':dict(pin=1,tie=1,jaw=.60,jawy=-.42,face=1.06,chin=.21,hair='sides',skin=.90,nose=.07,coat='suit',brow=.050,cheek=.15),
 'abel':dict(jaw=.43,jawy=-.50,chin=.16,face=.97,hair='short',skin=.62,nose=.078,nosew=1.1,coat='collar',brow=.044,cheek=.09,stub=1,plaster=1,hat=2),
-'vera':dict(jaw=.45,hair='bun',skin=.80,nose=.062,coat='suit',brow=.026,old=1),
+'vera':dict(jaw=.45,jawy=-.44,hair='bun',mane=.62,skin=.84,nose=.066,coat='suit',brow=.026,old=1,glasses=1,lash=1,lips=.66),
+'nora':dict(pin=2,jaw=.42,jawy=-.44,chin=.13,hair='bob',mane=.20,skin=.62,nose=.058,cheek=.17,coat='collar',brow=.030,eye=1.10,lash=1,lips=.42),
+'otis':dict(jaw=.50,jawy=-.50,chin=.17,face=.98,hair='long',mane=.66,beard=1,skin=.60,nose=.095,nosew=1.2,coat='crew',brow=.052,old=1),
 }
 EX={'calm':dict(),
 'nervous':dict(gx=.085,gy=-.02,bi=.085,bo=-.055,mo=.012,mw=.62,mc=-.02,turn=.20,tilt=.07,lid=.03),
