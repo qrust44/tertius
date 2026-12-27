@@ -3,7 +3,12 @@
 - **Název je vždy Tertius**, v obou jazycích.
 - **Žádná agitka.** Hra neříká, že společnost bez státu funguje, ani že nefunguje. Stejně dobrý verdikt musí někdy uspět a někdy selhat. Žádné razítko „správně“, žádný vítězný konec.
 - **Jména lidí, agentur a míst nejsou česká.** Jsou mezinárodní a stejná v obou jazycích: Theo, Iris, Dario, Rufus, Milo, Silas; agentury Aegis, Bastion, Pharos; arbitrážní domy Libra, Candor, Codex. Měna je smyšlená.
-- Bez frameworku a bez sestavování. Případy jsou data (jeden soubor na případ, texty v obou jazycích), pravidla hry nesahají na DOM.
+- **Bez frameworku a bez sestavování.** `js/cases/*.js` jsou jen data (jeden soubor na případ, texty v obou jazycích), `js/rules.js` pravidla bez DOM, času a `Math.random`, `js/app.js` obrazovky, `js/scene.js` kreslení, `js/ui.js` texty rozhraní a verze.
+- **Vzhled: jedna lampa, tři vzdálenosti.** Ulice v řezu (mezi případy), tvář naproti přes stůl (výslech), ruce shora (spis a verdikt). Paleta Saze: `#0b0b0d #26262b #605e5b #a9a294 #f0e9d8`. Červená `#c2182b` jen pro pečeť, důležité stopy a „I“ v logu. Obrázky se zvětšují jen celočíselně, aby se nerozbil rastr. Písma Newsreader a Courier Prime, dlouhý text nikdy pixelovým písmem.
+- **Obrázky kreslí skript** `python3 tools/art/build.py`, ručně se neupravují. Nová tvář je řádek čísel v `CH` v `tools/art/portraits.py`.
+- **Před pushem `npm test`:** `test/rules.mjs` projde všechny stavy a verdikty, `test/browser.cjs` hru zahraje na počítači, notebooku a mobilu, myší i klávesnicí (`SHOTS=složka` uloží snímky).
+- Při změně souborů zvednout verzi ve `version.json`, `package.json`, `js/ui.js` a `sw.js` (test hlídá, že sedí). Nový soubor patří do `CORE` v `sw.js`.
+- Text nesmí hráči ani hráčce přisoudit rod.
 
 <!-- společná pravidla: začátek (zdroj je qrust44/hrot tools/rules/shared.md; měnit tam a zkopírovat do všech projektů) -->
 ## Společná pravidla všech Hrotových projektů

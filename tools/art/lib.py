@@ -1,0 +1,23 @@
+"""Shared maths for the drawings: palette, ordered dither, distance fields."""
+import numpy as np
+W,H=320,180
+B=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])
+B8=np.block([[4*B,4*B+2],[4*B+3,4*B+1]])/64.
+bay=np.tile(B8,(30,45))[:H,:W]
+hx=lambda s:tuple(int(s[i:i+2],16) for i in(1,3,5))
+PA=['#0b0b0d','#26262b','#605e5b','#a9a294','#f0e9d8']
+def smin(a,b,k):
+    h=np.clip(.5+.5*(b-a)/k,0,1);return b*(1-h)+a*h-k*h*(1-h)
+def ell(p,c,r):
+    q=(p-np.array(c));r=np.array(r)
+    k0=np.linalg.norm(q/r,axis=-1);k1=np.linalg.norm(q/(r*r),axis=-1)+1e-9
+    return k0*(k0-1)/k1
+def cap(p,a,b,r1,r2):
+    a=np.array(a);b=np.array(b);ba=b-a;t=np.clip(((p-a)@ba)/(ba@ba),0,1)
+    return np.linalg.norm(p-a-t[...,None]*ba,axis=-1)-(r1+(r2-r1)*t)
+def sm(p):
+    q=p.copy();q[...,0]=np.sqrt(q[...,0]**2+1e-4);return q
+def bayer(w,h):return np.tile(B8,(h//8+1,w//8+1))[:h,:w]
+def dither(v,pal=PA):
+    h,w=v.shape;n=len(pal);x=np.clip(v,0,1)*(n-1);lo=np.floor(x)
+    return np.array([hx(p) for p in pal],dtype=np.uint8)[np.clip(lo+((x-lo)>bayer(w,h)),0,n-1).astype(int)]
