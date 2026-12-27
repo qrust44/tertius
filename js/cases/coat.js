@@ -17,6 +17,8 @@ export default {
       t('[[ticket|A train ticket, today, 18:20]]. Wet at the edges.', '[[ticket|Jízdenka na vlak, dnes, 18:20]]. Na okrajích mokrá.')] },
     { id: 'chook', at: [236, 66], spot: t('The next hook', 'Vedlejší háček'), title: t('The empty hook next to it', 'Prázdný háček vedle'), rows: [
       t('Under it there is [[hook|a fresh puddle on the floor]]. Something wet hung here too.', 'Pod ním je [[hook|čerstvá louže]]. Viselo tu ještě něco mokrého.')] },
+    { id: 'nail', at: [352, 66], spot: t('A nail by the back door', 'Hřebík u zadních dveří'), title: t('A nail by the back door', 'Hřebík u zadních dveří'), rows: [
+      t('An old grey coat hangs on it, a third one, its cuffs singed. “That one is here every evening,” says Iris. “Whose it is? I’ve never asked.”', 'Visí na něm starý šedý kabát, už třetí. Má ožehlé manžety. „Ten tu visí každý večer,“ říká Iris. „Čí je? Nikdy jsem se neptala.“')] },
     { id: 'milo', by: 'milo', title: t('What Milo wrote', 'Co napsal Milo'), rows: [
       t('“I’ve had it for three years.', '„Mám ho tři roky.'),
       t('[[never|Nobody ever mended anything on it]].', '[[never|Nikdy se na něm nic nespravovalo]].'),
@@ -47,31 +49,31 @@ export default {
   ],
   parts: [
     { id: 'coat', name: t('Who gets the coat', 'Kdo dostane kabát'), options: [{ id: 'dario', text: t('Dario', 'Dario') }, { id: 'milo', text: t('Milo', 'Milo') }, { id: 'cafe', text: t('Nobody yet, it stays in the café', 'Zatím nikdo, zůstane v kavárně') }] },
-    { id: 'loss', name: t('And the one who goes home without it', 'A ten, kdo odejde bez něj'), options: [{ id: 'none', text: t('gets nothing', 'nedostane nic') }, { id: 'shared', text: t('gets 200 marks from the café, where the coats hung', 'dostane 200 marek od kavárny, kde kabáty visely') }] },
+    { id: 'other', name: t('And the other grey coat, the missing one', 'A ten druhý šedý kabát, který chybí'), options: [{ id: 'look', text: t('The café will ask around for it', 'Kavárna se po něm poptá') }, { id: 'leave', text: t('Nobody will look for it', 'Hledat se nebude') }] },
   ],
   summary: (v) => ({ dario: t('Dario leaves with the coat.', 'S kabátem odejde Dario.'), milo: t('Milo leaves with the coat.', 'S kabátem odejde Milo.'), cafe: t('The coat stays on its hook.', 'Kabát zůstane viset.') })[v.coat],
   reasons: [
     { id: 'proof', p: 'proof', fits: () => true, proof: ['mended', 'm-button', 'd-button'], text: t('Whoever wants something has to show it is theirs.', 'Kdo něco chce, musí doložit, že je to jeho.') },
     { id: 'honest', p: 'honest', fits: (v) => v.coat !== 'milo', proof: ['mended', 'train', 'pocket'], text: t('Whoever tells the arbiter something untrue loses the benefit of the doubt.', 'Kdo rozhodci neřekne pravdu, tomu se v pochybnostech nevěří.') },
-    { id: 'keeper', p: 'rule', fits: (v) => v.loss === 'shared' || v.coat === 'cafe', proof: ['two', 'm-button'], text: t('Whoever takes something in to look after answers for it.', 'Kdo si vezme věc do úschovy, odpovídá za ni.') },
+    { id: 'keeper', p: 'rule', fits: (v) => v.other === 'look' || v.coat === 'cafe', proof: ['two', 'm-button'], text: t('Whoever takes something in to look after answers for it.', 'Kdo si vezme věc do úschovy, odpovídá za ni.') },
   ],
   sound: (v, has) => (v.coat === 'milo' ? !has('mended') : true),
   settle(k) {
     k.earn(300); const c = k.v.coat, two = k.roll('truth') < .75;
     k.flag(c === 'dario' ? 'coatDario' : c === 'milo' ? 'coatMilo' : 'coatCafe'); k.ev(`coat-${c}`);
     k.move('people', k.why.points >= 2 ? 6 : -3);
-    if (k.v.loss === 'shared') { k.ev(k.roll('iris') < .6 ? 'iris-pays' : 'iris-refuses'); k.move('people', 2); }
+    if (k.v.other === 'look') { k.ev('iris-asks'); k.move('people', 2); }
     if (c === 'milo') k.ev('dario-cold');
-    k.ev(two ? (c === 'milo' ? 'second-milo' : 'second') : 'no-second');
+    if (k.v.other === 'look' || k.roll('itself') < .4) k.ev(two ? (c === 'milo' ? 'second-milo' : 'second') : 'no-second'); else k.ev('not-looked');
   },
   refuse(k) { k.flag('coatCafe'); k.ev('refused'); k.move('people', -5); },
   events: {
     'coat-dario': { from: 'Dario', text: t('Thank you. My sister says next time she will use yellow thread, so that nobody can argue.', 'Díky. Sestra vzkazuje, že příště vezme žlutou nit, aby se nedalo hádat.') },
     'coat-milo': { from: 'Milo', text: t('Thanks. It’s warm. The button is a bit odd, but one gets used to it.', 'Díky, hřeje. Ten knoflík je trochu divný, ale zvyknu si.') },
-    'coat-cafe': { from: 'Iris', text: t('It’s hanging here with a note on it. Two people a day come to look at it as if it were a picture.', 'Visí tu s cedulkou. Dvakrát denně se na něj někdo přijde podívat jako na obraz.') },
+    'coat-cafe': { from: 'Iris', text: t('It’s hanging here with a note on it. Four people have come to look at it already, as if it were a picture.', 'Visí tu s cedulkou. Už se na něj přišli podívat čtyři lidé, jako na obraz.') },
     'dario-cold': { from: 'Dario', text: t('I went home in a shirt. I’ll keep to what you said, because I promised to. I still know whose coat it was.', 'Šel jsem domů v košili. Budu se toho držet, protože jsem to slíbil. Čí ten kabát byl, vím stejně.') },
-    'iris-pays': { from: 'Iris', text: t('I put 200 marks on the counter. From today there is a sign: coats at your own risk.', 'Dala jsem na pult 200 marek. Ode dneška tu visí cedule: za odložené věci neručíme.') },
-    'iris-refuses': { from: 'Iris', text: t('I never agreed to have you judge me. I wasn’t even there. I won’t pay 200 marks for a hook in a wall.', 'Já jsem s vaším soudem nesouhlasila a ani jsem u něj nebyla. Za háček ve zdi 200 marek platit nebudu.') },
+    'iris-asks': { from: 'Iris', text: t('I’ve asked everybody who was here. And I’ve put up a sign: coats at your own risk. It won’t help, but it’s up.', 'Obešla jsem všechny, kdo tu byli. A pověsila jsem ceduli: za odložené věci neručíme. Nepomůže to, ale visí.') },
+    'not-looked': { late: true, from: t('The hotel', 'Hotel'), text: t('A grey coat was left in one of our rooms. The guest says it isn’t his, that he took it in a café. Nobody has asked about it, so we gave it to the porter.', 'V jednom pokoji zůstal šedý kabát. Host říká, že není jeho, že ho má z nějaké kavárny. Nikdo se po něm neptal, tak ho dostal vrátný.') },
     second: { late: true, from: t('A guest from the hotel', 'Host z hotelu'), text: t('I took somebody else’s grey coat from the café by mistake. I’m sending it back. There’s a library card in it, name of Milo.', 'Omylem mám z kavárny cizí šedý kabát. Posílám ho zpátky. Je v něm průkazka do knihovny na jméno Milo.') },
     'second-milo': { late: true, from: 'Milo', text: t('A man from the hotel brought my coat back. The real one. So now I have two, and I have to walk past the depot every day.', 'Host z hotelu mi přinesl můj kabát. Ten pravý. Takže teď mám dva a každý den chodím kolem depa.') },
     'no-second': { late: true, from: 'Iris', text: t('Nobody has brought any other coat. Maybe there were two. Maybe there was only ever one.', 'Žádný další kabát nikdo nepřinesl. Možná byly dva. A možná byl celou dobu jen jeden.') },

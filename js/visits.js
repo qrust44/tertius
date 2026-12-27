@@ -1,7 +1,7 @@
-// People who come without a file: Ada with a trifle, and a side that comes back because of an old verdict. And the lines in the notebook that the player did not write. Data only.
+// People who come without a file: Ada with a trifle and later with a question, and a side that comes back because of an old verdict. And the lines in the notebook that the player did not write. Data only.
 const t = (en, cs) => ({ en, cs });
 
-/** Ada comes once in a game, in the evening, with one of these (visitor() in rules.js picks the day and the trifle).
+/** Ada comes on three evenings with one of these (visitor() in rules.js picks the day and the trifle).
  *  say: what she tells, one after another; options: one sentence each, reply: what she says to it, late: what became of it, told at the very end. */
 export const TRIFLES = [
   { say: [t('Good evening. Ada, from upstairs. I haven’t got a case, only a thing. Do you mind?', 'Dobrý večer. Ada, shora. Případ nemám, jenom takovou věc. Můžu?'), t('There was an umbrella hanging on my door handle. Wet. I dried it, and now I don’t know whose it is. What do I do with it?', 'Na klice mi visel deštník. Mokrý. Usušila jsem ho a teď nevím, čí je. Co s ním?')],
@@ -30,7 +30,25 @@ export const TRIFLES = [
       { id: 'same', text: t('That both were the same.', 'Že byly oba stejné.'), reply: t('So neither of them will be pleased and I’ll have peace. That’s how you do it here?', 'Takže nebude mít radost žádná a já budu mít klid. Tak se to tady dělá?'), late: t('Ada said that both cakes were the same. Now she gets two every week.', 'Ada řekla, že byly oba koláče stejné. Teď dostává každý týden dva.') },
       { id: 'taste', text: t('Let them taste each other’s.', 'Ať ochutnají jedna od druhé.'), reply: t('Oh. And what if they both like the awful one?', 'No jo. A co když bude oběma chutnat ten hrozný?'), late: t('The two of them tasted each other’s cake. They agreed that the third one was the best. Nobody baked a third one.', 'Ty dvě ochutnaly jedna od druhé. Shodly se, že nejlepší byl ten třetí. Třetí nikdo nepekl.') }] },
 ];
-export const UPSTAIRS = t('The landlord says that nobody has lived above the office for years.', 'Domácí říká, že nad kanceláří už roky nikdo nebydlí.');
+/** What she adds at the door, by the day: about the other neighbour whom nobody has seen. */
+export const ADDS = {
+  2: t('And that gentleman on your stairs in the mornings, is he one of yours? He always says good morning so nicely.', 'A ten pán, co u vás ráno sedává na schodech, to je váš? Tak hezky zdraví.'),
+  5: t('Did the telephone wake you as well? There was somebody in the booth down there. I can see it from my window.', 'Vás taky vzbudil ten telefon? Dole v budce někdo stál. Vidím na ni z okna.'),
+  9: t('Have you noticed that nobody sits on your stairs any more? I’ve been listening for it since Sunday.', 'Všimli jste si, že už u vás na schodech nikdo nesedí? Poslouchám to od neděle.'),
+};
+/** Two evenings when she has no trifle. The answers come back in the last case (flags ada12a to ada14c). */
+export const TALKS = {
+  12: { say: [t('Good evening. I haven’t brought anything today. To be honest, I made up most of those little things. I wanted to see how you do it.', 'Dobrý večer. Dneska nic nemám. Abych se přiznala, většinu těch drobností jsem si vymyslela. Chtěla jsem vidět, jak to děláte.'), t('Because there’s one thing I haven’t made up. If somebody disappears and nobody misses them, can you go to an arbiter with that?', 'Protože jednu věc jsem si nevymyslela. Když někdo zmizí a nikomu nechybí, dá se s tím jít k rozhodci?')],
+    options: [
+      { id: 'a', text: t('First find out who you’re complaining about.', 'Napřed si zjistěte, na koho si stěžujete.'), reply: t('Who I’m complaining about. That’s what they told him as well.', 'Na koho si stěžuju. To mu řekli taky.') },
+      { id: 'b', text: t('Look for them first. A verdict can wait.', 'Napřed ho hledejte. Verdikt počká.'), reply: t('I’ve been looking since Sunday. At night, with a torch. It’s very dark out there now, you know.', 'Hledám od neděle. V noci, s baterkou. Venku je teď hrozná tma, víte.') },
+      { id: 'c', text: t('Tell me more about them.', 'Povězte mi o něm víc.'), reply: t('He was kind. He’s got burnt cuffs from the bulbs. Another time I’ll tell you more, I’d only cry now.', 'Byl hodný. Manžety má spálené od žárovek. Víc vám řeknu jindy, teď bych jen brečela.') }] },
+  14: { say: [t('Good evening. I’ve asked in the whole house. Nobody is looking for him. Everybody thinks that somebody else is.', 'Dobrý večer. Ptala jsem se v celém domě. Nikdo ho nehledá. Každý si myslí, že ho hledá někdo jiný.'), t('May I come tomorrow with a proper case? Only I haven’t got the other side.', 'Můžu zítra přijít s opravdovým případem? Jenom nemám druhou stranu.')],
+    options: [
+      { id: 'a', text: t('Come. We’ll see.', 'Přijďte. Uvidíme.'), reply: t('Thank you. I’ll bring a chair for him as well.', 'Děkuju. Přinesu židli i pro něj.') },
+      { id: 'b', text: t('Without the other side it can’t be done.', 'Bez druhé strany to nejde.'), reply: t('That’s what your predecessor said. Then I’ll have to bring one.', 'To říkal ten před vámi. Tak budu muset nějakou přivést.') },
+      { id: 'c', text: t('What’s his name?', 'Jak se jmenuje?'), reply: t('Do you know that you’re the first to ask? I’ll tell you tomorrow, at his place.', 'Víte, že se na to ptáte první? Řeknu vám to zítra, u něj doma.') }] },
+};
 
 /** One of the sides comes back once in a game with a new paper (comeback() in rules.js picks the day and the case).
  *  when: flags that have to hold on that morning, lost: which verdicts bring this person back. forgets: flags that do not hold any more once somebody has come back, undoes: those that fall only when the verdict does. real and fake: what came out about the paper at the very end, whatever was decided. */
@@ -55,7 +73,7 @@ export const BACK = {
       real: t('The other customer with the bent doors exists. Rufus made him new ones and never told anybody.', 'Ten druhý zákazník s křivými dvířky existuje. Rufus mu udělal nová a nikomu to neřekl.'), fake: t('The letter from the other customer was typed on a machine that stands at Sureguard.', 'Dopis od druhého zákazníka je psaný na stroji, který stojí v Sureguardu.') }],
   web: [
     { who: 'milo', mood: 'nervous', lost: (v) => v.pay <= 8000, say: t('Hi. I was cleaning the disk and I found one message. I should have found it back then.', 'Dobrý. Čistil jsem disk a našel jsem jednu zprávu. Měl jsem ji najít už tenkrát.'),
-      title: t('A message printed out', 'Vytištěná zpráva'), rows: [t('From: Iris. “There’s no hurry with it. After the holidays will do.”', 'Od: Iris. „Nespěchá to. Po svátcích úplně stačí.“'), t('Dated 20 November. Milo printed it himself.', 'Datum 20. listopadu. Tiskl to sám Milo.')],
+      title: t('A message printed out', 'Vytištěná zpráva'), rows: [t('From: Iris. “There’s no hurry with it. By the end of October will do.”', 'Od: Iris. „Nespěchá to. Do konce října úplně stačí.“'), t('Dated 3 October. Milo printed it himself.', 'Datum 3. října. Tiskl to sám Milo.')],
       changed: t('Really? I mean, thanks. I’ll frame the message.', 'Fakt? Teda, díky. Tu zprávu si zarámuju.'), kept: t('Okay. I’d say the same if I didn’t know me.', 'Jasně. Kdybych se neznal, řekl bych to samé.'),
       real: t('Iris has found that message to Milo as well. She had forgotten that she’d ever written it.', 'Iris tu zprávu pro Mila našla taky. Úplně zapomněla, že ji kdy psala.'), fake: t('In the message Milo printed out there’s a comma where Iris never puts one.', 'Ve zprávě, kterou Milo vytiskl, je čárka tam, kde ji Iris nikdy nepíše.') },
     { who: 'iris', mood: 'nervous', when: '!irisWeb', lost: (v) => v.pay >= 14000, say: t('I’ve been asking around about that page. I’ve written down everybody who ordered a cake there.', 'Ptala jsem se lidí na tu stránku. Sepsala jsem všechny, kdo si na ní objednali dort.'),
@@ -64,10 +82,10 @@ export const BACK = {
       real: t('Nine of the eleven people from Iris’s list have confirmed their orders. The other two are still waiting for the cake.', 'Devět z jedenácti lidí z Irisina seznamu objednávku potvrdilo. Dva na dort pořád čekají.'), fake: t('Four people from Iris’s list live at numbers our street doesn’t have.', 'Čtyři lidé z Irisina seznamu bydlí v číslech, která naše ulice nemá.') }],
   tables: [
     { who: 'rufus', mood: 'nervous', when: '!tablesDone', lost: (v) => v.end !== 'finish' || v.wait > 0, say: t('It’s about the tables. The sawmill has written to me. It’s late, but it’s from them.', 'Je to kvůli těm stolům. Napsali mi z pily. Pozdě, ale je to od nich.'),
-      title: t('A letter from the sawmill', 'Dopis z pily'), rows: [t('“The price list is for orders of a hundred boards and more.', '„Ceník platí pro objednávky od sta prken.'), t('Small customers paid double all through the autumn.” No date.', 'Malí zákazníci platili celý podzim dvojnásobek.“ Bez data.')],
+      title: t('A letter from the sawmill', 'Dopis z pily'), rows: [t('“The price list is for orders of a hundred boards and more.', '„Ceník platí pro objednávky od sta prken.'), t('Small customers paid double all through the summer.” No date.', 'Malí zákazníci platili celé léto dvojnásobek.“ Bez data.')],
       changed: t('So a verdict can be planed down too. I’ve learned something.', 'Takže i verdikt se dá ohoblovat. To jsem se něco naučil.'), kept: t('Well. I’ve got plenty of paper for the stove, then.', 'No. Tak aspoň mám čím zatopit.'),
       real: t('The sawmill admits that small customers paid double. It has changed the price list and the date on it.', 'Pila uznala, že malí zákazníci platili dvojnásobek. Změnila ceník i datum na něm.'), fake: t('The sawmill knows nothing about a letter to Rufus. The paper smells of varnish.', 'Pila o dopisu pro Rufuse nic neví. Papír je cítit lakem.') },
-    { who: 'nora', mood: 'angry', lost: (v) => v.end === 'finish' && !v.wait, say: t('I’ll be brief, I’ve got guests at breakfast. This happened on Saturday.', 'Jen krátce, mám hosty u snídaně. Tohle se stalo v sobotu.'),
+    { who: 'nora', mood: 'angry', lost: (v) => v.end === 'finish' && !v.wait, say: t('I’ll be brief, I’ve got guests at breakfast. This happened yesterday.', 'Jen krátce, mám hosty u snídaně. Tohle se stalo včera.'),
       title: t('A photo from the ballroom', 'Fotka z tanečního sálu'), rows: [t('An oak table with three legs. The fourth one lies beside it.', 'Dubový stůl se třemi nohami. Čtvrtá leží vedle.'), t('The break is clean. In the corner there’s a shoe.', 'Lom je hladký. V rohu je vidět bota.')],
       changed: t('Thank you. You’ll be the first arbiter I recommend to guests.', 'Děkuju. Budete první, koho z rozhodců doporučím hostům.'), kept: t('As you wish. I’ll put the vase on it and won’t let anybody near.', 'Jak chcete. Dám na něj vázu a nikoho k němu nepustím.'),
       real: t('Another leg has come off a table at the hotel. This time nobody was near it.', 'V hotelu upadla noha dalšímu stolu. Tentokrát u něj nikdo nebyl.'), fake: t('A guest has written to the hotel about a lost shoe. He sends his regards to the table.', 'Hotelu napsal host kvůli ztracené botě. Stůl nechává pozdravovat.') }],
@@ -75,5 +93,5 @@ export const BACK = {
 /** What the evening paper writes in short on the day of such a visit. */
 export const RETURNED = { change: t('A verdict has been taken back on the first floor. Fee returned, ink still wet.', 'V prvním patře se odvolal verdikt. Odměna vrácena, inkoust ještě mokrý.'), keep: t('Somebody went up to the first floor with a paper this morning and came down with it.', 'Někdo šel ráno do prvního patra s papírem a s papírem se zase vrátil.') };
 
-/** The other hand in the notebook. It writes seldom, always the same things. stray() in rules.js says when. */
-export const STRAY = [t('Thirteen up.', 'Nahoru třináct.'), t('Thirteen up. Fourteen down.', 'Nahoru třináct. Dolů čtrnáct.'), t('Thirteen up. Fourteen down. Thirteen up. Fourteen down. Thirteen up.', 'Nahoru třináct. Dolů čtrnáct. Nahoru třináct. Dolů čtrnáct. Nahoru třináct.')];
+/** The other hand in the notebook. It counts, and on the last page it asks. stray() in rules.js says when. */
+export const STRAY = [t('Thirteen up.', 'Nahoru třináct.'), t('Thirteen up. Fourteen down.', 'Nahoru třináct. Dolů čtrnáct.'), t('Good morning. I’ve only come to sharpen the pencils.', 'Dobré ráno. Jdu jen ořezat tužky.'), t('It can’t be done without the other side. Without the other side. Without the other side.', 'Bez druhé strany to nejde. Bez druhé strany. Bez druhé strany.'), t('When is it my turn?', 'Kdy přijdu na řadu?')];

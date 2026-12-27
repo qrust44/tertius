@@ -88,7 +88,11 @@ def notepad(p):
     q=turn(p,.25);x,y,z=q[...,0],q[...,1],q[...,2];ln=(np.abs(np.mod(z,.2)-.1)<.035)&(np.abs(x)<.5-.25*(np.floor(z*5)%2==0))&(np.abs(z)<.62);o=[(box(q,(0,.08,.05),(.70,.07,.90),.02),np.where(ln,.12,1.1),0),(cap(q,(.95,.08,-.5),(1.15,.08,.55),.05,.03),.9,1)]
     for i in range(7):o.append((torus(q[...,[1,0,2]],(.10,-.54+.18*i,-.86),.09,.025),.7,0))
     return o
-PROPS={"tea":(tea,56,40,28,31,24,.30),"bill":(sheet,56,40,28,24,22,.46),"keys":(carkeys,56,40,30,26,18,.46),"doorlet":(doorlet,56,40,28,28,21,.34),"rule":(rule,56,40,28,24,20,.44),"remote":(zapper,56,40,28,25,20,.42),"money":(coins,56,40,25,26,21,.40),"tome":(tome,56,40,28,26,21,.42),"lock":(lockset,56,40,28,26,22,.40),"envelope":(envelope,56,40,28,24,22,.44),"floppy":(floppies,56,40,28,25,20,.52),"leg":(tableleg,56,40,29,25,18,.40),"rope":(rope,56,40,23,25,20,.42),"shell":(shells,56,40,28,26,24,.40),"pad":(notepad,56,40,26,25,20,.50),"branch":(sprig,56,40,28,27,20,.44),"jam":(jam,56,40,24,31,24,.30),"sticker":(sticker,56,40,28,24,22,.55)}
+def oldfile(p):
+    """A thick file tied with a string. It lay at the very bottom."""
+    q=turn(p,.22);x,y,z=q[...,0],q[...,1],q[...,2];st=(np.abs(x+.1)<.035)|(np.abs(z-.05)<.035)
+    return[(box(q,(0,.05,0),(1.0,.05,.74),.03),np.where(st,.2,.72),0),(box(q,(.03,.17,.02),(.95,.07,.68),.02),1.1,0),(box(q,(0,.29,0),(1.0,.05,.74),.03),np.where(st,.95,.66),np.where(st,1,0)),(box(q,(.52,.35,-.35),(.30,.012,.14),.0),1.15,0)]
+PROPS={"tea":(tea,56,40,28,31,24,.30),"bill":(sheet,56,40,28,24,22,.46),"keys":(carkeys,56,40,30,26,18,.46),"doorlet":(doorlet,56,40,28,28,21,.34),"rule":(rule,56,40,28,24,20,.44),"remote":(zapper,56,40,28,25,20,.42),"money":(coins,56,40,25,26,21,.40),"tome":(tome,56,40,28,26,21,.42),"lock":(lockset,56,40,28,26,22,.40),"envelope":(envelope,56,40,28,24,22,.44),"floppy":(floppies,56,40,28,25,20,.52),"leg":(tableleg,56,40,29,25,18,.40),"rope":(rope,56,40,23,25,20,.42),"shell":(shells,56,40,28,26,24,.40),"pad":(notepad,56,40,26,25,20,.50),"branch":(sprig,56,40,28,27,20,.44),"jam":(jam,56,40,24,31,24,.30),"sticker":(sticker,56,40,28,24,22,.55),"folder":(oldfile,56,40,28,27,23,.40)}
 props=lambda:frames(PROPS,56,40)
 
 # ---- the walls: the office as it is and as it could be; only the part that differs is kept

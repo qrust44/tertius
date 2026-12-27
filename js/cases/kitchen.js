@@ -1,8 +1,8 @@
 // Case: the kitchen. Two experts, two answers, and an agency that only covers so much.
 const t = (en, cs) => ({ en, cs });
 export default {
-  id: 'kitchen', day: 2, place: 'kitchen', maxQuestions: 3, fee: 1500, echo: 'parking', title: t('The kitchen', 'Kuchyň'), seats: ['theo', 'rufus'],
-  about: t('Rufus built Theo a kitchen for 24,000 marks. After two months the doors have warped and won’t close.', 'Rufus udělal Theovi kuchyň za 24 000 marek. Po dvou měsících se dvířka zkroutila a nejdou zavřít.'),
+  id: 'kitchen', day: 3, place: 'kitchen', maxQuestions: 3, fee: 1500, echo: 'parking', title: t('The kitchen', 'Kuchyň'), seats: ['theo', 'rufus'],
+  about: t('Rufus built Theo a kitchen for 24,000 marks. After a month the doors have warped and won’t close.', 'Rufus udělal Theovi kuchyň za 24 000 marek. Po měsíci se dvířka zkroutila a nejdou zavřít.'),
   wants: { theo: t('all 24,000 marks back', 'zpátky všech 24 000 marek'), rufus: t('to keep his money', 'nechat si peníze') },
   arrival: [
     { who: 'theo', mood: 'angry', puts: 'doorlet', say: t('Twenty-four thousand. And I hold my cupboards shut with a rubber band.', 'Dvacet čtyři tisíc. A skříňky mi drží zavřené gumička.') },
@@ -32,7 +32,8 @@ export default {
       t('The boards [[dried|had been drying with me all summer]].', 'Desky [[dried|se u mě sušily celé léto]].'),
       t('He should look behind his own sink.”', 'Ať se podívá za svůj dřez.“')] },
     { id: 'wall', at: [96, 78], spot: t('Behind the sink', 'Za dřezem'), title: t('The wall behind the sink', 'Zeď za dřezem'), rows: [
-      t('[[mould|A black patch of mould]], painted over at least once.', '[[mould|Černá mapa od plísně]], aspoň jednou přetřená.'), t('When it’s quiet, something drips inside the wall.', 'Když je ticho, ve zdi něco kape.')] },
+      t('[[mould|A black patch of mould]], painted over at least once.', '[[mould|Černá mapa od plísně]], aspoň jednou přetřená.'), t('When it’s quiet, something drips inside the wall.', 'Když je ticho, ve zdi něco kape.'),
+      t('Behind the wall is flat 3. The landlord says that nobody lives there. In the evening there is a light in it.', 'Za zdí je byt 3. Domácí říká, že v něm nikdo nebydlí. Večer se v něm svítí.')] },
     { id: 'cupboard', at: [252, 52], spot: t('The cupboards', 'Skříňky'), title: t('Cupboards and doors', 'Skříňky a dvířka'), rows: [
       t('Fourteen doors, all bent, held by rubber bands. [[stand|The cupboards themselves are straight]].', 'Čtrnáct dvířek, všechna zkroucená, na gumičkách. [[stand|Samotné skříňky jsou rovné]].')] },
     { id: 'expert', paid: 400, sale: t('Sureguard recommends its own expert for 400 marks. Quick and tidy.', 'Sureguard doporučuje svého znalce za 400 marek. Rychle a pořádně.'), title: t('Report by an expert Sureguard uses', 'Posudek znalce, kterého používá Sureguard'), rows: [
@@ -66,22 +67,22 @@ export default {
   ],
   parts: [
     { id: 'share', cls: 'five', name: t('Blame, Rufus : Theo', 'Vina Rufus : Theo'), options: [100, 80, 50, 20, 0].map((x) => ({ id: x, text: t(`${x}:${100 - x}`, `${x}:${100 - x}`) })) },
-    { id: 'damage', name: t('Damage you recognise', 'Uznaná škoda'), options: [{ id: 24000, text: t('24,000, the whole kitchen', '24 000, celá kuchyň') }, { id: 9000, text: t('9,000, the doors', '9 000, dvířka') }] },
-    { id: 'duty', name: t('What has to be done', 'Co se má stát'), options: [
-      { id: 'pay', text: t('Rufus pays within 14 days', 'Rufus zaplatí do 14 dnů') },
-      { id: 'parts', text: t('Rufus pays over a year', 'Rufus bude splácet rok') },
+    { id: 'damage', if: (v) => v.share > 0, name: t('Damage you recognise', 'Uznaná škoda'), options: [{ id: 24000, text: t('24,000, the whole kitchen', '24 000, celá kuchyň') }, { id: 9000, text: t('9,000, the doors', '9 000, dvířka') }] },
+    { id: 'duty', if: (v) => v.share > 0, name: t('What has to be done', 'Co se má stát'), options: [
+      { id: 'pay', text: t('Rufus pays at once', 'Rufus zaplatí hned') },
+      { id: 'parts', if: (v) => v.damage * v.share / 100 > 10000, text: t('What Pennywatch doesn’t cover, Rufus pays off over a year', 'Co nepokryje Pennywatch, bude Rufus rok splácet') },
       { id: 'fix', text: t('Rufus makes new doors from dry wood, money only if he is late', 'Rufus udělá nová dvířka ze suchého dřeva, peníze jen když to nestihne') }] },
   ],
-  summary: (v) => { const n = Math.round(v.damage * v.share / 100); return v.duty === 'fix' ? t('Rufus makes new doors.', 'Rufus udělá nová dvířka.') : n ? t(`Rufus pays ${n} marks.`, `Rufus zaplatí ${n} marek.`) : t('Rufus pays nothing.', 'Rufus neplatí nic.'); },
+  summary: (v) => { const n = v.share ? Math.round(v.damage * v.share / 100) : 0; return v.duty === 'fix' ? t('Rufus makes new doors.', 'Rufus udělá nová dvířka.') : n ? t(`Rufus pays ${n} marks.`, `Rufus zaplatí ${n} marek.`) : t('Rufus pays nothing.', 'Rufus neplatí nic.'); },
   reasons: [
     { id: 'cause', p: 'cause', fits: (v) => v.share >= 80, proof: ['fresh', 'expert', 'r-fresh'], text: t('Whoever caused the damage puts it right.', 'Kdo škodu způsobil, ten ji napraví.') },
     { id: 'share', p: 'share', fits: (v) => v.share > 0 && v.share < 100, proof: ['fresh', 'patch', 'other', 'over'], text: t('Everyone answers for their own part of the damage.', 'Každý odpovídá za svůj díl škody.') },
     { id: 'rule', p: 'rule', fits: (v) => v.share !== 50, proof: ['fresh', 'over'], text: t('What was agreed counts. Whoever breaks it bears the risk.', 'Platí, co bylo dohodnuto. Kdo to poruší, nese riziko.') },
     { id: 'honest', p: 'honest', fits: (v) => v.share > 0 && v.share < 100, proof: ['r-fresh', 't-patch', 't-experts'], text: t('Whoever hides something from the arbiter loses the benefit of the doubt.', 'Kdo rozhodci něco zatají, tomu se v pochybnostech nevěří.') },
   ],
-  sound: (v, has) => v.damage === 9000 ? has('part') || has('t-use') : !has('part'),
+  sound: (v, has) => !v.share ? has('patch') || has('over') : v.damage === 9000 ? has('part') || has('t-use') : !has('part'),
   settle(k) {
-    const v = k.v, award = Math.round(v.damage * v.share / 100); k.earn(1500); let final = award, over = k.appeal(award >= 7200 ? 'pennywatch' : 'sureguard'); if (over) final = 4500;
+    const v = k.v, award = v.share ? Math.round(v.damage * v.share / 100) : 0; k.earn(1500); let final = award, over = k.appeal(award >= 7200 ? 'pennywatch' : 'sureguard'); if (over) final = 4500;
     if (v.duty === 'fix' && !over) {
       if (k.roll('fix') < .68) { k.ev('fix-good'); k.flag('rufusFixed'); k.move('people', 8); k.move('sureguard', 2); k.move('pennywatch', 6); final = 0; }
       else { k.ev('fix-late'); k.move('people', -3); k.move('sureguard', -5); final = Math.min(award, 9000); }
@@ -97,8 +98,8 @@ export default {
   refuse(k) { k.ev('refused'); k.move('people', -6); k.move('sureguard', -4); k.move('pennywatch', -2); },
   events: {
     'codex-overturns': { from: 'Codex', text: t('The reason does not carry the ruling. We looked only at the doors and split them in half: {final} marks.', 'Důvod ten verdikt neunese. Dívali jsme se jen na dvířka a dělíme je napůl: {final} marek.') },
-    'fix-good': { from: 'Theo', text: t('He came with new doors. He stood in the kitchen for an hour opening and closing them. Then he told me to see to the wall. I will.', 'Přinesl nová dvířka. Hodinu stál v kuchyni a otvíral je a zavíral. Pak řekl, ať něco udělám s tou zdí. Udělám.') },
-    'fix-late': { from: 'Theo', text: t('The month is up and I have three doors out of fourteen. Rufus says dry wood can’t be hurried. I want the {final} marks now.', 'Měsíc uplynul a mám troje dvířka ze čtrnácti. Rufus říká, že suché dřevo se nedá uspěchat. Chci těch {final} marek.') },
+    'fix-good': { from: 'Theo', text: t('He came the same evening, measured everything again and in the morning he brought the first three. He stood in the kitchen for an hour opening and closing them. Then he told me to see to the wall. I will.', 'Přišel ještě večer, všechno znovu přeměřil a ráno přinesl první troje. Hodinu stál v kuchyni a otvíral je a zavíral. Pak řekl, ať něco udělám s tou zdí. Udělám.') },
+    'fix-late': { from: 'Theo', text: t('He was to start in the morning. He didn’t come. He sent word that dry wood can’t be hurried. I want the {final} marks now.', 'Měl začít hned ráno. Nepřišel. Vzkázal, že suché dřevo se nedá uspěchat. Chci těch {final} marek.') },
     'penny-limit': { from: 'Pennywatch', text: t('Under the terms we have paid 10,000 marks. The remaining {rest} is a matter for our client. For forty marks a month we really can’t do more.', 'Podle podmínek jsme zaplatili 10 000 marek. Zbylých {rest} je věc klienta. Za čtyřicet marek měsíčně víc opravdu nejde.') },
     'rufus-closes': { from: 'Rufus', text: t('I sold the saw and the big plane. There is a paper on the workshop door. I don’t know what one does in the morning when one doesn’t go to work.', 'Prodal jsem pilu a velkou hoblovku. Na dílně visí papír. Nevím, co se dělá ráno, když se nejde do práce.') },
     'rufus-parts': { from: 'Rufus', text: t('I’ll be paying for a year. I’ll manage. I have a drying shed now, so perhaps it was good for something.', 'Budu splácet rok. Zvládnu to. Už mám sušárnu, tak to snad bylo k něčemu.') },
@@ -106,10 +107,10 @@ export default {
     'rufus-free': { from: 'Rufus', text: t('Thirty years, and somebody finally wrote it down: it isn’t always the carpenter.', 'Třicet let a konečně to někdo napsal: nemůže za to vždycky truhlář.') },
     'theo-band': { from: 'Theo', text: t('I’ve bought better rubber bands.', 'Mám lepší gumičky.') },
     'expert-known': { from: t('Street News', 'Pouliční noviny'), text: t('The report in the kitchen case came from a man who gets nine jobs in ten from Sureguard. The arbiter knew about it.', 'Posudek v případu Kuchyň psal člověk, který má devět zakázek z deseti od Sureguardu. V kanceláři rozhodce se to vědělo.') },
-    'parts-done': { from: 'Iris', text: t('One more thing about the car park. Theo brought the last part today. He waited until I counted it, and then he ordered a tea.', 'Ještě k tomu parkovišti. Theo dnes přinesl poslední splátku. Počkal, až ji přepočítám, a pak si objednal čaj.') },
-    'parts-late': { from: 'Iris', text: t('One more thing about the car park. The second part hasn’t come and Theo crosses the road when he sees me. You gave him time. He’s taking it.', 'Ještě k tomu parkovišti. Druhá splátka nepřišla a Theo přechází na druhou stranu, když mě vidí. Dostal od vás čas. Tak si ho bere.') },
-    'truth-pipe': { late: true, from: t('The neighbour above', 'Soused z patra'), text: t('They found a cracked pipe in the wall, just above Theo’s sink. It has been dripping for years. Nobody could have known.', 'Ve zdi našli prasklou trubku, přímo nad Theovým dřezem. Kapala roky. To nemohl nikdo vědět.') },
+    'parts-done': { from: 'Iris', text: t('One more thing about the car park. Theo brought the first part today. He waited until I counted it, and then he ordered a tea.', 'Ještě k tomu parkovišti. Theo dnes přinesl první splátku. Počkal, až ji přepočítám, a pak si objednal čaj.') },
+    'parts-late': { from: 'Iris', text: t('One more thing about the car park. The first part was to come today and Theo crosses the road when he sees me. You gave him time. He’s taking it.', 'Ještě k tomu parkovišti. První splátka měla přijít dneska a Theo přechází na druhou stranu, když mě vidí. Dostal od vás čas. Tak si ho bere.') },
+    'truth-pipe': { late: true, from: t('The neighbour above', 'Soused z patra'), text: t('They found a cracked pipe in the wall between Theo and flat 3. It has been dripping for years. We rang at number 3, but nobody came to the door.', 'Ve zdi mezi Theem a trojkou našli prasklou trubku. Kapala roky. Na trojku jsme zvonili, ale nikdo neotevřel.') },
     'truth-mill': { late: true, from: t('The sawmill', 'Pila'), text: t('We mixed up the labels in September. What we sold as fresh was half dry, and the other way round. We’re sorry, it was a busy week.', 'V září jsme si popletli štítky. Co mělo být čerstvé, bylo napůl suché, a naopak. Omlouváme se, bylo toho moc.') },
-    refused: { from: 'Theo', text: t('Libra took it for twice your price and says it will decide in the spring. The rubber band broke yesterday.', 'Vzala to Libra za dvojnásobek a rozhodne prý na jaře. Gumička včera praskla.') },
+    refused: { from: 'Theo', text: t('Libra took it for twice your price and says it will decide in the spring. The rubber band has broken.', 'Vzala to Libra za dvojnásobek a rozhodne prý na jaře. Gumička praskla.') },
   },
 };

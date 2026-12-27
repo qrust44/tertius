@@ -12,4 +12,5 @@ export default {
   vera: { name: 'Vera', acc: 'Veru', agency: null, role: t('judges at Candor', 'soudí v Candoru') },
   magnus: { name: 'Magnus', acc: 'Magnuse', agency: 'Ironhold', role: t('speaks for the agency', 'mluví za agenturu') },
   ada: { name: 'Ada', acc: 'Adu', agency: null, role: t('lives upstairs', 'bydlí nahoře') },
+  silas: { name: 'Silas', acc: 'Silase', agency: null, role: t('had this office before you', 'měl tuhle kancelář před tebou') },
 };

@@ -1,13 +1,13 @@
 // Case: the broken jaw. The arbiter already knows the one who did it, and every way of stopping him looks a little like a prison.
 const t = (en, cs) => ({ en, cs });
 export default {
-  id: 'jaw', day: 5, place: 'cell', maxQuestions: 3, fee: 1500, echo: 'nose', title: t('A handle on the outside', 'Klika jen zvenku'), seats: ['milo', 'dario'],
+  id: 'jaw', day: 10, place: 'cell', maxQuestions: 3, fee: 1500, echo: 'nose', title: t('A handle on the outside', 'Klika jen zvenku'), seats: ['milo', 'dario'],
   about: t('Dario broke Milo’s jaw in front of the depot. You have had Dario on your desk before. Now he is sitting in a room whose door has no handle on the inside.', 'Dario zlomil Milovi před depem čelist. Dario už u tebe na stole ležel. Teď sedí v místnosti, kde dveře nemají zevnitř kliku.'),
   wants: { milo: t('14,500 marks, and never to meet him again', '14 500 marek a už ho nikdy nepotkat'), dario: t('to go home', 'jít domů') },
   arrival: [
     { who: 'milo', mood: 'nervous', puts: 'pad', say: t('It’s wired. I talk through my teeth. So I’ll be short.', 'Mám ji zadrátovanou. Mluvím přes zuby. Tak budu stručný.') },
     { who: 'dario', mood: 'away', when: '!darioListed', say: t('I did it. Twelve people were standing there. I’m not going to tell you a story about it.', 'Udělal jsem to. Stálo tam dvanáct lidí. Nebudu vám k tomu nic vykládat.') },
-    { who: 'dario', mood: 'angry', when: 'darioListed', say: t('Your list. Three months I haven’t bought bread on this street. And he stood at the gate and read my name from it out loud. As a joke.', 'Ten váš seznam. Tři měsíce jsem v téhle ulici nekoupil chleba. A on se postavil k bráně a nahlas z něj přečetl moje jméno. Pro legraci.') },
+    { who: 'dario', mood: 'angry', when: 'darioListed', say: t('Your list. For six days I haven’t bought bread on this street. And he stood at the gate and read my name from it out loud. As a joke.', 'Ten váš seznam. Šest dní jsem v téhle ulici nekoupil chleba. A on se postavil k bráně a nahlas z něj přečetl moje jméno. Pro legraci.') },
     { who: 'dario', mood: 'nervous', when: 'courtLibra', say: t('I pay nine thousand for a window I never touched. Then he comes and laughs about the window.', 'Splácím devět tisíc za výlohu, na kterou jsem nesáhl. A pak přijde on a té výloze se směje.') },
     { who: 'milo', mood: 'angry', say: t('Two months without work. And who stops him next time? You?', 'Dva měsíce bez práce. A kdo ho zastaví příště? Vy?') },
   ],
@@ -22,16 +22,17 @@ export default {
     { id: 'gate', title: t('What the gatekeeper heard', 'Co slyšel vrátný'), rows: [
       t('Milo stood by the gate for ten minutes. He shouted: [[thief|“Lock up your televisions!”]]', 'Milo stál u brány deset minut. Křičel: [[thief|„Schovejte televize!“]]')] },
     { id: 'poster', at: [330, 52], spot: t('The poster in the corridor', 'Plakát na chodbě'), title: t('A new cinema poster', 'Nový plakát kina'), rows: [
-      t('Small print at the bottom: [[made|drawn by Milo, last week]].', 'Dole drobným písmem: [[made|kreslil Milo, minulý týden]].')] },
+      t('Small print at the bottom: [[made|drawn by Milo, today’s date]]. The colour isn’t dry.', 'Dole drobným písmem: [[made|kreslil Milo, dnešní datum]]. Barva ještě neschne.')] },
     { id: 'leaflet', at: [70, 62], spot: t('The board by the door', 'Nástěnka u dveří'), title: t('House of restitution: rules', 'Dům nápravy: řád'), rows: [
-      t('He works, the victim gets his wages. He leaves when it is paid. [[neutral|The house belongs to neither side]].', 'Pracuje a jeho mzdu dostává oběť. Odejde, až bude zaplaceno. [[neutral|Dům nepatří žádné ze stran]].')] },
+      t('He works, the victim gets his wages. He leaves when it is paid. [[neutral|The house belongs to neither side]].', 'Pracuje a jeho mzdu dostává oběť. Odejde, až bude zaplaceno. [[neutral|Dům nepatří žádné ze stran]].'),
+      t('Empty beds are let by the night. Bed 15: paid in coins until Saturday, no name. Empty since.', 'Volné postele se pronajímají na noc. Postel 15: zaplaceno v drobných do soboty, beze jména. Od té doby prázdná.')] },
     { id: 'owner', paid: 700, sale: t('A clerk at the depot will show you who the house sends its bills to. 700 marks.', 'Úřednice v depu ti ukáže, komu dům posílá účty. 700 marek.'), title: t('The accounts of the house', 'Účty domu nápravy'), rows: [
       t('Paid for every occupied bed: 60 marks a day. [[bed|Owner: Ironhold, 70 %]].', 'Za každou obsazenou postel: 60 marek denně. [[bed|Majitel: Ironhold, 70 %]].')] },
   ],
   links: [
     { id: 'twice', against: 'dario', a: 'once', b: 'two', text: t('Dario admits one blow. The doctor counted two.', 'Dario přiznává jednu ránu. Doktor napočítal dvě.') },
     { id: 'shout', against: 'milo', a: 'past', b: 'thief', text: t('Milo says he said nothing. The gatekeeper heard him shouting.', 'Milo tvrdí, že nic neřekl. Vrátný ho slyšel křičet.') },
-    { id: 'drew', against: 'milo', a: 'idle', b: 'made', text: t('Milo can’t do any work. Last week he drew a poster.', 'Milo prý nemůže dělat vůbec nic. Minulý týden kreslil plakát.') },
+    { id: 'drew', against: 'milo', a: 'idle', b: 'made', text: t('Milo can’t do any work. This morning he drew a poster.', 'Milo prý nemůže dělat vůbec nic. Dneska ráno kreslil plakát.') },
     { id: 'beds', against: null, a: 'neutral', b: 'bed', text: t('The house belongs to nobody, says the board. Ironhold owns it and earns on every night he stays.', 'Dům prý nikomu nepatří. Vlastní ho Ironhold a vydělává na každé noci, kterou tu Dario stráví.') },
   ],
   questions: [
@@ -63,7 +64,7 @@ export default {
       { id: 'away', text: t('leaves the city and doesn’t come back.', 'odejde z města a nevrátí se.') }] },
     { id: 'sum', cls: 'three', name: t('What he owes Milo', 'Co dluží Milovi'), options: [
       { id: 6500, text: t('6,500: the doctor and what he couldn’t earn', '6 500: doktora a to, co si nemohl vydělat') }, { id: 14500, text: t('14,500: as Milo asks', '14 500: jak žádá Milo') }, { id: 29000, text: t('29,000: that twice, it is not the first time', '29 000: dvakrát tolik, není to poprvé') }] },
-    { id: 'watch', name: t('Who watches over it', 'Kdo na to dohlédne'), options: [
+    { id: 'watch', if: (v) => v.how !== 'away', name: t('Who watches over it', 'Kdo na to dohlédne'), options: [
       { id: 'you', text: t('You. Once a week you go there yourself.', 'Ty. Jednou týdně tam zajdeš.') }, { id: 'penny', text: t('Pennywatch answers for him with its own money.', 'Pennywatch za něj ručí svými penězi.') }, { id: 'nobody', text: t('Nobody.', 'Nikdo.') }] },
   ],
   summary: (v) => (v.how === 'away' ? t(`Dario leaves and owes ${v.sum} marks.`, `Dario odejde a dluží ${v.sum} marek.`) : v.how === 'house' ? t(`Dario stays locked up until he has worked off ${v.sum} marks.`, `Dario zůstane pod zámkem, dokud neodpracuje ${v.sum} marek.`) : t(`Dario goes home and pays off ${v.sum} marks.`, `Dario jde domů a splácí ${v.sum} marek.`)),
@@ -85,27 +86,26 @@ export default {
       if (v.watch === 'you') { k.ev(k.roll('visit') < .6 ? 'visit-found' : 'visit-quiet'); k.move('people', 5); }
       else { k.ev(k.roll('lost') < .55 ? 'spoon' : 'house-works'); k.move('people', k.roll('lost') < .55 ? -4 : 3); }
     } else { k.flag('darioGone'); k.ev(k.roll('away') < .5 ? 'gone-word' : 'gone-money'); k.move('people', -1); k.move('pennywatch', -6); }
-    if (v.watch === 'penny') { k.ev(v.how === 'away' ? 'penny-away' : 'penny-vouches'); k.move('pennywatch', -4); }
+    if (v.watch === 'penny') { k.ev('penny-vouches'); k.move('pennywatch', -4); }
     if (v.sum === 6500 && k.has('shout')) k.ev('milo-quiet');
     if (k.has('beds')) { k.ev('beds-known'); k.move('people', 4); k.move('ironhold', -5); }
     k.ev(k.roll('truth') < .5 ? 'truth-gate' : 'truth-soup');
   },
   refuse(k) { k.ev('refused'); k.flag('darioLocked'); k.move('people', -7); k.move('ironhold', 3); },
   events: {
-    'pays-weekly': { from: 'Milo', text: t('He pays on Fridays. He gives it to the gatekeeper so that we don’t meet. Yesterday we met. He held the gate for me.', 'Platí v pátek. Dává to vrátnému, abychom se nepotkali. Včera jsme se potkali. Podržel mi vrata.') },
-    again: { from: t('Street News', 'Pouliční noviny'), text: t('Two weeks after the verdict Dario broke a bottle over somebody’s table in the bar. Nobody was hurt. Everybody asks who let him go home.', 'Dva týdny po verdiktu rozbil Dario v baru láhev o cizí stůl. Nikomu se nic nestalo. Každý se ptá, kdo ho pustil domů.') },
-    spoon: { from: 'Dario', text: t('I’ve been here three weeks and I owe more than on the first day. They say I lost a spoon. {sum} marks was a clear number, I liked it better.', 'Jsem tu tři týdny a dlužím víc než první den. Prý jsem ztratil lžíci. {sum} marek bylo jasné číslo, to se mi líbilo víc.') },
-    'house-works': { from: 'Milo', text: t('Every week an envelope from the house, to the mark. I walk past the depot. I only don’t look at the windows.', 'Každý týden obálka z domu nápravy, na marku přesně. Kolem depa chodím. Jen se nedívám do oken.') },
-    'visit-found': { from: 'Dario', text: t('On the day you came they gave us meat. They found my missing week as well. Come again. Come at different times.', 'Ten den, co jste přišli, bylo maso. Našli i můj ztracený týden. Přijďte zas. A pokaždé v jinou hodinu.') },
-    'visit-quiet': { from: 'Dario', text: t('Nobody shouts here. You come on Tuesdays, you ask whether everything is in order, and I say yes, because on Wednesday you won’t be here.', 'Nikdo tu nekřičí. V úterý přijdete, zeptáte se, jestli je všechno v pořádku, a já řeknu ano. Ve středu tu totiž nebudete.') },
+    'pays-weekly': { from: 'Milo', text: t('The first money is here. He left it with the gatekeeper so that we wouldn’t meet. Then we met. He held the gate for me.', 'První peníze jsou tady. Nechal je u vrátného, abychom se nepotkali. Pak jsme se potkali. Podržel mi vrata.') },
+    again: { from: t('Street News', 'Pouliční noviny'), text: t('A few hours after the verdict Dario broke a bottle over somebody’s table in the bar. Nobody was hurt. Everybody asks who let him go home.', 'Pár hodin po verdiktu rozbil Dario v baru láhev o cizí stůl. Nikomu se nic nestalo. Každý se ptá, kdo ho pustil domů.') },
+    spoon: { from: 'Dario', text: t('It’s my second day here and I owe more than on the first. They say I lost a spoon. {sum} marks was a clear number, I liked it better.', 'Jsem tu druhý den a dlužím víc než první. Prý jsem ztratil lžíci. {sum} marek bylo jasné číslo, to se mi líbilo víc.') },
+    'house-works': { from: 'Milo', text: t('The first envelope from the house has come, to the mark. I walk past the depot. I only don’t look at the windows.', 'Přišla první obálka z domu nápravy, na marku přesně. Kolem depa chodím. Jen se nedívám do oken.') },
+    'visit-found': { from: 'Dario', text: t('On the day you came they gave us meat. They found my missing shift as well. Come again. Come at different times.', 'Ten den, co jste přišli, bylo maso. Našli i moji ztracenou směnu. Přijďte zas. A pokaždé v jinou hodinu.') },
+    'visit-quiet': { from: 'Dario', text: t('Nobody shouts here. You came, you asked whether everything was in order, and I said yes. Tomorrow you won’t be here, you see.', 'Nikdo tu nekřičí. Přišla otázka, jestli je všechno v pořádku, a já řekl, že ano. Zítra tu totiž nebudete.') },
     'gone-word': { from: t('The postman', 'Listonoš'), text: t('Dario left on the night train with one bag. The town where he got off has already asked whether there is anything they should know.', 'Dario odjel nočním vlakem s jednou taškou. Z města, kde vystoupil, se už ptají, jestli by o něm neměli něco vědět.') },
     'gone-money': { from: 'Milo', text: t('He is gone and so are the {sum} marks. I sleep better. I eat worse.', 'Je pryč a těch {sum} marek taky. Spím líp. Jím hůř.') },
-    'penny-away': { from: 'Pennywatch', text: t('We answer for somebody who isn’t here any more. It’s the cheapest guarantee we’ve ever given. We hope nobody will ask to see it.', 'Ručíme za někoho, kdo už tu není. Je to nejlevnější záruka, jakou jsme kdy dali. Doufáme, že ji nikdo nebude chtít vidět.') },
     'penny-vouches': { from: 'Pennywatch', text: t('We have never vouched for anybody. We had to look up what it’s called. If he runs, we close.', 'Ještě nikdy jsme za nikoho neručili. Museli jsme si najít, jak se to píše. Jestli uteče, zavíráme.') },
     'milo-quiet': { from: 'Milo', text: t('You wrote down what I shouted. My mother read it. I’d rather you had broken the other side.', 'Napsali jste tam, co jsem křičel. Četla to máma. Radši bych měl zlomenou i druhou půlku.') },
     'beds-known': { from: t('Street News', 'Pouliční noviny'), text: t('60 marks a day for every occupied bed: the house of restitution belongs to Ironhold. It is always full.', '60 marek denně za každou obsazenou postel: dům nápravy patří Ironholdu. Je pořád plný.') },
     'truth-gate': { late: true, from: t('Street News', 'Pouliční noviny'), text: t('The gatekeeper told us he could have opened the gate and let Milo in after the first blow. “I didn’t want to get into it.”', 'Vrátný nám řekl, že po první ráně mohl otevřít a pustit Mila dovnitř. „Nechtěl jsem se do toho plést.“') },
-    'truth-soup': { late: true, from: t('A woman from the market', 'Žena z trhu'), text: t('Somebody left a pot of soup outside Milo’s door every evening for a month. The pots were from the depot canteen.', 'Milovi někdo měsíc každý večer nechával za dveřmi hrnec polévky. Ty hrnce byly z jídelny v depu.') },
+    'truth-soup': { late: true, from: t('A woman from the market', 'Žena z trhu'), text: t('Somebody leaves a pot of soup outside Milo’s door every evening. The pots are from the depot canteen.', 'Milovi někdo každý večer nechává za dveřmi hrnec polévky. Ty hrnce jsou z jídelny v depu.') },
     refused: { from: t('Street News', 'Pouliční noviny'), text: t('Nobody wants to rule on Dario. So he sits at the depot without a verdict. The house says it can keep him as long as necessary.', 'O Dariovi nechce rozhodnout nikdo. Tak sedí v depu bez verdiktu. Dům nápravy říká, že si ho může nechat, jak dlouho bude třeba.') },
   },
 };

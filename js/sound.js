@@ -1,6 +1,6 @@
-// All sound is made here on the spot, there are no recordings: rain, fifteen quiet pieces of music and the noises of an office.
+// All sound is made here on the spot, there are no recordings: rain, sixteen quiet pieces of music, the noises of an office and of every place, and a voice for everybody.
 // Browsers allow sound only after the first click or key, so nothing plays before it.
-let ac = null, master, music, speaker, fx, rainGain, rainTone, noise, want = { rain: 0, inside: false }, next = 0;
+let ac = null, master, music, speaker, wire, fx, rainGain, rainTone, noise, want = { rain: 0, inside: false }, next = 0;
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 export const off = { music: store.get('tertius.music') === 'off', sound: store.get('tertius.sound') === 'off' };
 const R = (a, b) => a + Math.random() * (b - a), hz = (n) => 440 * 2 ** ((n - 69) / 12);
@@ -11,9 +11,9 @@ export function wake() {
   ac = new AC(); master = ac.createDynamicsCompressor(); master.connect(ac.destination);
   noise = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate); const d = noise.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = .97 * b + .03 * w; d[i] = w * .35 + b * 2.4; }
   const gain = (v) => { const g = ac.createGain(); g.gain.value = v; g.connect(master); return g; };
-  music = gain(off.music ? 0 : .5); speaker = ac.createBiquadFilter(); speaker.type = 'highpass'; speaker.frequency.value = 130; { const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 3400; speaker.connect(l).connect(music); } fx = gain(off.sound ? 0 : 1);
+  music = gain(off.music ? 0 : .5); speaker = ac.createBiquadFilter(); speaker.type = 'highpass'; speaker.frequency.value = 130; { const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 3400; speaker.connect(l).connect(music); } fx = gain(off.sound ? 0 : 1); wire = ac.createBiquadFilter(); wire.type = 'bandpass'; wire.frequency.value = 1500; wire.Q.value = .9; wire.connect(fx);
   const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; rainTone = ac.createBiquadFilter(); rainTone.type = 'lowpass'; rainTone.frequency.value = 900; rainGain = ac.createGain(); rainGain.gain.value = 0; s.connect(rainTone).connect(rainGain).connect(fx); s.start();
-  next = ac.currentTime + .6; setInterval(tick, 200); weather(want.rain, want.inside);
+  next = ac.currentTime + .6; setInterval(tick, 200); setInterval(murmur, 250); weather(want.rain, want.inside);
 }
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 export function toggle(k) { off[k] = !off[k]; store.set(`tertius.${k}`, off[k] ? 'off' : 'on'); wake(); if (ac) (k === 'music' ? music : fx).gain.setTargetAtTime(off[k] ? 0 : k === 'music' ? .5 : 1, ac.currentTime, .15); }
@@ -34,9 +34,13 @@ function hiss(o = {}) {
 }
 
 /* ---- noises ---- */
-const VOICE = { iris: 235, theo: 150, magnus: 98, silas: 112, dario: 132, rufus: 88, milo: 178, abel: 120, nora: 205, vera: 192, otis: 92, ada: 214 };
+/** Everybody speaks in blips of their own: pitch, waveform, how dull it sounds, how much it jumps up and down, how long a blip is. */
+const VOICE = { iris: [262, 'square', 1500, .16, .055], theo: [168, 'triangle', 1500, .10, .06], magnus: [92, 'sawtooth', 620, .04, .085], silas: [118, 'sawtooth', 820, .09, .08], dario: [146, 'square', 900, .20, .05], rufus: [82, 'square', 520, .07, .09], milo: [205, 'square', 1900, .24, .045], abel: [128, 'triangle', 800, .08, .08], nora: [226, 'triangle', 2200, .06, .055], vera: [196, 'sawtooth', 1100, .03, .06], otis: [98, 'sawtooth', 560, .16, .10], ada: [298, 'triangle', 1700, .13, .07] };
 const NOISES = {
-  voice: (who) => { const f = (VOICE[who] || 150) * R(.9, 1.14); tone(f, { to: f * R(.86, 1.06), len: .085, vol: .11, type: 'triangle', cut: 900 }); },
+  voice: (o) => {
+    const { who, n = 1, up = false, wire: far = false } = typeof o === 'string' ? { who: o } : o, [base, type, cut, jump, len] = VOICE[who] || VOICE.theo, out = far ? wire : fx, loud = ({ triangle: .17, square: .075, sawtooth: .11 })[type] * (far ? 2.4 : 1);
+    for (let i = 0; i < n; i++) { const f = base * (1 + R(-jump, jump)) * (up ? 1.12 + i * .07 : 1); tone(f, { to: f * (up ? 1.08 : R(.9, 1.03)), at: i * .062, len, vol: loud, type, cut, out, attack: .003 }); tone(f * 2.52, { at: i * .062, len: len * .5, vol: loud * .22, out, attack: .002 }); }
+  },
   click: () => { hiss({ len: .03, vol: .25, f: 3200 }); tone(420, { to: 180, len: .035, vol: .05 }); },
   touch: () => hiss({ len: .05, vol: .035, f: 4200, to: 3000 }),
   slide: () => { hiss({ len: .2, attack: .05, vol: .2, f: 1500, to: 3800, q: .7 }); hiss({ at: .17, len: .04, vol: .18, f: 900 }); },
@@ -58,12 +62,54 @@ const NOISES = {
   // the radio: a turn of the dial, and somebody reading the news through a small speaker
   tune: () => { hiss({ len: .5, vol: .14, f: 1200, to: 3400, q: 1.2 }); hiss({ at: .3, len: .35, vol: .1, f: 3000, to: 1700, q: 2 }); tone(620, { to: 1500, at: .1, len: .3, vol: .02 }); },
   news: () => { for (const [i, n] of [79, 76, 72].entries()) tone(hz(n), { at: i * .22, len: .4, vol: .05, type: 'triangle' }); let at = 1; for (let i = 0; i < 34; i++) { const f = R(132, 178); tone(f, { to: f * R(.85, 1.08), at, len: .1, vol: .06, type: 'sawtooth', cut: R(700, 1500) }); at += R(0, 1) < .16 ? .42 : R(.11, .17); } },
+  // small things in the films and around the table
+  clink: () => { tone(1870, { len: .5, vol: .05 }); tone(2790, { len: .32, vol: .028 }); hiss({ len: .02, vol: .12, f: 5200 }); },
+  drop: () => { tone(900, { to: 1500, len: .06, vol: .07 }); tone(620, { to: 980, at: .05, len: .09, vol: .035 }); },
+  crash: () => { hiss({ len: .5, vol: .7, f: 900, q: .5 }); tone(140, { to: 55, len: .35, vol: .5 }); for (let i = 0; i < 9; i++) tone(R(1400, 4600), { at: .08 + R(0, .5), len: R(.05, .2), vol: .035, type: 'triangle' }); hiss({ at: .75, len: .6, vol: .1, f: 2600, to: 900, q: 3 }); },
+  ticking: () => { for (let i = 0; i < 9; i++) { hiss({ at: i * .9, len: .025, vol: .22, f: i % 2 ? 2100 : 2900, q: 5 }); tone(i % 2 ? 410 : 520, { at: i * .9, len: .04, vol: .035 }); } },
+  low: () => { tone(41, { len: 6, attack: 2, vol: .3 }); tone(43.5, { len: 6, attack: 2.4, vol: .24 }); hiss({ len: 5, attack: 2.4, vol: .09, f: 260, to: 120, q: 3 }); },
+  wind: () => { for (const [at, len, f] of [[0, 3.6, 420], [2.2, 4.4, 560]]) hiss({ at, len, attack: len * .5, vol: .3, f: f * .6, to: f * 1.5, q: 4 }); },
+  gust: () => hiss({ len: 3.4, attack: 1.5, vol: .13, f: R(260, 380), to: R(480, 760), q: 4.5 }),
+  door: () => { NOISES.creak(); hiss({ at: .8, len: .3, vol: .5, f: 300, q: .7 }); tone(105, { to: 48, at: .8, len: .3, vol: .5 }); },
+  up: () => { for (let i = 0; i < 9; i++) tread(i * .78, .16 + i * .03); },
+  thirteen: () => { for (let i = 0; i < 13; i++) tread(.5 + i * .75, .13 + i * .025); },
+  fourteenth: () => { tread(1.6, .6); hiss({ at: 2.7, len: 1.1, attack: .5, vol: .05, f: 900, q: 3 }); },
+  dial: () => { for (const at of [.3, 3.2]) { tone(425, { at, len: 1.1, attack: .03, vol: .06, out: wire }); tone(450, { at, len: 1.1, attack: .03, vol: .04, out: wire }); } },
+  lampout: () => { tone(120, { to: 116, len: .5, vol: .06, type: 'sawtooth', cut: 900 }); for (const at of [0, .16, .31, .52]) hiss({ at, len: .03, vol: .2, f: 4200, q: 3 }); tone(1500, { to: 240, at: .56, len: .4, vol: .035 }); },
+  lampon: () => { for (const at of [0, .2, .34]) hiss({ at, len: .03, vol: .18, f: 4200, q: 3 }); tone(100, { at: .5, len: 3, attack: .2, vol: .05, type: 'sawtooth', cut: 500 }); tone(1870, { at: .5, len: .7, vol: .03 }); },
+  thud: () => { tone(150, { to: 66, len: .12, vol: .3 }); hiss({ len: .06, vol: .18, f: 700 }); },
+  pull: () => { for (let i = 0; i < 6; i++) hiss({ at: i * .035, len: .03, vol: .06 + i * .015, f: 2200 + i * 420, q: 7 }); tone(330, { to: 392, at: .2, len: .35, vol: .05, type: 'triangle' }); },
+  wrong: () => { tone(196, { to: 175, len: .16, vol: .08, type: 'triangle', cut: 700 }); hiss({ len: .05, vol: .06, f: 1500 }); },
+  drawer: () => { hiss({ len: .38, attack: .1, vol: .16, f: 480, to: 900, q: 1.6 }); NOISES.thud(); },
+  chair: () => { hiss({ len: .34, attack: .05, vol: .13, f: 420, to: 560, q: 9 }); },
+  // what can be heard around a place
+  drip: () => { const f = R(760, 1100); tone(f, { to: f * 1.6, len: .06, vol: .045 }); },
+  pipe: () => { tone(R(170, 230), { len: .5, vol: .05, type: 'triangle', cut: 800 }); tone(R(300, 340), { at: .3, len: .35, vol: .025 }); },
+  tick2: () => { hiss({ len: .02, vol: .07, f: 2700, q: 5 }); hiss({ at: 1, len: .02, vol: .055, f: 2100, q: 5 }); },
+  crackle: () => { for (let i = 0; i < 5; i++) hiss({ at: R(0, .7), len: .014, vol: R(.06, .16), f: R(1300, 4200), q: 2 }); },
+  glasses: () => { for (let i = 0; i < 2 + (R(0, 2) | 0); i++) tone(R(1700, 3200), { at: i * R(.09, .16), len: .2, vol: .017 }); },
+  cups: () => { hiss({ len: .03, vol: .06, f: 3600, q: 3 }); tone(R(1300, 1700), { at: .02, len: .14, vol: .022, type: 'triangle' }); },
+  crowd: () => { const f = R(95, 220); for (let i = 0; i < 5 + R(0, 5); i++) tone(f * R(.85, 1.15), { at: i * R(.11, .16), len: .09, vol: .016, type: 'sawtooth', cut: 480 }); },
+  buzz: () => tone(100, { len: R(1, 2.4), attack: .05, vol: .022, type: 'sawtooth', cut: 700 }),
+  echo: () => { const f = R(380, 620); for (let i = 0; i < 4; i++) hiss({ at: i * .24, len: .05, vol: .09 / (i + 1), f, q: 3 }); },
+  bark: () => { for (const at of R(0, 1) < .5 ? [0, .24] : [0]) { tone(420, { to: 210, at, len: .1, vol: .03, type: 'sawtooth', cut: 800 }); hiss({ at, len: .08, vol: .03, f: 700 }); } },
+  belfry: () => { for (const [k, v] of [[1, .05], [2.4, .02], [3.1, .01]]) tone(196 * k, { len: 3.6, vol: v, attack: .02 }); },
+  passing: () => hiss({ len: 3.2, attack: 1.5, vol: .1, f: 300, to: 170, q: .8 }),
+  leaves: () => { for (let i = 0; i < 6; i++) hiss({ at: i * .11 + R(0, .06), len: .09, vol: .05, f: R(2800, 5200), q: 1 }); },
+  neighbour: () => { for (let i = 0; i < 4; i++) tone(74, { to: 48, at: i * .52, len: .1, vol: .08 }); },
   hush: () => { rainGain.gain.cancelScheduledValues(ac.currentTime); rainGain.gain.setTargetAtTime(0, ac.currentTime, .09); tone(55, { len: 2.4, attack: .5, vol: .16 }); setTimeout(() => weather(want.rain, want.inside), 1500); },
   van: () => { hiss({ len: 2, attack: .9, vol: .3, f: 180, to: 300, q: 1.2 }); tone(48, { to: 70, len: 1.8, attack: .7, vol: .16, type: 'sawtooth', cut: 260 }); hiss({ at: 1.5, len: .35, vol: .06, f: 2600, to: 1900, q: 9 }); },
 };
+const tread = (at, v) => { tone(96, { to: 46, at, len: .12, vol: v }); hiss({ at, len: .05, vol: v * .5, f: 820 }); hiss({ at: at + .13, len: .1, vol: v * .2, f: 340, q: 10 }); };
+/** What can be heard at a place besides the rain, and how many seconds pass between two of each on average. */
+const AROUND = { street: [['passing', 16], ['bark', 34], ['belfry', 95], ['gust', 40]], desk: [['tick2', 2], ['pipe', 38], ['neighbour', 60], ['chair', 50]], office: [['tick2', 2], ['pipe', 36], ['passing', 42], ['neighbour', 55]], cafe: [['cups', 7], ['crowd', 11], ['chair', 24], ['glasses', 19]], closed: [['buzz', 9], ['pipe', 26], ['passing', 20]], lot: [['passing', 9], ['buzz', 14], ['bark', 40]], kitchen: [['drip', 3], ['pipe', 24], ['cups', 28]], studio: [['buzz', 5], ['tick2', 4], ['neighbour', 40]], ballroom: [['glasses', 6], ['echo', 15], ['chair', 18]], bar: [['crowd', 4], ['glasses', 5], ['thud', 26]], hall: [['echo', 8], ['belfry', 70], ['chair', 26]], cabin: [['crackle', 1.6], ['gust', 12], ['creak', 30], ['bark', 44]], cell: [['buzz', 4], ['echo', 12], ['passing', 24]], yard: [['leaves', 3], ['gust', 9], ['bark', 30]], flat: [['pipe', 18], ['neighbour', 22], ['passing', 24]], vault: [['echo', 11], ['paper', 19], ['drawer', 34]], third: [['tick2', 2], ['neighbour', 34], ['pipe', 26], ['drip', 20]], stairs: [['creak', 14], ['pipe', 20], ['drip', 18]], corridor: [['buzz', 7], ['drip', 9], ['creak', 22]], avenue: [['gust', 11], ['bark', 26], ['passing', 24]], booth: [['buzz', 4], ['passing', 18]], lamp: [['buzz', 3], ['gust', 9]], pencils: [['tick2', 2], ['creak', 20]] };
+let place = 'street', due = {};
+export function around(p) { if (p === place || !AROUND[p]) return; place = p; due = {}; }
+function murmur() { if (!ac || off.sound || ac.state !== 'running') return; for (const [n, s] of AROUND[place]) { due[n] ??= ac.currentTime + (s < 3 ? s : R(.3, 1.3) * s); if (ac.currentTime >= due[n]) { due[n] = ac.currentTime + (s < 3 ? s : R(.5, 1.6) * s); NOISES[n](); } } }
+export const noises = () => Object.keys(NOISES);
 export function sfx(name, arg) { if (!ac || off.sound || ac.state !== 'running') return; NOISES[name]?.(arg); }
 
-/* ---- music: fifteen short pieces, all in the same few keys. Every screen has a mood; a piece plays through, then there is only rain for a while, then another one. ---- */
+/* ---- music: sixteen short pieces, all in the same few keys. Every screen has a mood; a piece plays through, then there is only rain for a while, then another one. ---- */
 /** bpm, beats in a bar, chords (bass first), top (notes to improvise with), lead and back (instruments), feel (how the bar is played), bars (how long the piece is). */
 const SONGS = {
   lamp: { bpm: 54, chords: [[38, 53, 57, 60, 64], [34, 50, 53, 57, 60], [31, 53, 58, 62, 65], [33, 49, 55, 58, 64], [38, 53, 57, 60, 65], [41, 52, 55, 57, 60], [34, 50, 53, 57, 64], [33, 50, 52, 55, 61]], top: [69, 72, 74, 76, 77, 81], lead: 'keys', feel: 'slow', bars: 16 },
@@ -76,7 +122,7 @@ const SONGS = {
   smoke: { bpm: 76, chords: [[34, 53, 56, 62], [39, 55, 61, 65], [34, 53, 56, 62], [41, 57, 63, 67]], top: [70, 73, 75, 76, 77, 80], lead: 'keys', feel: 'swing', bars: 24 },
   marble: { bpm: 50, chords: [[38, 50, 57, 62, 65], [36, 52, 55, 60, 67], [34, 50, 58, 62, 65], [33, 52, 57, 61, 64]], top: [74, 76, 77, 81], lead: 'organ', back: 'organ', feel: 'float', bars: 12 },
   wire: { bpm: 63, chords: [[26, 53, 57], [26, 53, 58], [26, 52, 57], [25, 53, 56]], top: [77, 80, 81, 86], lead: 'bell', back: 'pad', feel: 'pulse', bars: 16 },
-  count: { bpm: 60, len: 24, chords: [[62], [62]], top: [74], feel: 'count', bars: 2 },   // somebody counts, up and down
+  nerve: { bpm: 66, chords: [[26, 50, 51], [26, 50, 56], [25, 49, 50], [26, 51, 57], [27, 50, 51], [24, 48, 54]], top: [74, 75, 80, 81, 86], lead: 'far', feel: 'nerve', bars: 40 },   // it doesn't get anywhere and it doesn't stop
   // two that never quite come home: a music box with one tooth bent, and something under the floor
   hollow: { bpm: 52, len: 3, chords: [[38, 62, 65, 69], [38, 61, 65, 69], [34, 62, 65, 70], [33, 61, 64, 68], [38, 62, 65, 69], [31, 58, 62, 67], [33, 61, 64, 70], [33, 61, 64, 69]], top: [74, 75, 77, 81, 86, 87], lead: 'box', feel: 'waltz', bars: 24 },
   under: { bpm: 40, chords: [[26, 50, 57], [26, 51, 57], [26, 50, 56], [25, 49, 56]], top: [69, 70, 74, 75], lead: 'far', back: 'pad', feel: 'float', bars: 10 },
@@ -84,9 +130,9 @@ const SONGS = {
   stairs: { bpm: 48, chords: [[34, 53, 57, 62], [36, 55, 60, 64], [33, 52, 57, 60], [38, 53, 57, 60], [31, 50, 58, 62], [36, 52, 58, 60], [41, 53, 57, 60], [41, 53, 57, 60]], top: [69, 72, 74, 77, 81], lead: 'keys', back: 'pad', feel: 'slow', bars: 24 },
 };
 /** The radio in the office: what plays there is up to whoever sits there. [frequency, name, pieces]. The last one belongs to nobody. */
-export const STATIONS = { corner: ['88.4', 'Corner', ['corner', 'smoke']], city: ['92.1', 'City Radio', ['lamp', 'papers', 'waltz', 'ink', 'hollow']], parlour: ['97.6', 'Parlour', ['kettle', 'waltz', 'morning']], marble: ['101.3', 'Marble', ['marble', 'stairs', 'river']], nobody: ['107.9', '. . .', ['count', 'under']], off: ['', '', []] };
+export const STATIONS = { corner: ['88.4', 'Corner', ['corner', 'smoke']], city: ['92.1', 'City Radio', ['lamp', 'papers', 'waltz', 'ink', 'hollow']], parlour: ['97.6', 'Parlour', ['kettle', 'waltz', 'morning']], marble: ['101.3', 'Marble', ['marble', 'stairs', 'river']], nobody: ['107.9', '', ['nerve']], off: ['', '', []] };
 export let station = Object.hasOwn(STATIONS, store.get('tertius.radio') || '') ? store.get('tertius.radio') : 'city';
-const MOODS = { title: ['lamp', 'river'], film: ['river', 'hollow'], night: ['under'], radio: null, booth: ['lamp', 'ink', 'hollow'], studio: ['papers', 'waltz', 'hollow'], home: ['kettle', 'waltz'], bar: ['corner', 'smoke'], hall: ['marble'], tense: ['wire', 'under'], street: ['morning', 'river'], end: ['stairs'] };
+const MOODS = { title: ['lamp', 'river'], film: ['river', 'hollow'], film2: ['hollow', 'under'], night: ['under', 'nerve'], last: ['nerve'], third: ['nerve', 'under'], radio: null, booth: ['lamp', 'ink', 'hollow'], studio: ['papers', 'waltz', 'hollow'], home: ['kettle', 'waltz'], bar: ['corner', 'smoke'], hall: ['marble'], tense: ['wire', 'under'], street: ['morning', 'river'], end: ['stairs'] };
 let want2 = 'title', song = null, bars = 0, step = 0, heard = '', tape = null;
 /** Which kind of music belongs to this screen. The one that plays fades out within a bar and the next one waits a moment. */
 export function mood(m) {
@@ -113,7 +159,15 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 /** One bar of a song from time w. */
 function measure(o, c, w, beat, n) {
   const len = o.len || 4, L = beat * len, lead = INSTRUMENTS[o.lead], back = INSTRUMENTS[o.back || o.lead], bass = (f, at, l, vol = .3) => tone(hz(f), { when: w, at, len: l, vol, out: tape, attack: .025, cut: 320 }), brush = (at, vol, f = 5200, l = .06) => hiss({ when: w, at, len: l, vol, f, out: tape }), up = c.slice(1);
-  if (o.feel === 'count') { hiss({ when: w, len: L, attack: 2, vol: .05, f: 2400, q: .5, out: tape }); for (let i = 0; i < 13 + n % 2; i++) tone(hz(n % 2 ? 72 : 74), { when: w, at: 3 + i * 1.2, len: .22, vol: .07, out: tape, attack: .02 }); return; }
+  // two notes that rub against each other, a pulse that trips, something thin that slides and never lands, and quick knocking that comes closer
+  if (o.feel === 'nerve') {
+    for (const d of [1, 1.018]) tone(hz(c[0]) * d, { when: w, len: L * 1.35, attack: L * .4, vol: .26, out: tape }); tone(hz(c[0] + 12), { when: w, len: L * 1.2, attack: L * .5, vol: .07, type: 'sawtooth', cut: 260, out: tape });
+    up.forEach((x, i) => INSTRUMENTS.far(x + 12, w + i * .4, .05 + .02 * (n % 4), L)); const late = n % 5 === 3 ? .16 : 0;
+    for (const [b, v] of [[0, .3], [.36, .2], [2 + late, .26], [2.36 + late, .16]]) tone(58, { to: 40, when: w, at: b * beat, len: .16, vol: v, out: tape });
+    if (n % 2) { const f = hz(pick(o.top)); tone(f, { to: f * pick([.94, 1.06, 1.03]), when: w, at: beat * R(0, 1.5), len: beat * 3, attack: beat * 1.4, vol: .028, out: tape }); }
+    const k = n % 8; if (k > 3) for (let i = 0; i < (k - 2) * 3; i++) hiss({ when: w, at: i * L / ((k - 2) * 3), len: .02, vol: .02 + k * .008, f: 1900, q: 8, out: tape });
+    if (n % 8 === 7) hiss({ when: w, len: L, attack: L * .92, vol: .11, f: 500, to: 2600, q: 2, out: tape }); return;
+  }
   if (o.back) up.forEach((x, i) => back(x, w + .02 * i, .07, L));
   if (o.feel === 'slow') { bass(c[0], 0, beat * 3.4); if (!o.back) up.forEach((x, i) => lead(x, w + .03 * i + R(0, .02), .085, L)); if (!o.back && Math.random() < .6) up.slice(1).forEach((x, i) => lead(x, w + beat * 2.5 + .02 * i, .04, beat * 1.8)); }
   if (o.feel === 'float') bass(c[0], 0, L * 1.1, .2);

@@ -1,7 +1,7 @@
 // Case: the cherry tree. Nobody did anything to anybody; two people only live too close to each other.
 const t = (en, cs) => ({ en, cs });
 export default {
-  id: 'tree', day: 6, place: 'yard', maxQuestions: 3, fee: 1000, echo: 'parking', title: t('The cherry tree', 'Třešeň'), seats: ['theo', 'iris'],
+  id: 'tree', day: 11, place: 'yard', maxQuestions: 3, fee: 1000, echo: 'parking', title: t('The cherry tree', 'Třešeň'), seats: ['theo', 'iris'],
   about: t('Behind the café stands an old cherry tree. Theo wants it cut down, because its roots lift his paving and its branches take his light. Iris won’t let anybody touch it.', 'Za kavárnou stojí stará třešeň. Theo ji chce pokácet, protože mu kořeny zvedají dlažbu a větve berou světlo. Iris na ni nedá sáhnout.'),
   wants: { theo: t('the tree cut and 6,000 marks for the paving', 'pokácet strom a 6 000 marek za dlažbu'), iris: t('the tree to stay as it is', 'aby strom zůstal, jak je') },
   arrival: [
@@ -16,7 +16,8 @@ export default {
     { id: 'rules', title: t('Rules of the yard', 'Pravidla dvora'), rows: [
       t('Signed by all the neighbours, [[since|in 1961]].', 'Podepsali všichni sousedé, [[since|1961]].'), t('A tree stands at least [[far|two metres from a wall]].', 'Strom stojí nejmíň [[far|dva metry od zdi]].')] },
     { id: 'trunk', at: [96, 74], spot: t('The trunk', 'Kmen'), title: t('A tin plate on the trunk', 'Plíšek na kmeni'), rows: [
-      t('[[planted|Planted 1952]]. A heart and two letters, grown over by bark.', '[[planted|Zasazeno 1952]]. Srdce a dvě písmena zarostlá kůrou.'), t('From the trunk to Theo’s wall: [[near|one metre twenty]].', 'Od kmene k Theově zdi: [[near|metr dvacet]].')] },
+      t('[[planted|Planted 1952]]. A heart and two letters, grown over by bark.', '[[planted|Zasazeno 1952]]. Srdce a dvě písmena zarostlá kůrou.'), t('From the trunk to Theo’s wall: [[near|one metre twenty]].', 'Od kmene k Theově zdi: [[near|metr dvacet]].'),
+      t('On the lowest branch a lamp hangs on a wire. It’s out. Theo thought it was Iris’s. Iris thought it was Theo’s.', 'Na spodní větvi visí na drátě lampa. Nesvítí. Theo si myslel, že je Irisina. Iris si myslela, že je Theova.')] },
     { id: 'paving', at: [318, 120], spot: t('The lifted paving', 'Zvednutá dlažba'), title: t('Under the lifted stones', 'Pod zvednutou dlažbou'), rows: [
       t('Wet sand and [[pipe|a cracked drain pipe]]. The nearest root is as thin as a finger.', 'Mokrý písek a [[pipe|prasklá trubka od okapu]]. Nejbližší kořen je tenký jako prst.')] },
     { id: 'bill', by: 'theo', title: t('Theo’s bill', 'Theův účet'), rows: [
@@ -74,7 +75,8 @@ export default {
     if (v.tree === 'cut') { k.flag('treeCut'); k.flag('irisThanks', false); k.ev('cut'); k.move('people', -6); k.move('sureguard', 5); k.move('ironhold', -5); }
     if (v.tree === 'stay') { k.flag('treeStays'); k.ev(k.roll('stay') < .5 ? 'stay-moves' : 'stay-lamp'); k.move('sureguard', -5); k.move('ironhold', 3); k.move('people', 1); }
     if (v.tree === 'prune') { k.flag('treeStays'); if (k.roll('prune') < .7) { k.ev('pruned'); k.move('people', 6); k.move('sureguard', 3); k.move('ironhold', 1); } else { k.ev('pruned-badly'); k.move('people', -2); k.move('ironhold', -3); } }
-    if (v.pays === 6000 && k.has('drain')) { k.ev('drain-known'); k.move('people', -6); }
+    if (v.pays === 6000) { if (k.has('drain')) { k.ev('drain-known'); k.move('people', -6); } else k.ev('paver'); }
+    if (v.pays === 0 && k.has('fell')) k.ev('window-unpaid');
     if (v.pays === 700) k.ev('jar');
     if (v.rules === 'new') { k.ev(k.roll('rules') < .6 ? 'new-rules' : 'new-quarrel'); k.move('people', k.roll('rules') < .6 ? 4 : -2); }
     if (v.rules === 'old') { k.ev('carpets'); k.move('people', -3); }
@@ -88,14 +90,16 @@ export default {
     pruned: { from: 'Theo', text: t('Two branches less and at four in the afternoon the sun comes in. For about ten minutes. I stop working for it.', 'O dvě větve míň a ve čtyři odpoledne mi do pokoje svítí slunce. Asi deset minut. Vždycky kvůli tomu přestanu pracovat.') },
     'pruned-badly': { from: 'Iris', text: t('They cut the wrong two. It looks like somebody who has come out of hospital. It will live, they say.', 'Uřízli ty špatné. Vypadá jako někdo, koho právě pustili z nemocnice. Prý to přežije.') },
     'drain-known': { from: t('The neighbour above', 'Soused z patra'), text: t('Six thousand for his own drain! I rang mine up as well, perhaps Iris will pay for that one too.', 'Šest tisíc za vlastní okap! Taky mi jeden teče, třeba mi ho Iris zaplatí.') },
+    paver: { from: 'Theo', text: t('The paver has taken the yard apart. There was a drain under it, cracked, and it’s mine. He laughed. I still have Iris’s six thousand on the table.', 'Dlaždič rozebral dvůr. Pod dlažbou byl prasklý okap, a je můj. Smál se. Irisiných šest tisíc mi pořád leží na stole.') },
+    'window-unpaid': { from: 'Theo', text: t('So I get nothing for the window. I’ll write it down as jam.', 'Takže za to okno nic. Napíšu si ho do účtů jako marmeládu.') },
     jar: { from: 'Theo', text: t('Seven hundred, in an envelope, and a jar with it. I gave the jar back empty. She said that this time it was included.', 'Sedm set v obálce a k tomu sklenice. Vrátil jsem ji prázdnou. Prý byla tentokrát v ceně.') },
     'new-rules': { from: t('The neighbour above', 'Soused z patra'), text: t('They wrote the rules in one evening. There are four. The last one says that before you send a bill, you ring the bell.', 'Pravidla sepsali za jeden večer. Jsou čtyři. V posledním stojí, že než někomu pošleš účet, zazvoníš.') },
-    'new-quarrel': { from: t('The neighbour above', 'Soused z patra'), text: t('They have been writing the rules for three weeks. So far they agree on the date.', 'Píšou ta pravidla tři týdny. Zatím se shodli na datu.') },
-    carpets: { from: t('Street News', 'Pouliční noviny'), text: t('Rules of 1961 come back to life. On Sunday somebody reported three neighbours for beating carpets. He signed himself “a friend of order”.', 'Pravidla z roku 1961 ožila. V neděli někdo udal tři sousedy za klepání koberců. Podepsal se jako přítel pořádku.') },
+    'new-quarrel': { from: t('The neighbour above', 'Soused z patra'), text: t('They have been writing the rules since yesterday. So far they agree on the date.', 'Píšou ta pravidla od včerejška. Zatím se shodli na datu.') },
+    carpets: { from: t('Street News', 'Pouliční noviny'), text: t('Rules of 1961 come back to life. First thing in the morning somebody reported three neighbours who beat their carpets on Sunday. He signed himself “a friend of order”.', 'Pravidla z roku 1961 ožila. Hned ráno někdo udal tři sousedy, že v neděli klepali koberce. Podepsal se jako přítel pořádku.') },
     'truth-heart': { late: true, from: 'Iris', text: t('They found the other half of the tin plate inside the trunk. My grandparents’ names. The tree had been holding it all that time.', 'V kmeni našli druhou půlku toho plíšku. Jména prarodičů. Strom to celou dobu držel.') },
     'truth-light': { late: true, from: 'Theo', text: t('It’s so light here now that I bought a blind.', 'Mám tu teď takové světlo, že jsem si pořídil roletu.') },
     'truth-letters': { late: true, from: t('A woman from the market', 'Žena z trhu'), text: t('The two letters in the heart aren’t Iris’s grandparents. One of them is me. Please don’t tell her.', 'Ta dvě písmena v srdci nejsou Irisini prarodiče. Jedno z nich jsem já. Neříkejte jí to.') },
-    'truth-light2': { late: true, from: 'Theo', text: t('In the spring it’s all white. I’d never seen it before, I was always at work. I still think it’s too close.', 'Na jaře je celá bílá. Nikdy předtím jsem to neviděl, býval jsem v práci. Pořád si myslím, že je moc blízko.') },
+    'truth-light2': { late: true, from: 'Theo', text: t('Iris says that in the spring it’s all white. I’ve never seen it, I was always at work. I still think it’s too close.', 'Na jaře je prý celá bílá. Nikdy jsem to neviděl, býval jsem v práci. Pořád si myslím, že je moc blízko.') },
     refused: { from: 'Iris', text: t('While we were waiting for somebody to decide, Theo sent for people with a saw. He says the branch was over his side. Which one, I asked. All of them, it turned out.', 'Než jsme našli někoho, kdo rozhodne, poslal Theo pro lidi s pilou. Prý ta větev byla na jeho straně. Která, ptala jsem se. Ukázalo se, že všechny.') },
   },
 };

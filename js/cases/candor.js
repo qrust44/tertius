@@ -1,14 +1,14 @@
 // Case: the bought court. Somebody wants the old verdicts opened, and it doesn't stop at Candor's.
 const t = (en, cs) => ({ en, cs });
 export default {
-  id: 'candor', day: 7, place: 'vault', maxQuestions: 3, fee: 1500, echo: 'courts', title: t('Case 114', 'Případ 114'), seats: ['abel', 'vera'],
+  id: 'candor', day: 13, place: 'vault', maxQuestions: 3, fee: 1500, echo: 'courts', title: t('Case 114', 'Případ 114'), seats: ['abel', 'vera'],
   about: t('It has come out that Candor sells verdicts. Abel lost one there eleven years ago and wants it opened. After him there are sixty more people waiting on the stairs.', 'Vyšlo najevo, že Candor prodává verdikty. Abel tam před jedenácti lety jeden prohrál a chce ho otevřít. Za ním čeká na schodech dalších šedesát lidí.'),
   wants: { abel: t('his verdict cancelled and 40,000 marks', 'zrušit ten verdikt a 40 000 marek'), vera: t('the old cases to stay closed', 'aby staré případy zůstaly zavřené') },
   arrival: [
     { who: 'abel', mood: 'calm', say: t('Eleven years ago they wrote here that I had started a fight. I hadn’t. Since then I’ve paid no agency and trusted no paper.', 'Před jedenácti lety tu napsali, že jsem začal rvačku. Nezačal. Od té doby neplatím žádné agentuře a nevěřím žádnému papíru.') },
     { who: 'vera', mood: 'calm', puts: 'tome', say: t('Six hundred cases a year. It’s possible that one of my colleagues was weak. He no longer works here. Must we burn the house down because of him?', 'Šest set případů ročně. Je možné, že jeden z mých kolegů byl slabý. Už tu nepracuje. Musíme kvůli němu zapálit celý dům?') },
-    { who: 'vera', mood: 'smile', when: 'courtCandor', say: t('In January you confirmed one of our verdicts yourself. I assume you didn’t do it because it was bought.', 'V lednu jste jeden náš verdikt sami potvrdili. Předpokládám, že ne proto, že byl koupený.') },
-    { who: 'vera', mood: 'nervous', when: 'courtsOpen', say: t('It was your sheet on the door in January that started it. Since then somebody asks every day what we cost.', 'Začalo to tím vaším listem na dveřích v lednu. Od té doby se denně někdo ptá, kolik stojíme.') },
+    { who: 'vera', mood: 'smile', when: 'courtCandor', say: t('On Sunday you confirmed one of our verdicts yourself. I assume you didn’t do it because it was bought.', 'V neděli jste jeden náš verdikt sami potvrdili. Předpokládám, že ne proto, že byl koupený.') },
+    { who: 'vera', mood: 'nervous', when: 'courtsOpen', say: t('It was your sheet on the door that started it. Since Sunday people have been asking what we cost.', 'Začalo to tím vaším listem na dveřích. Od neděle se nás lidé ptají, kolik stojíme.') },
     { who: 'abel', mood: 'away', when: 'noseRefused', say: t('When Rufus broke my nose, you didn’t take it. Today it was open here. So I’m trying again.', 'Když mi Rufus zlomil nos, nevzali jste to. Dneska tu bylo otevřeno. Tak to zkouším znovu.') },
     { who: 'abel', mood: 'away', when: ['abelAlone', '!noseRefused'], say: t('You judged for me once as well. It didn’t bring me anything. But nobody had paid for it, I know that.', 'Vy jste pro mě taky jednou soudili. Nic mi to nepřineslo. Ale vím, že to nikdo nekoupil.') },
     { who: 'abel', mood: 'nervous', say: t('And one more thing. People on the stairs are asking who will look into your drawers.', 'A ještě něco. Lidi na schodech se ptají, kdo se podívá do šuplíků vám.') },
@@ -16,7 +16,8 @@ export default {
   terms: t('If old verdicts can be opened, nothing is ever over. If they can’t, a bought one holds for good. And whatever you say about Candor, somebody will want to try it on you.', 'Když se staré verdikty dají otevřít, nikdy nic neskončí. Když ne, ten koupený platí navždy. A co řekneš o Candoru, to bude někdo chtít vyzkoušet na tobě.'),
   documents: [
     { id: 'old', by: 'abel', title: t('Candor, case 114, eleven years ago', 'Candor, případ 114, před jedenácti lety'), rows: [
-      t('Abel started it. He pays 3,000 marks.', 'Začal to Abel. Zaplatí 3 000 marek.'), t('[[three|Three witnesses who have nothing to do with each other]].', '[[three|Tři svědci, kteří spolu nemají nic společného]].'), t('Fee: [[usual|1,200, as usual]].', 'Odměna: [[usual|1 200 jako obvykle]].')] },
+      t('Abel started it. He pays 3,000 marks.', 'Začal to Abel. Zaplatí 3 000 marek.'), t('[[three|Three witnesses who have nothing to do with each other]].', '[[three|Tři svědci, kteří spolu nemají nic společného]].'), t('A fourth witness has been crossed out: “I saw it from the ladder. Abel didn’t start it.” Reason: he belongs to no agency.', 'Čtvrtý svědek je škrtnutý: „Viděl jsem to ze žebříku. Abel nezačal.“ Důvod: nepatří k žádné agentuře.'),
+      t('Fee: [[usual|1,200, as usual]].', 'Odměna: [[usual|1 200 jako obvykle]].')] },
     { id: 'ledger', at: [62, 84], spot: t('The open drawer', 'Otevřený šuplík'), title: t('Candor’s own book', 'Vlastní kniha Candoru'), rows: [
       t('114: [[five|5,000 received]]. No name.', '114: [[five|přijato 5 000]]. Beze jména.'), t('Similar lines go back twelve years, [[hands|in four different hands]].', 'Podobné řádky sahají dvanáct let zpátky, [[hands|čtyřmi různými rukopisy]].')] },
     { id: 'vera', by: 'vera', title: t('Vera’s statement', 'Veřino prohlášení'), rows: [
@@ -61,7 +62,7 @@ export default {
   parts: [
     { id: 'old', name: t('Candor’s old verdicts', 'Staré verdikty Candoru'), options: [
       { id: 'all', text: t('All cancelled, the whole twelve years.', 'Všechny se ruší, celých dvanáct let.') }, { id: 'ask', text: t('Whoever asks gets a new hearing. Abel is the first.', 'Kdo o to požádá, bude znovu vyslechnut. Abel první.') }, { id: 'stand', text: t('They stand. What is closed is closed.', 'Platí. Co je zavřené, je zavřené.') }] },
-    { id: 'sum', cls: 'three', name: t('Candor pays Abel', 'Candor zaplatí Abelovi'), options: [{ id: 0, text: t('nothing', 'nic') }, { id: 3000, text: t('3,000, what he paid', '3 000, co zaplatil') }, { id: 40000, text: t('40,000, as he asks', '40 000, jak žádá') }] },
+    { id: 'sum', cls: 'three', if: (v) => v.old !== 'stand', name: t('Candor pays Abel', 'Candor zaplatí Abelovi'), options: [{ id: 0, text: t('nothing', 'nic') }, { id: 3000, text: t('3,000, what he paid', '3 000, co zaplatil') }, { id: 40000, text: t('40,000, as he asks', '40 000, jak žádá') }] },
     { id: 'own', name: t('And your own archive', 'A tvůj vlastní archiv'), options: [{ id: 'open', text: t('From tomorrow anybody may read it.', 'Od zítřka si ho může přečíst kdokoli.') }, { id: 'shut', text: t('Has nothing to do with this.', 'S tímhle nesouvisí.') }] },
   ],
   summary: (v) => { const n = v.sum, a = { all: ['All of Candor’s verdicts are cancelled.', 'Všechny verdikty Candoru se ruší.'], ask: ['Candor’s cases can be heard again.', 'Případy Candoru se dají otevřít znovu.'], stand: ['Candor’s verdicts stand.', 'Verdikty Candoru platí.'] }[v.old]; return n ? t(`${a[0]} Abel gets ${n} marks.`, `${a[1]} Abel dostane ${n} marek.`) : t(...a); },
@@ -73,7 +74,7 @@ export default {
   ],
   sound: (v, has) => (v.old === 'stand' ? !has('four') && !has('trio') : v.old === 'all' ? has('four') || has('trio') : true) && (v.sum === 40000 ? !has('worked') : true),
   settle(k) {
-    const v = k.v; k.earn(1500); k.vars({ sum: v.sum });
+    const v = k.v; k.earn(1500); k.vars({ sum: v.sum || 0 });
     if (v.old === 'all') { k.ev(k.roll('all') < .5 ? 'all-murder' : 'all-queue'); k.flag('candorShut'); k.move('people', k.roll('all') < .5 ? -5 : 4); k.move('pennywatch', -5); }
     if (v.old === 'ask') { const good = k.roll('ask') < .6; k.ev(good ? 'ask-eleven' : 'ask-sixty'); k.move('people', good ? 6 : -2); k.move('pennywatch', -2); }
     if (v.old === 'stand') { k.ev('stand'); k.flag('candorStays'); k.move('people', -6); k.move('pennywatch', 4); k.move('ironhold', 3); }

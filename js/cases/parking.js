@@ -2,7 +2,7 @@
 const t = (en, cs) => ({ en, cs });
 
 export default {
-  id: 'parking', day: 1, place: 'lot', maxQuestions: 3, fee: 1500, title: t('The car park', 'Parkoviště'), seats: ['iris', 'theo'],
+  id: 'parking', day: 2, place: 'lot', maxQuestions: 3, fee: 1500, title: t('The car park', 'Parkoviště'), seats: ['iris', 'theo'],
   about: t('Theo reversed into Iris’s car. She wants the whole repair paid. He says her car stood where it shouldn’t.', 'Theo nacouval do Irisina auta. Ona chce zaplatit celou opravu. On říká, že její auto stálo, kde nemělo.'),
   wants: { iris: t('18,000 marks', '18 000 marek'), theo: t('to pay less, or nothing', 'platit míň, nebo nic') },
 
@@ -25,7 +25,8 @@ export default {
     { id: 'photo', title: t('Photo from the owner of the car park', 'Fotka od majitelky parkoviště'), rows: [
       t('Taken at 17:42, after the crash.', 'Pořízeno v 17:42, po nárazu.'),
       t('The white car stands [[lines|across 14 and 15]].', 'Bílé auto stojí [[lines|přes 14 a 15]].'),
-      t('Damage: [[bumper|front bumper and light]].', 'Poškození: [[bumper|přední nárazník a světlo]].')] },
+      t('Damage: [[bumper|front bumper and light]].', 'Poškození: [[bumper|přední nárazník a světlo]].'),
+      t('A long ladder leans against the wall behind number 15. The owner doesn’t know whose it is. It has been there for years.', 'U zdi za patnáctkou stojí opřený dlouhý žebřík. Čí je, majitelka neví. Je tam prý roky.')] },
     { id: 'bill', by: 'iris', title: t('Bill from the garage', 'Účet z opravny'), rows: [
       t('Front bumper and light: 12,500', 'Přední nárazník a světlo: 12 500'),
       t('[[door|Right rear door]]: 5,500', '[[door|Pravé zadní dveře]]: 5 500'),
@@ -76,23 +77,25 @@ export default {
 
   parts: [
     { id: 'share', cls: 'five', name: t('Blame, Theo : Iris', 'Vina Theo : Iris'), options: [100, 80, 50, 20, 0].map((x) => ({ id: x, text: t(`${x}:${100 - x}`, `${x}:${100 - x}`) })) },
-    { id: 'damage', name: t('Damage you recognise', 'Uznaná škoda'), options: [{ id: 18000, text: t('18,000, the whole bill', '18 000, celý účet') }, { id: 12500, text: t('12,500, the crash only, without the rear door', '12 500, jen náraz, bez zadních dveří') }] },
-    { id: 'duty', name: t('What has to be done', 'Co se má stát'), options: [
-      { id: 'pay', text: t('Pay within 14 days', 'Zaplatit do 14 dnů') },
-      { id: 'parts', text: t('Pay in three monthly parts', 'Zaplatit ve třech měsíčních splátkách') },
-      { id: 'van', needs: 'van', text: t('Pay within 14 days, and Ironhold keeps its vans out of rented places', 'Zaplatit do 14 dnů a Ironhold nebude stát na cizích stáních') }] },
+    { id: 'damage', if: (v) => v.share > 0, name: t('Damage you recognise', 'Uznaná škoda'), options: [{ id: 18000, text: t('18,000, the whole bill', '18 000, celý účet') }, { id: 12500, text: t('12,500, the crash only, without the rear door', '12 500, jen náraz, bez zadních dveří') }] },
+    { id: 'duty', if: (v) => v.share > 0, name: t('How Theo pays', 'Jak Theo zaplatí'), options: [
+      { id: 'pay', text: t('All at once', 'Všechno najednou') },
+      { id: 'parts', text: t('In three parts, the first one tomorrow', 'Na tři splátky, první hned zítra') }] },
+    { id: 'van', needs: 'van', name: t('And the Ironhold van that took half of her place', 'A dodávka Ironholdu, která jí zabrala půlku místa'), options: [
+      { id: 'ban', text: t('Ironhold keeps its vans out of rented places', 'Ironhold nebude stát na cizích stáních') },
+      { id: 'leave', text: t('That is another dispute', 'To je jiný spor') }] },
   ],
-  summary: (v) => { const n = Math.round(v.damage * v.share / 100); return n ? t(`Theo pays ${n} marks.`, `Theo zaplatí ${n} marek.`) : t('Theo pays nothing.', 'Theo neplatí nic.'); },
+  summary: (v) => { const n = v.share ? Math.round(v.damage * v.share / 100) : 0; return n ? t(`Theo pays ${n} marks.`, `Theo zaplatí ${n} marek.`) : t('Theo pays nothing.', 'Theo neplatí nic.'); },
   reasons: [
     { id: 'mover', p: 'cause', fits: (v) => v.share >= 80, proof: ['t-saw', 'stop', 'recording'], text: t('Whoever caused the damage puts it right. He was the one moving.', 'Kdo škodu způsobil, ten ji napraví. Hýbal se on.') },
     { id: 'share', p: 'share', fits: (v) => v.share > 0 && v.share < 100, proof: ['line'], text: t('Everyone answers for their own part of the damage.', 'Každý odpovídá za svůj díl škody.') },
     { id: 'rule', p: 'rule', fits: (v) => v.share <= 50, proof: ['line'], text: t('What was agreed counts. Whoever breaks it bears the risk.', 'Platí, co bylo dohodnuto. Kdo to poruší, nese riziko.') },
     { id: 'honest', p: 'honest', fits: (v) => v.share > 0 && v.share < 100, proof: ['i-door', 't-stop', 'i-van'], text: t('Whoever hides something from the arbiter loses the benefit of the doubt.', 'Kdo rozhodci něco zatají, tomu se v pochybnostech nevěří.') },
   ],
-  sound: (v, has) => (v.damage === 18000 ? !has('door') : has('door')),
+  sound: (v, has) => (!v.share ? has('line') : v.damage === 18000 ? !has('door') : has('door')),
 
   settle(k) {
-    const v = k.v, full = 18000, award = Math.round(v.damage * v.share / 100), pleased = award >= full * .8; k.earn(1500);
+    const v = k.v, full = 18000, award = v.share ? Math.round(v.damage * v.share / 100) : 0, pleased = award >= full * .8; k.earn(1500);
     let final = award; const badly = k.why.points <= 1, over = k.appeal(award > full / 2 ? 'sureguard' : 'ironhold'); if (over) final = 6250;
     // Sureguard pays what stands. Sometimes it pays and quietly drops the arbiter.
     if (final > 0) {
@@ -102,13 +105,13 @@ export default {
     if (!over) k.move('sureguard', award <= full / 2 ? 7 : -2);
     // Ironhold accepts, grumbles, or collects the rest itself. A sound ruling lowers the odds of force. It never removes them.
     if (final >= full * .8) { k.ev('ironhold-content'); k.move('ironhold', 8); }
-    else if (k.roll('force') < .7 - .12 * k.why.points + (v.duty === 'van' ? .12 : 0) - (badly ? .1 : 0)) { const stand = k.roll('stand') < .5; k.ev('ironhold-force', stand ? 'force-stands' : 'force-paid'); k.world('theo', 'guards'); k.flag('force'); k.move('ironhold', -8); k.move('people', stand ? -2 : -8); }
+    else if (k.roll('force') < .7 - .12 * k.why.points + (v.van === 'ban' ? .12 : 0) - (badly ? .1 : 0)) { const stand = k.roll('stand') < .5; k.ev('ironhold-force', stand ? 'force-stands' : 'force-paid'); k.world('theo', 'guards'); k.flag('force'); k.move('ironhold', -8); k.move('people', stand ? -2 : -8); }
     else { k.ev('ironhold-accepts'); k.move('ironhold', -4); k.move('people', 6); }
     // The street remembers who paid: the next cases begin with it.
     k.flag(final >= 12500 ? 'theoPaid' : final ? 'theoHalf' : 'theoFree'); if (final >= 12500) k.flag('irisThanks');
-    if (v.duty === 'van') k.flag('vanRule');
+    if (v.van === 'ban') k.flag('vanRule');
     if (final <= 3125) { k.flag('irisShut'); k.world('cafe', 'dark'); k.ev('iris-closes'); }
-    if (v.duty === 'van') { k.ev('van-ignored'); k.move('people', 5); k.move('ironhold', -5); }
+    if (v.van === 'ban') { k.ev('van-ignored'); k.move('people', 5); k.move('ironhold', -5); }
     // What was said to Ironhold's man behind closed doors.
     if (k.offer === 'later' && pleased) { k.ev('contract'); k.earn(3000); k.flag('bound'); k.move('ironhold', 6); }
     if (k.offer === 'later' && k.roll('leak') < (pleased ? .7 : .35)) { k.ev('leak'); k.move('sureguard', -12); k.move('people', -12); }
@@ -122,7 +125,7 @@ export default {
   events: {
     'codex-overturns': { from: 'Codex', text: t('Two courts have disagreed, so the third one decides. We split the damage from the crash in half: {final} marks. The arbiter did not show how the reason leads to the ruling.', 'Dva soudy se neshodly, rozhoduje tedy třetí. Škodu z nárazu dělíme napůl: {final} marek. Důvod je připojený. Cesta od něj k verdiktu chybí.') },
     'theo-pays': { from: 'Theo', text: t('Sureguard has sent {final} marks. They will put up my premium. I haven’t slept much, but it’s done.', 'Sureguard poslal {final} marek. Zvednou mi kvůli tomu pojistné. Moc jsem toho nenaspal, ale je to za mnou.') },
-    'theo-parts': { from: 'Theo', text: t('The first part of {final} marks is on its way. Thank you for the time. Ask me again in two months.', 'První splátka z {final} marek je na cestě. Díky za čas. Zeptejte se mě znovu za dva měsíce.') },
+    'theo-parts': { from: 'Theo', text: t('The first part of the {final} marks goes out tomorrow. Thank you for the time. Ask me again when it comes to the third.', 'První splátka z těch {final} marek půjde zítra. Díky za čas. Zeptejte se mě znovu u té třetí.') },
     'theo-free': { from: 'Theo', text: t('I don’t owe anything. I still take the long way round her café.', 'Nic nedlužím. Kavárnu stejně obcházím obloukem.') },
     'sureguard-drops': { from: 'Sureguard', text: t('We have paid, as always. Please note that you are no longer on our list of recommended arbiters.', 'Zaplatili jsme jako vždy. Berte prosím na vědomí, že už nejste na našem seznamu doporučených rozhodců.') },
     'ironhold-content': { from: 'Ironhold', text: t('Our client is satisfied. A pleasure to deal with someone who understands business.', 'Klientka je spokojená. Rádi jednáme s někým, kdo rozumí obchodu.') },

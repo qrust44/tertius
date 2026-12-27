@@ -9,7 +9,7 @@ def cyl(p,c,r,h,e=.02):
     q=p-V(*c);d=np.stack([np.hypot(q[...,0],q[...,2])-r+e,np.abs(q[...,1])-h+e],-1);return np.linalg.norm(np.maximum(d,0),axis=-1)+np.minimum(d.max(-1),0)-e
 def turn(p,a):
     c,s=np.cos(a),np.sin(a);q=p.copy();q[...,0]=c*p[...,0]+s*p[...,2];q[...,2]=-s*p[...,0]+c*p[...,2];return q
-def shoot(D,w,h,cx,cy,sc,pitch=.32,light=(-3.2,2.6,2.6),k=1.15,amb=.10,shadow=True,edge=0):
+def shoot(D,w,h,cx,cy,sc,pitch=.32,light=(-3.2,2.6,2.6),k=1.15,amb=.10,shadow=True,edge=0,gloss=1.):
     """D(p) gives [(distance, value, zone), ...]. Returns an RGBA picture; the ground is y=0."""
     yy,xx=np.mgrid[0:h,0:w];u=(xx+.5-cx)/sc;v=-(yy+.5-cy)/sc;c,s=np.cos(pitch),np.sin(pitch)
     f=V(0,-s,-c);up=V(0,c,-s);ro=u[...,None]*V(1,0,0)+v[...,None]*up-f*6;t=np.zeros((h,w));F=lambda p:np.minimum.reduce([d for d,_,_ in D(p)])
@@ -20,7 +20,7 @@ def shoot(D,w,h,cx,cy,sc,pitch=.32,light=(-3.2,2.6,2.6),k=1.15,amb=.10,shadow=Tr
     for _ in range(26):
         d=F(p+l*tt[...,None]);sh=np.minimum(sh,np.clip(10*d/tt,0,1));tt+=np.clip(d,.03,.2)
     X=D(p);m=np.argmin(np.stack([d for d,_,_ in X]),0);al=np.choose(m,[np.broadcast_to(a,(h,w)) for _,a,_ in X]);z=np.choose(m,[np.broadcast_to(a,(h,w)) for _,_,a in X])
-    hv=l-f;hv/=np.linalg.norm(hv,axis=-1,keepdims=True);sp=np.clip((n*hv).sum(-1),0,1)**30*sh
+    hv=l-f;hv/=np.linalg.norm(hv,axis=-1,keepdims=True);sp=np.clip((n*hv).sum(-1),0,1)**30*sh*gloss
     val=al*(dif*sh*k+amb)+sp*np.where(z==1,.22,.45)+.22*np.clip(n@V(.8,.3,-.5),0,1)*al
     o=np.zeros((h,w,4),np.uint8);o[...,:3]=ink(np.clip(val,0,1)**.85,z);o[...,3]=hit*255
     if shadow:   # where the thing keeps the lamp off the desk
@@ -257,4 +257,15 @@ def hat(p):
     o.append((box(turn(p-V(.05,.2,.0),.6),(0,.02,0),(.24,.03,.13),.0),1.1,1));return o
 def sbrick(p):
     q=turn(p,-.3);x,y,z=q[...,0],q[...,1],q[...,2];pa=np.abs(x+.05)<.34;return[(box(q,(0,.2,0),(.80,.2,.40),.04),np.where(pa,1.1,.55),0),(box(q,(-.05,.41,0),(.37,.015,.43),.0),np.where(np.abs(np.mod(z,.16)-.08)<.03,.3,1.1),0)]
-CASES={'web':(mug,floppies,keyboard,mouse),'tables':(mug,tableleg,setting,hotelbell),'dog':(mug,rope,bowl,shells),'jaw':(mug,wire,keyring,bedslip),'tree':(mug,saw,bigbranch,jam),'candor':(mug,coinrow,ledger,wetstamp),'tax':(mug,roll,hat,sbrick),'coat':(mug,thread,coat,ticket),'parking':(mug,keys,cars2,cone),'kitchen':(mug,ruler,warped,gauge),'television':(mug,remote,telly,torch),'nose':(beer,bandage,crate,medicine),'courts':(mug,gavel,verdicts,shards),'door':(cassette,crowbar,tornlock,walkie)}
+def bulb(p):
+    """A spare bulb for a street lamp."""
+    q=turn(p,.5);return[(ell(q,(-.35,.36,0),(.46,.36,.40)),1.2,0),(cap(q,(.02,.30,0),(.34,.24,0),.20,.17),.95,0),(cap(q,(.34,.24,0),(.72,.20,0),.16,.15),np.where(np.sin(q[...,0]*46)>0,.35,.8),0)]
+def points(p):
+    """Three pencils, sharpened, side by side."""
+    o=[]
+    for i,(z,m) in enumerate(((-.42,0),(0,1),(.40,0))):q=turn(p,-.16+.05*i);o+=[(cap(q,(-.95,.09,z),(.62,.09,z),.085,.085),.62 if not m else .9,m),(cap(q,(.62,.09,z),(.92,.09,z),.075,.01),1.15,0)]
+    return o
+def cake(p):
+    """One cake, eleven years, nobody came for it."""
+    y=p[...,1];return[(cyl(p,(0,.04,0),1.0,.04,.02),.95,0),(cyl(p,(0,.30,0),.70,.24,.05),np.where(np.abs(y-.3)<.04,.3,.75),0),(cyl(p,(0,.55,0),.72,.05,.03),1.15,0),(cap(p,(0,.6,0),(0,.95,0),.05,.05),.9,1)]
+CASES={'third':(mug,bulb,cake,points),'web':(mug,floppies,keyboard,mouse),'tables':(mug,tableleg,setting,hotelbell),'dog':(mug,rope,bowl,shells),'jaw':(mug,wire,keyring,bedslip),'tree':(mug,saw,bigbranch,jam),'candor':(mug,coinrow,ledger,wetstamp),'tax':(mug,roll,hat,sbrick),'coat':(mug,thread,coat,ticket),'parking':(mug,keys,cars2,cone),'kitchen':(mug,ruler,warped,gauge),'television':(mug,remote,telly,torch),'nose':(beer,bandage,crate,medicine),'courts':(mug,gavel,verdicts,shards),'door':(cassette,crowbar,tornlock,walkie)}
