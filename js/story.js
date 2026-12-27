@@ -23,9 +23,9 @@ export const DAYS = {
     { say: t('Some days. I’m not telling you what to do. I’m telling you what it cost. Theo’s waiting for you at his place, he hasn’t got a door.', 'Jak který den. Neříkám ti, co máš dělat. Říkám ti, co to stálo. Theo na tebe čeká u sebe, nemá dveře.'), ask: t('Hang up', 'Zavěsit') }] },
 };
 /** Where a case is heard. */
-export const PLACES = { office: t('your office', 'tvoje kancelář'), cafe: t('Iris’s café', 'Irisina kavárna'), kitchen: t('Theo’s kitchen', 'Theova kuchyň'), bar: t('the bar on the corner', 'bar na rohu'), hall: t('the hall of Codex', 'síň Codexu'), flat: t('Theo’s flat', 'Theův byt') };
+export const PLACES = { office: t('your office', 'tvoje kancelář'), cafe: t('Iris’s café', 'Irisina kavárna'), kitchen: t('Theo’s kitchen', 'Theova kuchyň'), lot: t('the booth at the car park', 'budka na parkovišti'), closed: t('Iris’s café, after closing', 'Irisina kavárna po zavíračce'), bar: t('the bar on the corner', 'bar na rohu'), hall: t('the hall of Codex', 'síň Codexu'), flat: t('Theo’s flat', 'Theův byt') };
 /** Where the camera goes for each kind of news: [place in the street, person]. */
-export const SENDERS = { Iris: [513, 'iris'], Theo: [440, 'theo'], Milo: [262, 'milo'], Dario: [160, 'dario'], Rufus: [446, 'rufus'], Abel: [42, 'abel'], Magnus: [1040, 'magnus'], Ironhold: [1082, 'magnus'], Sureguard: [870, null], Pennywatch: [128, null], Codex: [972, null], Libra: [972, null], 'The sawmill': [160, null], 'The garage': [446, null], 'The neighbour above': [440, null], 'A guest from the hotel': [352, null], 'The hotel': [352, null], 'The pawnbroker': [352, null], 'The market': [42, null], 'A woman from the market': [42, null], 'The barman': [756, null], 'The window cleaner': [536, null], 'A former guard': [1000, null], 'No signature': [694, null], 'The owner of the car park': [456, null], 'Street News': [815, null], 'The postman': [600, null] };
+export const SENDERS = { Iris: [913, 'iris'], Theo: [840, 'theo'], Milo: [662, 'milo'], Dario: [560, 'dario'], Rufus: [846, 'rufus'], Abel: [442, 'abel'], Magnus: [1440, 'magnus'], Ironhold: [1482, 'magnus'], Sureguard: [1270, null], Pennywatch: [368, null], Codex: [1372, null], Libra: [1570, null], Candor: [1634, null], 'The sawmill': [164, null], 'The garage': [608, null], 'The neighbour above': [840, null], 'A guest from the hotel': [752, null], 'The hotel': [752, null], 'The pawnbroker': [312, null], 'The market': [442, null], 'A woman from the market': [442, null], 'The barman': [1156, null], 'The window cleaner': [936, null], 'A former guard': [1400, null], 'No signature': [1094, null], 'The owner of the car park': [1840, null], 'Street News': [1215, null], 'The postman': [1000, null] };
 /** Silas's notes: shown the first time a thing comes up, in the first case step by step. */
 export const TIPS = {
   look: t('Look around first. Click everything that glints. What you find goes into the file.', 'Nejdřív se rozhlédni. Klikni na všechno, co se blýská. Co najdeš, přijde do spisu.'),
@@ -64,3 +64,32 @@ export const FATES = [
   [['darioListed', t('Dario’s name is still on the list. Nobody remembers any more who put it there.', 'Dariovo jméno je na seznamu pořád. Nikdo už si nepamatuje, kdo ho tam dal.')], ['darioCame', t('Dario drinks his tea in the café again. There is no television above him. They talk more.', 'Dario zase chodí do kavárny na čaj. Televize nad ním není. Víc se tam mluví.')], ['raid', t('Pennywatch and Ironhold don’t greet each other at the depot since the night with the torches.', 'Od té noci s baterkami se Pennywatch a Ironhold v depu nezdraví.')]],
   [['theoOut', t('Theo’s flat has a new tenant. He has three locks and has never asked why.', 'V Theově bytě bydlí někdo nový. Má tři zámky a nikdy se nezeptal proč.')], ['rufusBroke', t('Theo has a new door. From a catalogue.', 'Theo má nové dveře. Z katalogu.')], ['!theoOut', t('Theo has a new door. Rufus made it.', 'Theo má nové dveře. Dělal je Rufus.')]],
 ];
+
+/** Cutscenes: each shot is one camera move through the street ({ from, to, secs, cast }) or a look into a room. text runs below the picture, nobody speaks it.
+ *  A number is the day it opens, a word is the ending it belongs to. */
+export const FILMS = {
+  1: [
+    { from: 60, to: 420, secs: 11, text: t('October. It has been raining since Sunday.', 'Říjen. Prší od neděle.') },
+    { from: 1040, to: 950, secs: 9, cast: 'silas', text: t('The old arbiter walked down the stairs with one suitcase. He left the key in the lock.', 'Starý rozhodce sešel po schodech s jedním kufrem. Klíč nechal v zámku.') },
+    { room: 'office', dim: true, secs: 6, text: t('The chair is still warm. The rent is paid until tomorrow.', 'Židle je ještě teplá. Nájem je zaplacený do zítřka.') },
+    { room: 'office', ringing: true, secs: 5, text: t('Then the phone rings.', 'A pak zazvoní telefon.') }],
+  2: [
+    { from: 30, to: 190, secs: 9, text: t('November. The fog comes up from the river and stays for breakfast.', 'Listopad. Od řeky přichází mlha a zůstává na snídani.') },
+    { from: 760, to: 850, secs: 8, text: t('Somebody on Third Street has a new kitchen. The doors don’t close.', 'Někdo na Třetí ulici má novou kuchyň. Dvířka se nezavírají.') },
+    { room: 'closed', dim: true, secs: 7, text: t('And in the café it has gone very quiet.', 'A v kavárně je najednou ticho.') }],
+  3: [
+    { from: 380, to: 490, secs: 8, text: t('January. Other people’s crates are heavier in the snow.', 'Leden. Cizí bedny jsou ve sněhu těžší.') },
+    { room: 'bar', dim: true, secs: 7, text: t('In the bar one sentence was enough.', 'V baru stačila jedna věta.') }],
+  4: [
+    { from: 1500, to: 1290, secs: 8, cast: 'vans', text: t('March, three in the morning. Two vans leave Ironhold.', 'Březen, tři ráno. Od Ironholdu vyjíždějí dvě dodávky.') },
+    { from: 930, to: 850, secs: 8, cast: 'torches', dark: true, text: t('They have an address on a piece of paper.', 'Na kousku papíru mají adresu.') }],
+  sought: [{ from: 760, to: 960, secs: 9, cast: 'queue', text: t('A year later.', 'O rok později.') }],
+  house: [{ from: 1080, to: 980, secs: 9, cast: 'boxes', text: t('A year later. It is Monday.', 'O rok později. Je pondělí.') }],
+  broke: [{ from: 880, to: 975, secs: 9, cast: 'suitcase', text: t('Friday.', 'Pátek.') }],
+  empty: [{ from: 1060, to: 980, secs: 9, cast: 'nobody', text: t('A year later. The light upstairs is on.', 'O rok později. Nahoře se svítí.') }],
+  divided: [{ from: 900, to: 985, secs: 9, cast: 'halves', text: t('A year later.', 'O rok později.') }],
+  away: [{ from: 880, to: 975, secs: 11, cast: 'locked', text: t('A year later. Somebody tries the door.', 'O rok později. Někdo bere za kliku.') }],
+};
+/** What the city adds to its billboards, as numbers of pictures in img/boards.png: by flag, by day. Nobody ever points at them. */
+export const ADS = [['rufusBroke', 8], ['hammer', 9], ['darioListed', 12], ['ruleSigned', 11], ['racket', 2], ['theoOut', 8]];
+export const MARQUEE = { 1: 'RAIN AGAIN', 2: 'THE EMPTY CHAIR', 3: 'COLD HANDS', 4: 'THE WRONG FLOOR' };

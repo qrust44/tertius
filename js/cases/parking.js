@@ -2,7 +2,7 @@
 const t = (en, cs) => ({ en, cs });
 
 export default {
-  id: 'parking', day: 1, place: 'office', maxQuestions: 3, fee: 1500, title: t('The car park', 'Parkoviště'), seats: ['iris', 'theo'],
+  id: 'parking', day: 1, place: 'lot', maxQuestions: 3, fee: 1500, title: t('The car park', 'Parkoviště'), seats: ['iris', 'theo'],
   about: t('Theo reversed into Iris’s car. She wants the whole repair paid. He says her car stood where it shouldn’t.', 'Theo nacouval do Irisina auta. Ona chce zaplatit celou opravu. On říká, že její auto stálo, kde nemělo.'),
   wants: { iris: t('18,000 marks', '18 000 marek'), theo: t('to pay less, or nothing', 'platit míň, nebo nic') },
 

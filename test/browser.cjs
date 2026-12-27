@@ -19,9 +19,12 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), ONLY = process.
       const loud = (f, ms) => p.evaluate(async ([f, ms]) => { const m = await import('/js/sound.js'); if (f === 'rain') m.weather(1, false); else { m.weather(0, true); if (f === 'music') m.toggle('music'); else m.sfx(f, 'iris'); } await new Promise((r) => setTimeout(r, ms)); const d = new Float32Array(window.ear.fftSize); window.ear.getFloatTimeDomainData(d); return Math.max(...d.map(Math.abs)); }, [f, ms]);
       await p.evaluate(() => { for (let i = 0; i < 9999; i++) clearInterval(i); });
       const l = {}; await loud('none', 4000); for (const n of names) { l[n] = await loud(n, ['train', 'thunder', 'van'].includes(n) ? 1900 : 420); await p.waitForTimeout(n === 'train' ? 5000 : n === 'thunder' ? 3500 : 700); } l.rain = await loud('rain', 2500);
+      // music: every mood starts a piece of its own that can be heard
+      const m = await (await b.newContext()).newPage(), songs = new Set(); await m.addInitScript(() => { const c = DynamicsCompressorNode.prototype.connect; DynamicsCompressorNode.prototype.connect = function (to) { const a = this.context.createAnalyser(); a.fftSize = 32768; c.call(this, a); window.ear = a; return c.call(this, to); }; localStorage.setItem('tertius.sound', 'off'); });
+      await m.goto(url); await m.mouse.click(5, 300); for (const x of ['title', 'desk', 'bar', 'tense', 'hall', 'street', 'home', 'end']) { const [song, max] = await m.evaluate(async (x) => { const s = await import('/js/sound.js'); s.mood(x); await new Promise((r) => setTimeout(r, 4600)); const d = new Float32Array(window.ear.fftSize); window.ear.getFloatTimeDomainData(d); return [s.playing(), Math.max(...d.map(Math.abs))]; }, x); assert.ok(song, `mood ${x} is silent`); songs.add(song); assert.ok(max > .006 && max < .9, `music ${song}: ${max}`); } assert.ok(songs.size >= 6, `only ${[...songs]}`);
       for (const n of [...names, 'rain']) assert.ok(l[n] > .008 && l[n] < 1, `sound ${n}: ${l[n]}`);
       const q = await (await b.newContext({ reducedMotion: 'reduce' })).newPage(); await q.goto(url); await q.waitForTimeout(1200); const shot = () => q.evaluate(() => document.getElementById('scene').toDataURL()); const one = await shot(); await q.waitForTimeout(500); assert.equal(await shot(), one, 'reduced motion: the picture stands still');
-      const o = await b.newContext(), w = await o.newPage(); await w.goto(url); await w.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; }); await w.waitForTimeout(800); await o.setOffline(true); await w.reload(); await w.locator('[data-k=new]').click(); await w.locator('[data-k=begin]').click(); await w.locator('[data-k=say]').waitFor();
+      const o = await b.newContext(), w = await o.newPage(); await w.goto(url); await w.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; }); await w.waitForTimeout(800); await o.setOffline(true); await w.reload(); await w.locator('[data-k=new]').click(); await w.locator('[data-k=skipfilm]').click(); await w.locator('[data-k=begin]').click(); await w.locator('[data-k=say]').waitFor();
     },
     // a phone gets a note, not the game
     phone: async () => {
@@ -32,7 +35,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), ONLY = process.
     // the first case with the keyboard only: Enter goes on, numbers and Tab choose
     keys: async () => {
       const p = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-GB' })).newPage(), bad = []; p.on('pageerror', (e) => bad.push(String(e))); const key = (x) => p.keyboard.press(x), has = (q) => p.locator(q).count();
-      await p.goto(url); await p.locator('[data-k=new]').focus(); await key('Enter'); await p.locator('.leaf').waitFor(); await key('Enter'); await p.locator('[data-k=say]').waitFor();
+      await p.goto(url); await p.locator('[data-k=new]').focus(); await key('Enter'); await p.locator('.reel').waitFor(); for (let i = 0; i < 40 && !(await has('.leaf')); i++) { await key('Enter'); await p.waitForTimeout(120); } await p.locator('.leaf').waitFor(); await key('Enter'); await p.locator('[data-k=say]').waitFor();
       for (let i = 0; i < 80 && !(await has('[data-k=accept]')); i++) { await key('Enter'); await p.waitForTimeout(130); } await key('1'); await p.locator('.spot').first().waitFor(); for (const x of ['1', '2', '3']) await key(x); assert.equal(await has('.spot.seen'), 3); await key('Enter');
       for (const id of ['button', 'never']) { await p.locator(`[data-k="mark:${id}"]`).focus(); await key('Enter'); } assert.equal(await has('.found li'), 1); await p.locator('[data-k="go:hearing"]').focus(); await key('Enter'); await p.locator('[data-k^="ask:"]').first().waitFor(); await key('1'); for (const x of ['then', 'heard']) { await p.locator(`[data-k=${x}]`).waitFor(); await key('1'); }
       await p.locator('[data-k=close]').waitFor(); await p.waitForTimeout(300); await p.locator('[data-k=close]').focus(); await key('Enter'); await p.locator('.verdict').waitFor(); assert.equal(await p.evaluate(() => document.activeElement.tagName), 'H1');
@@ -67,6 +70,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), ONLY = process.
     if (from) { await p.evaluate(async (n) => { const c = (await import('/js/cases/index.js')).default, R = await import('/js/rules.js'), s = R.newGame(n * 31); s.money = 6000; s.n = n; s.flags = n > 3 ? { rufusBroke: true, darioListed: true } : { coatDario: true }; s.log = c.slice(0, n).map((x) => ({ case: x.id, declined: false, p: x.reasons[0].p, reason: x.reasons[0].id, overturned: false })); localStorage.setItem('tertius.save', JSON.stringify(s)); }, from); await p.reload(); await k('continue'); } else await k('new');
     for (let i = from; i < to; i++) {
       const id = (s) => `${i}-${s}`;
+      for (let j = 0; await has('[data-k=film]'); j++) { await all(); await look(id(`film${j}`)); await alive(`film${j}`); await k('film'); }
       if (await has('[data-k=begin]')) { await look(id('day')); await alive('day'); await k('begin'); for (let j = 0; await has('[data-k=say]'); j++) { await all(); await look(id(`call${j}`)); if (!j) await alive('call'); await k('say'); } }
       await look(id('cover')); await k('meet'); for (let j = 0; await has('[data-k=next]'); j++) { await all(); await look(id(`arrival${j}`)); if (!j) await alive('arrival'); await k('next'); }
       await all(); await look(id('terms')); if (!i) { await k('decline'); await k('shut'); await p.waitForTimeout(300); } await k('accept');
@@ -81,7 +85,8 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), ONLY = process.
       if (await has('[data-k="explain:explain"]')) { await look(id('explain')); await k('explain:explain'); }
       for (let j = 0; await has('[data-k=letter]'); j++) { await all(); if (slow) await p.waitForTimeout(900); await look(id(`letter${j}`)); await alive('letter'); await k('letter'); } await look(id('ledger')); await k('onward');
     }
-    if (to === 7) { await look('end'); await alive('end'); assert.ok(await has('.fates li')); assert.equal(await has('.laws li'), 7); }
+    if (to === 7) { assert.ok(await has('[data-k=film]'), 'a cutscene before the ending'); await p.waitForTimeout(300); await look('film-end'); await k('film'); await look('end'); await alive('end'); assert.ok(await has('.fates li')); assert.equal(await has('.laws li'), 7); }
+    if (await has('[data-k=skipfilm]')) await k('skipfilm');
     await k('menu'); await k(`lang:${locale.startsWith('cs') ? 'en' : 'cs'}`); await look('menu'); await k('shut'); assert.equal(await p.getAttribute('html', 'lang'), locale.startsWith('cs') ? 'en' : 'cs');
     if (to !== 7 && await has('[data-k=meet]')) { await k('meet'); while (await has('[data-k=next]')) await k('next'); await k('decline'); await k('yes'); await p.waitForSelector('.letter'); await look('declined'); }
     assert.deepEqual(bad, [], name); await x.close();

@@ -3,7 +3,7 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw
 from lib import PA,RE,BR,hx,ink,cap
-from things import shoot,phone,lamp,mug,turn,stamp,pen,pile
+from things import shoot,phone,lamp,mug,turn,stamp
 W,H=400,180
 yy,xx=np.mgrid[0:H,0:W]
 G,R,B=([hx(c) for c in p] for p in(PA,RE,BR))
@@ -117,21 +117,22 @@ def front(hook=True):
     put(shoot(mug,30,26,12,20,17,.36,light=(-3.2,2.6,.6),edge=9),138,124)
     return im
 
-def desk():
+def desk(case='coat'):
     """The arbiter's desk from above. Papers are laid over the middle by the page, the candle burns in js/scene.js."""
     w,h=320,180;Y,X=np.mgrid[0:h,0:w];rng=np.random.RandomState(2)
     pool=np.clip(1.25-np.hypot((X-158)/1.6,(Y-58))/120,.16,1.1);n=Y//23
     g=.56+.05*np.sin(Y*1.9+3*np.sin(X/37.+n*2.1)+n)+.05*np.sin(Y*.8+4*np.sin(X/61.+n))+rng.uniform(-.02,.02,(h,w));g*=(1+.10*np.sin(n*2.4));g[(Y%23)==0]*=.35;g[(Y%23)==1]*=1.25
     for i in range(16):x,y,l=rng.randint(0,w-30),rng.randint(0,h),rng.randint(6,26);g[y,x:x+l]*=1.3
-    for cx,cy in((226,150),(64,96)):q=np.abs(np.hypot(X-cx,Y-cy)-9);g[q<.9]*=.6           # rings left by mugs
+    for cx,cy in(((226,150),(64,96)) if len(case)%2 else ((70,72),(250,64))):q=np.abs(np.hypot(X-cx,Y-cy)-9);g[q<.9]*=.6           # rings left by mugs
     # a writing pad in the middle
     m=(X>84)&(X<236)&(Y>44);g[m]=.30+rng.uniform(-.015,.015,(h,w))[m];g[(m)&((X<87)|(X>233)|(Y<47))]=.42;g[((X==84)|(X==236)|(Y==44))&(X>=84)&(X<=236)&(Y>=44)]=.08
     im=Image.fromarray(ink(np.clip(g*pool*1.05,0,1),np.zeros((h,w),int))).convert("RGBA");p=1.02;L=(1.6,4.2,1.2);put=lambda t,x,y:im.alpha_composite(t,(x,y))
     put(shoot(lambda q:phone(turn(q,.55)),74,60,38,38,27,p,light=(4.,4.2,.6)),16,2)
-    put(shoot(mug,64,44,40,22,17,p,light=(4.,5.4,.6)),72,2)
+    from things import CASES
+    A,B2,C2,D2=CASES[case];put(shoot(A,64,44,40,22,17,p,light=(4.,5.4,.6)),72,2)
     put(shoot(stamp,86,56,38,30,19,p,light=(-3.6,6.,.6)),180,0)
-    put(shoot(lambda q:pen(turn(q,.5)),60,30,30,14,20,p,light=(-3.,4.,.8)),128,10)
-    put(shoot(lambda q:pile(turn(q,-.16)),62,66,28,36,20,p,light=(-4.,4.4,1.4)),236,92)
+    put(shoot(B2,68,40,34,20,20,p,light=(-3.,4.,.8)),124,3)
+    put(shoot(C2,74,78,33,42,22,p,light=(-4.,4.4,1.4)),236,88);put(shoot(D2,60,50,26,24,20,p,light=(4.5,4.4,.8)),14,122)
     return im.convert("RGB")
 
 def paper():

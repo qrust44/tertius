@@ -1,6 +1,6 @@
-// All sound is made here on the spot, there are no recordings: rain, a slow night piano and the noises of an office.
+// All sound is made here on the spot, there are no recordings: rain, a dozen quiet pieces of music and the noises of an office.
 // Browsers allow sound only after the first click or key, so nothing plays before it.
-let ac = null, master, music, fx, rainGain, rainTone, noise, want = { rain: 0, inside: false }, next = 0, bar = 0;
+let ac = null, master, music, fx, rainGain, rainTone, noise, want = { rain: 0, inside: false }, next = 0;
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 export const off = { music: store.get('tertius.music') === 'off', sound: store.get('tertius.sound') === 'off' };
 const R = (a, b) => a + Math.random() * (b - a), hz = (n) => 440 * 2 ** ((n - 69) / 12);
@@ -54,16 +54,62 @@ const NOISES = {
 };
 export function sfx(name, arg) { if (!ac || off.sound || ac.state !== 'running') return; NOISES[name]?.(arg); }
 
-/* ---- music: four slow chords in D minor, a tired electric piano, a bass and now and then a few notes on top ---- */
-const CHORDS = [[38, 53, 57, 60, 64], [34, 50, 53, 57, 60], [31, 53, 58, 62, 65], [33, 49, 55, 58, 64], [38, 53, 57, 60, 65], [41, 52, 55, 57, 60], [34, 50, 53, 57, 64], [33, 50, 52, 55, 61]], TOP = [69, 72, 74, 76, 77, 81];
-function key(n, when, vol, len) { tone(hz(n), { when, len, vol, out: music, attack: .012, cut: 1300 }); tone(hz(n) * 2.004, { when, len: len * .45, vol: vol * .22, out: music, attack: .006 }); tone(hz(n) * .998, { when, len, vol: vol * .4, type: 'triangle', out: music, attack: .03, cut: 700 }); }
+/* ---- music: a dozen short pieces, all in the same few keys. Every screen has a mood; a piece plays through, then there is only rain for a while, then another one. ---- */
+/** bpm, beats in a bar, chords (bass first), top (notes to improvise with), lead and back (instruments), feel (how the bar is played), bars (how long the piece is). */
+const SONGS = {
+  lamp: { bpm: 54, chords: [[38, 53, 57, 60, 64], [34, 50, 53, 57, 60], [31, 53, 58, 62, 65], [33, 49, 55, 58, 64], [38, 53, 57, 60, 65], [41, 52, 55, 57, 60], [34, 50, 53, 57, 64], [33, 50, 52, 55, 61]], top: [69, 72, 74, 76, 77, 81], lead: 'keys', feel: 'slow', bars: 16 },
+  river: { bpm: 44, chords: [[38, 57, 62, 65], [36, 55, 60, 64], [34, 53, 58, 62], [33, 52, 57, 61]], top: [74, 77, 81, 86], lead: 'bell', back: 'pad', feel: 'float', bars: 12 },
+  waltz: { bpm: 84, len: 3, chords: [[33, 52, 57, 60], [40, 52, 56, 62], [33, 52, 57, 60], [38, 53, 57, 62], [41, 53, 57, 60], [36, 52, 55, 60], [40, 50, 56, 59], [33, 52, 57, 60]], top: [69, 71, 72, 76, 77, 81], lead: 'vibes', feel: 'waltz', bars: 24 },
+  papers: { bpm: 72, chords: [[33, 55, 60, 64], [31, 55, 59, 62], [29, 55, 57, 60], [28, 52, 56, 59]], top: [64, 67, 69, 72, 74], lead: 'pluck', feel: 'tick', bars: 20 },
+  ink: { bpm: 60, chords: [[36, 55, 59, 64], [33, 55, 60, 64], [41, 57, 60, 64], [38, 57, 60, 65], [43, 53, 59, 62], [36, 55, 59, 62]], top: [71, 72, 74, 76, 79], lead: 'keys', back: 'pad', feel: 'slow', bars: 12 },
+  kettle: { bpm: 66, chords: [[41, 57, 60, 64], [38, 57, 60, 65], [43, 58, 62, 65], [36, 58, 64, 67]], top: [72, 74, 77, 79, 81], lead: 'keys', feel: 'roll', bars: 16 },
+  corner: { bpm: 104, chords: [[38, 53, 60, 64], [43, 53, 59, 64], [36, 52, 59, 62], [33, 55, 61, 64]], top: [69, 72, 74, 75, 77, 79, 81], lead: 'vibes', feel: 'swing', bars: 32 },
+  smoke: { bpm: 76, chords: [[34, 53, 56, 62], [39, 55, 61, 65], [34, 53, 56, 62], [41, 57, 63, 67]], top: [70, 73, 75, 76, 77, 80], lead: 'keys', feel: 'swing', bars: 24 },
+  marble: { bpm: 50, chords: [[38, 50, 57, 62, 65], [36, 52, 55, 60, 67], [34, 50, 58, 62, 65], [33, 52, 57, 61, 64]], top: [74, 76, 77, 81], lead: 'organ', back: 'organ', feel: 'float', bars: 12 },
+  wire: { bpm: 63, chords: [[26, 53, 57], [26, 53, 58], [26, 52, 57], [25, 53, 56]], top: [77, 80, 81, 86], lead: 'bell', back: 'pad', feel: 'pulse', bars: 16 },
+  morning: { bpm: 58, chords: [[41, 57, 60, 64, 67], [36, 55, 60, 64], [38, 57, 60, 65], [34, 53, 57, 62], [41, 57, 60, 65], [43, 58, 62, 65], [36, 53, 58, 62], [36, 52, 58, 60]], top: [72, 74, 76, 77, 79, 81, 84], lead: 'keys', feel: 'roll', bars: 16 },
+  stairs: { bpm: 48, chords: [[34, 53, 57, 62], [36, 55, 60, 64], [33, 52, 57, 60], [38, 53, 57, 60], [31, 50, 58, 62], [36, 52, 58, 60], [41, 53, 57, 60], [41, 53, 57, 60]], top: [69, 72, 74, 77, 81], lead: 'keys', back: 'pad', feel: 'slow', bars: 24 },
+};
+const MOODS = { title: ['lamp', 'river'], film: ['river'], office: ['lamp', 'ink'], desk: ['papers', 'waltz', 'ink'], home: ['kettle', 'waltz'], bar: ['corner', 'smoke'], hall: ['marble'], tense: ['wire'], street: ['morning', 'river'], end: ['stairs'] };
+let want2 = 'title', song = null, bars = 0, step = 0, heard = '', tape = null;
+/** Which kind of music belongs to this screen. The one that plays fades out within a bar and the next one waits a moment. */
+export function mood(m) {
+  if (m === want2) return; want2 = m; if (!ac || !song || MOODS[m].includes(song)) return;
+  tape.gain.setTargetAtTime(0, ac.currentTime, .7); song = null; next = ac.currentTime + 2.6;
+}
+export const playing = () => song;
+const INSTRUMENTS = {
+  keys: (n, when, vol, len) => { tone(hz(n), { when, len, vol, out: tape, attack: .012, cut: 1300 }); tone(hz(n) * 2.004, { when, len: len * .45, vol: vol * .22, out: tape, attack: .006 }); tone(hz(n) * .998, { when, len, vol: vol * .4, type: 'triangle', out: tape, attack: .03, cut: 700 }); },
+  vibes: (n, when, vol, len) => { tone(hz(n), { when, len: len * 1.3, vol: vol * 1.1, out: tape, attack: .004 }); tone(hz(n) * 4, { when, len: len * .3, vol: vol * .18, out: tape, attack: .002 }); tone(hz(n) * 1.003, { when, len: len * 1.2, vol: vol * .4, out: tape, attack: .02 }); },
+  bell: (n, when, vol, len) => { tone(hz(n), { when, len: len * 2, vol: vol * .7, out: tape, attack: .01 }); tone(hz(n) * 2.76, { when, len: len * .7, vol: vol * .12, out: tape, attack: .004 }); },
+  pluck: (n, when, vol, len) => { tone(hz(n), { when, len: Math.min(len, .7), vol: vol * 1.2, type: 'triangle', out: tape, attack: .004, cut: 1500 }); tone(hz(n) * 2, { when, len: .12, vol: vol * .3, out: tape, attack: .002 }); },
+  organ: (n, when, vol, len) => { for (const [k, v] of [[1, .6], [2, .28], [3, .1], [.5, .3]]) tone(hz(n) * k, { when, len: len * 1.15, vol: vol * v, out: tape, attack: .35, cut: 1600 }); },
+  pad: (n, when, vol, len) => { for (const d of [.997, 1.004]) tone(hz(n) * d, { when, len: len * 1.5, vol: vol * .34, type: 'sawtooth', out: tape, attack: len * .35, cut: 420 }); },
+};
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+/** One bar of a song from time w. */
+function measure(o, c, w, beat, n) {
+  const len = o.len || 4, L = beat * len, lead = INSTRUMENTS[o.lead], back = INSTRUMENTS[o.back || o.lead], bass = (f, at, l, vol = .3) => tone(hz(f), { when: w, at, len: l, vol, out: tape, attack: .025, cut: 320 }), brush = (at, vol, f = 5200, l = .06) => hiss({ when: w, at, len: l, vol, f, out: tape }), up = c.slice(1);
+  if (o.back) up.forEach((x, i) => back(x, w + .02 * i, .07, L));
+  if (o.feel === 'slow') { bass(c[0], 0, beat * 3.4); if (!o.back) up.forEach((x, i) => lead(x, w + .03 * i + R(0, .02), .085, L)); if (!o.back && Math.random() < .6) up.slice(1).forEach((x, i) => lead(x, w + beat * 2.5 + .02 * i, .04, beat * 1.8)); }
+  if (o.feel === 'float') bass(c[0], 0, L * 1.1, .2);
+  if (o.feel === 'waltz') { bass(c[0], 0, beat * 1.6); for (const b of [1, 2]) up.forEach((x, i) => lead(x, w + b * beat + .012 * i, .038, beat * .9)); }
+  if (o.feel === 'tick') { bass(c[0], 0, beat * 1.8); bass(c[0] + 7, beat * 2.5, beat, .16); for (let i = 0; i < 8; i++) if (i % 8 === 0 || Math.random() < .72) lead(up[[0, 2, 1, 2, 0, 2, 1, 2][i] % up.length], w + i * beat / 2, .06, beat * .6); for (let i = 0; i < len; i++) brush(i * beat, .035, 6200, .02); }
+  if (o.feel === 'roll') { bass(c[0], 0, beat * 3.2); up.forEach((x, i) => lead(x, w + beat * .5 * (i + 1), .07, L)); if (Math.random() < .5) lead(up[1], w + beat * 3, .045, beat * 2); }
+  if (o.feel === 'swing') { [c[0], c[0] + 7, c[0] + 12, c[0] + (n % 2 ? 11 : 10)].forEach((f, i) => bass(f, i * beat, beat * .9, .26)); for (let i = 0; i < 4; i++) { brush(i * beat, .06, 5200, .12); if (i % 2) brush((i + .66) * beat, .04); } for (const b of pick([[1.66], [.66, 2.66], [0, 1.66], [2.66]])) up.forEach((x, i) => INSTRUMENTS.keys(x, w + b * beat + .006 * i, .034, beat * .7)); }
+  if (o.feel === 'pulse') { for (let i = 0; i < len * 2; i++) bass(c[0] + 12, i * beat / 2, beat * .4, i % 2 ? .09 : .17); }
+  const some = { float: .75, pulse: .35, tick: .3, swing: .9 }[o.feel] ?? .7;
+  if (n > 1 && n % 8 !== 7 && Math.random() < some) {      // a phrase that moves by steps, not by leaps
+    let at = beat * pick([0, .5, 1, 1.5]), k = Math.floor(R(0, o.top.length)); const swing = o.feel === 'swing', slow = o.feel === 'float' || o.feel === 'pulse';
+    for (let i = Math.floor(R(1, slow ? 3 : swing ? 6 : 5)); i > 0 && at < L; i--) { lead(o.top[k], w + at, R(.045, .08), beat * (slow ? 2.4 : 1.4)); k = Math.max(0, Math.min(o.top.length - 1, k + pick([-2, -1, -1, 1, 1, 2]))); at += beat * (slow ? pick([1, 1.5, 2]) : swing ? pick([.66, .34, 1]) : pick([.5, 1, 1])); }
+  }
+  for (let i = 0; i < 4; i++) hiss({ when: w, at: R(0, L), len: .012, vol: R(.02, .06), f: R(1500, 5000), out: tape });
+}
 function tick() {
   if (!ac || ac.state !== 'running' || off.music) { if (ac) next = Math.max(next, ac.currentTime + .3); return; }
   while (next < ac.currentTime + .8) {
-    const c = CHORDS[bar % CHORDS.length], beat = 60 / 54; tone(hz(c[0]), { when: next, len: beat * 3.4, vol: .3, out: music, attack: .03, cut: 300 });
-    c.slice(1).forEach((n, i) => key(n, next + .03 * i + R(0, .02), .085, beat * 4)); if (Math.random() < .6) c.slice(2).forEach((n, i) => key(n, next + beat * 2.5 + .02 * i, .04, beat * 1.8));
-    if (bar % 8 > 1) { let at = beat * (Math.random() < .5 ? 1 : 1.5); for (let i = Math.floor(R(0, 4)); i > 0; i--) { key(TOP[Math.floor(R(0, TOP.length))], next + at, R(.04, .075), beat * 1.6); at += beat * (Math.random() < .4 ? .5 : 1); } }
-    for (let i = 0; i < 5; i++) hiss({ when: next, at: R(0, beat * 4), len: .012, vol: R(.02, .07), f: R(1500, 5000), out: music });
-    next += beat * 4; bar++;
+    if (!song) { const all = MOODS[want2], rest = all.filter((x) => x !== heard); song = heard = pick(rest.length ? rest : all); bars = SONGS[song].bars; step = 0; tape = ac.createGain(); tape.gain.value = 1; tape.connect(music); }
+    const o = SONGS[song], beat = 60 / o.bpm; measure(o, o.chords[step % o.chords.length], next, beat, step); next += beat * (o.len || 4); step++;
+    if (step >= bars) { next += R(7, 14); song = null; }      // and then only the rain
   }
 }

@@ -5,9 +5,10 @@ import sys
 from PIL import Image
 from room import back,front,desk,paper,photo,news,tape,folder
 from places import PLACES,table
-from things import candles,flames,button
+from things import candles,flames,button,CASES
+from cards import CARDS
 from portraits import sheet
-from scenes import street,city,seal,cars,snow
+from scenes import street,city,seal,cars,snow,boards
 from logo import wordmark
 OUT=Path(__file__).resolve().parents[2]/"img"
 SITTERS={"theo":("calm","nervous","angry"),"iris":("calm","nervous","caught","angry"),"magnus":("calm","angry"),"milo":("calm","nervous"),"dario":("calm","nervous","angry"),"rufus":("calm","nervous","angry"),"abel":("calm","nervous","angry"),"silas":("calm",)}
@@ -23,8 +24,12 @@ if __name__=="__main__":
         for t in("lit","dark"):
             for c in("lit","dark"):save(street(theo=t,cafe=c),f"street-{t}-{c}")
         save(cars(),"cars");save(snow(street()),"snow");save(news(),"news");save(tape(),"tape");save(tape(True),"tape-red");save(folder(),"folder")
-        for n,f in PLACES.items():save(f(),n);save(table(n),f"{n}-table")
-        save(city(),"city-night");save(city(True),"city-day");save(back(),"room-back");save(front(),"room-front");save(front(False),"room-call");save(desk(),"desk");save(paper(),"paper");save(photo(),"photo");save(button(),"phone");save(candles(),"candle");save(candles(40,40,22,1.02,False),"candle-top");save(flames(11),"flame");save(flames(19),"flame-logo")
+        with Pool() as pool:
+            for n,d in zip(CASES,pool.map(desk,CASES)):save(d,f"desk-{n}")
+            for n,a in zip(PLACES,pool.map(table,PLACES)):save(a,f"{n}-table")
+        for n,f in PLACES.items():save(f(),n)
+        for n,f in CARDS.items():save(f(),n)
+        save(city(),"city-night");save(city(True),"city-day");save(city(near=True),"rail-night");save(city(True,True),"rail-day");save(boards(),"boards");save(back(),"room-back");save(front(),"room-front");save(front(False),"room-call");save(paper(),"paper");save(photo(),"photo");save(button(),"phone");save(candles(),"candle");save(candles(40,40,22,1.02,False),"candle-top");save(flames(11),"flame");save(flames(19),"flame-logo")
         save(wordmark(),"wordmark")
         s=seal();save(s,"seal")
         for n in(32,180,192,512):

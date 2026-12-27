@@ -1,7 +1,7 @@
 // Case: the television. The accused does not come. The clues lie in the street.
 const t = (en, cs) => ({ en, cs });
 export default {
-  id: 'television', day: 2, place: 'office', site: 'street', maxQuestions: 3, fee: 1200, title: t('The empty chair', 'Prázdná židle'), seats: ['iris', 'milo'], absent: 'dario',
+  id: 'television', day: 2, place: 'closed', site: 'street', maxQuestions: 3, fee: 1200, title: t('The empty chair', 'Prázdná židle'), seats: ['iris', 'milo'], absent: 'dario',
   about: t('Somebody carried the television out of Iris’s café at night. She says it was Dario. He was invited and did not come.', 'Někdo v noci odnesl z Irisiny kavárny televizi. Podle ní to byl Dario. Přišlo mu pozvání, ale nedorazil.'),
   wants: { iris: t('6,000 marks and his name in public', '6 000 marek a jeho jméno veřejně'), milo: t('nothing, he is a witness', 'nic, je svědek'), dario: t('nobody knows', 'to nikdo neví') },
   arrival: [
@@ -22,9 +22,9 @@ export default {
     { id: 'penny', by: 'dario', title: t('Letter from Pennywatch', 'Dopis od Pennywatche'), rows: [
       t('We don’t know where our client is.', 'Nevíme, kde klient je.'),
       t('[[none|We have received no invitation]].', '[[none|Žádná pozvánka nám nepřišla]].')] },
-    { id: 'lamp', at: [492, 230], spot: t('The street lamp', 'Pouliční lampa'), title: t('The street lamp opposite the café', 'Lampa naproti kavárně'), rows: [
+    { id: 'lamp', at: [892, 230], spot: t('The street lamp', 'Pouliční lampa'), title: t('The street lamp opposite the café', 'Lampa naproti kavárně'), rows: [
       t('A note is taped to it: [[dark|out of order since Sunday]].', 'Je na ní lístek: [[dark|od neděle nesvítí]].')] },
-    { id: 'lock', at: [580, 250], spot: t('The café door', 'Dveře kavárny'), title: t('The lock on the café door', 'Zámek u kavárny'), rows: [
+    { id: 'lock', at: [980, 250], spot: t('The café door', 'Dveře kavárny'), title: t('The lock on the café door', 'Zámek u kavárny'), rows: [
       t('Not a scratch. Whoever came in had a key, or the door was open.', 'Ani škrábnutí. Kdo šel dovnitř, měl klíč, nebo bylo otevřeno.')] },
     { id: 'pawn', paid: 700, sale: t('The pawnbroker by the station will show you his book for 700 marks.', 'Zastavárník u nádraží ti za 700 marek ukáže svoji knihu.'), title: t('The pawnbroker’s book', 'Kniha ze zastavárny'), rows: [
       t('A television, 2,000 marks. [[pawned|Taken in on Tuesday at 14:00]] from a man who signed as D.', 'Televize, 2 000 marek. [[pawned|Přijata v úterý ve 14:00]] od muže, který podepsal D.')] },

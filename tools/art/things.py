@@ -68,14 +68,6 @@ def stamp(p):
     y=p[...,1];b=cyl(p,(0,.12,0),.34,.12,.04);b2=smin(cap(p,(0,.2,0),(0,.75,0),.12,.09),ell(p,(0,1.0,0),(.22,.26,.22)),.12)
     q=turn(p-V(-1.05,0,.5),.3);t=box(q,(0,.08,0),(.42,.09,.32),.04);pad=box(q,(0,.16,0),(.34,.04,.24),.02)
     return[(b,.8,0),(b2,.34,0),(t,.40,0),(pad,.45,1)]
-def pen(p):
-    x=p[...,0];b=cap(p,(-1.,.09,0),(.75,.09,0),.085,.085);n=cap(p,(.75,.09,0),(1.05,.07,0),.07,.015);c=cap(p,(-.95,.19,0),(-.35,.18,0),.025,.025)
-    return[(b,np.where(np.abs(x+.15)<.05,.9,.16),0),(n,1.,0),(c,1.,0)]
-def pile(p):
-    """Older files, tied with a string. This desk had an owner before you."""
-    o=[]
-    for i,(a,al) in enumerate(((.10,.40),(-.06,.55),(.03,.36),(-.12,.52))):q=turn(p,a);o.append((box(q,(.02*i,.07+.13*i,0),(1.0,.055,1.35),.02),al,0))
-    q=turn(p,-.12);y=q[...,1];o.append((np.minimum(box(q,(0,.28,0),(1.04,.32,.03),.01),box(q,(.1,.28,0),(.03,.32,1.39),.01)),.22,0));o.append((box(q,(-.25,.535,-.75),(.45,.02,.22),.01),1.15,0));return o
 def lamp(p):
     y=p[...,1];r=np.hypot(p[...,0],p[...,2]);base=cyl(p,(0,.05,0),.62,.05,.04);base=smin(base,ell(p,(0,.08,0),(.22,.12,.22)),.08)
     pole=np.maximum(r-.075,np.abs(y-1.5)-1.45);t=np.clip((y-2.42)/.85,0,1);R=1.12-.62*t;sh=np.maximum(np.abs(r-R)*.8-.035,np.abs(y-2.84)-.42)
@@ -100,3 +92,84 @@ def button():
     o=Image.new("RGBA",(144,50),(0,0,0,0))
     for i in(0,1):o.paste(shoot(lambda p:phone(p,.17*i),72,50,40,38,30,.55,shadow=False),(i*72,0))
     return o
+
+# ---- what each case leaves on the desk: [slot of the mug, slot of the pen, the big thing on the right, the small one below left]
+def torus(p,c,R,r):q=p-V(*c);return np.hypot(np.hypot(q[...,0],q[...,2])-R,q[...,1])-r
+at=lambda p,x,z,a=0:turn(p-V(x,0,z),a)
+def beer(p):return[(np.maximum(cyl(p,(0,.5,0),.36,.5,.03),-cyl(p,(0,.62,0),.29,.5,.02)),.8,0),(cyl(p,(0,.42,0),.29,.34,.01),.30,0),(torus(p,(.42,.5,0),.2,.05),.7,0)]
+def cassette(p):
+    q=turn(p,.4);x,z=q[...,0],q[...,2];w=(np.abs(x)<.38)&(np.abs(z)<.12);hole=(np.hypot(np.abs(x)-.24,z)<.09);l=(np.abs(z+.3)<.13)&(np.abs(x)<.6)
+    return[(box(q,(0,.08,0),(.8,.08,.5),.03),np.where(hole,1.,np.where(w,.05,np.where(l,1.,.30))),np.where(l&(z>-.24),1,0))]
+def thread(p):
+    a=at(p,-.55,.1);o=[(cyl(a,(0,.30,0),.24,.24,.02),.62+.2*(np.sin(a[...,1]*60)>0),1),(np.minimum(cyl(a,(0,.04,0),.32,.05,.02),cyl(a,(0,.58,0),.32,.05,.02)),.85,0),(cap(p,(-.2,.03,.45),(.75,.05,.12),.028,.02),1.,0)]
+    for i in range(9):o.append((np.linalg.norm(p-V(-.3+.12*i,.03,.42+.12*np.sin(i*.9)),axis=-1)-.035,.6,1))
+    for x,z,c in((.35,-.35,.25),(.85,.45,.9),(.95,-.25,.3)):
+        q=at(p,x,z);h=np.hypot(np.abs(q[...,0])-.055,np.abs(q[...,2])-.055)<.035;o.append((cyl(q,(0,.05,0),.2,.045,.02),np.where(h,.0,c),0))
+    return o
+def coat(p):
+    x,z=p[...,0],p[...,2];b=box(p,(0,.2,0),(1.0,.2,1.25),.14)+.012*np.sin(x*9+z*3);sl=np.minimum(cap(p,(-.95,.36,-.9),(.35,.44,.5),.17,.15),cap(p,(.95,.36,-.9),(-.25,.44,.85),.17,.15));co=np.minimum(cap(p,(-.42,.42,-1.2),(0,.44,-.5),.12,.05),cap(p,(.42,.42,-1.2),(0,.44,-.5),.12,.05))
+    o=[(b,.52,0),(sl,.62,0),(co,.80,0)]
+    for i,c in enumerate((.1,.62,1.05)):o.append((cyl(p,(.62,.41,c-.35),.08,.03,.01),.95 if i==1 else .1,int(i==1)))
+    return o
+def ticket(p):
+    q=turn(p,.35);x,z=q[...,0],q[...,2];row=((np.abs(z+.2)<.05)&(np.abs(x)<.6))|((np.abs(z-.02)<.04)&(np.abs(x+.1)<.45))|((np.abs(z-.2)<.04)&(np.abs(x+.2)<.35));h=np.hypot(x-.68,z)<.09
+    return[(box(q,(0,.02,0),(.9,.02,.42),.01),np.where(h,.0,np.where(row,.15,1.05)),0),(box(turn(p,-.3),(.25,.05,.75),(.62,.015,.3),.01),.6,0)]
+def keys(p):
+    o=[(torus(p,(-.3,.05,0),.24,.035),.9,0)]
+    for a,l in((.5,.0),(-.25,.1)):q=turn(p-V(-.12,0,0),a);o.append((np.minimum(np.minimum(cyl(q,(.28,.07+l,0),.15,.03,.01),box(q,(.68,.07+l,0),(.34,.03,.045),.01)),box(q,(.9,.07+l,.09),(.05,.03,.07),.01)),.8,0))
+    q=turn(p-V(-.62,0,.05),-.5);x,z=q[...,0],q[...,2];o.append((box(q,(-.25,.04,0),(.34,.035,.2),.03),np.where((np.abs(z)<.1)&(np.abs(np.abs(x+.25)-.1)<.05),1.1,.7),1));return o
+def toycar(q,c,z=0):
+    x,y,w=q[...,0],q[...,1],q[...,2];b=box(q,(0,.2,0),(.62,.12,.29),.08);r=box(q,(-.06,.36,0),(.32,.12,.24),.08);wh=np.minimum.reduce([cap(q,(a,.12,b0-.03),(a,.12,b0+.03),.11,.11) for a in(-.38,.38) for b0 in(-.28,.28)])
+    return[(b,np.where((x>.52)&(np.abs(np.abs(w)-.2)<.06),1.2,c),z),(r,np.where((np.abs(x+.06)>.18)&(y<.44),.05,c),z),(wh,.05,0)]
+def cars2(p):
+    q=at(p,-.28,-.55,.9);k=at(p,.32,.62,-.35);x,z=p[...,0],p[...,2];l=(np.abs(np.mod(x+.55,1.1)-.55)<.04);o=toycar(q,1.05)+toycar(k,.34);o.append((box(p,(0,.01,0),(1.15,.01,1.4),.005),np.where(l,1.,.36),0));o.append((cap(p,(-1.0,.09,1.0),(-.3,.09,1.25),.06,.06),.8,1));return o
+def cone(p):
+    y=p[...,1];R=.40-.34*np.clip(y,0,1.2);c=(np.maximum(np.hypot(p[...,0],p[...,2])-R,np.abs(y-.62)-.56))*.85
+    return[(c,np.where((np.abs(y-.62)<.13),1.1,.66),np.where(np.abs(y-.62)<.13,0,1)),(box(p,(0,.05,0),(.55,.05,.55),.03),.5,1)]
+def ruler(p):
+    o=[];P=[(-1.15,.35),(-.45,-.35),(.25,.35),(.95,-.35)]
+    for i in range(3):
+        (a,b),(c,d)=P[i],P[i+1];g=np.arctan2(d-b,c-a);q=turn(p-V((a+c)/2,0,(b+d)/2),g);x=q[...,0];o.append((box(q,(0,.06+.03*(i%2),0),(.54,.03,.085),.01),np.where((np.abs(np.mod(x,.12)-.06)>.045)&(q[...,2]>.0),.1,1.),0));o.append((cyl(p,(c,.10,d),.05,.03,.01),.3,0))
+    return o
+def warped(p):
+    q=turn(p,.12);x,z=q[...,0],q[...,2];k=q.copy();k[...,1]=q[...,1]-.34*(z/1.3)**2-.18*x*z/1.3;b=box(k,(0,.09,0),(.85,.07,1.3),.03)*.8;fr=(np.abs(x)>.62)|(np.abs(z)>1.05);ed=(np.abs(np.abs(x)-.62)<.035)&(np.abs(z)<1.08)|(np.abs(np.abs(z)-1.05)<.035)&(np.abs(x)<.64)
+    return[(b,np.where(ed,.12,np.where(fr,.66,.54)+.10*(np.sin(x*22+2*np.sin(z*3))>.4)),0),(cyl(k,(.72,.22,.1),.09,.10,.03),1.,0),(cap(k,(.70,.30,.1),(.2,.2,.55),.035,.035),.8,1)]
+def gauge(p):
+    x,z=p[...,0],p[...,2];r=np.hypot(x,z);a=np.arctan2(z,x);t=(np.abs(np.mod(a,.5236)-.26)>.2)&(r>.44)&(r<.56)&(z<.3);n=(np.abs(x*.6+z*.8)<.035)&(x*.8-z*.6>-.1)&(x*.8-z*.6<.45)
+    return[(cyl(p,(0,.12,0),.72,.12,.05),np.where(n,.7,np.where(t,.1,np.where(r<.6,1.05,.36))),np.where(n&(r<.6),1,0))]
+def remote(p):
+    q=turn(p,.45);x,z=q[...,0],q[...,2];k=(np.abs(np.mod(x,.2)-.1)<.055)&(np.abs(np.abs(z)-.11)<.055)&(np.abs(x+.05)<.6);on=(np.hypot(x-.78,z)<.08)
+    return[(box(q,(0,.1,0),(.98,.10,.27),.06),np.where(on,1.,np.where(k,1.,.24)),np.where(on,1,0))]
+def telly(p):
+    """Lying on its back, the way it left the café: screen up, two knobs, a speaker and the aerial."""
+    q=turn(p,-.12);x,y,z=q[...,0],q[...,1],q[...,2];s=np.maximum(np.abs(x+.26)/.60,np.abs(z-.05)/.52);s=(s<1)&((np.abs(x+.26)/.60)**4+(np.abs(z-.05)/.52)**4<1.1);fr=(~s)&(np.abs(x+.26)<.70)&(np.abs(z-.05)<.62)
+    kn=(np.hypot(x-.72,z+.34)<.13)|(np.hypot(x-.72,z+.02)<.13);sp=(np.abs(x-.72)<.15)&(z>.22)&(z<.62)&(np.abs(np.mod(z,.1)-.05)<.022);gl=(np.abs(x+.42+z*.5)<.05)|(np.abs(x+.26+z*.5)<.025)
+    return[(box(q,(0,.3,.05),(1.02,.30,.78),.07),np.where(s,np.where(gl,.85,.10),np.where(fr,.20,np.where(kn,1.1,np.where(sp,.05,.62)))),0),(cap(q,(.1,.2,-.72),(-.85,.25,-1.45),.035,.03),1.,0),(cap(q,(.1,.2,-.72),(.80,.25,-1.50),.035,.03),1.,0),(cap(q,(.6,.05,.8),(.9,.05,1.25),.05,.05),.5,0),(cap(q,(.9,.05,1.25),(.35,.05,1.40),.05,.04),.5,0),(box(q,(.26,.06,1.40),(.1,.05,.08),.02),.9,1)]
+def torch(p):q=turn(p,.5);x=q[...,0];return[(cap(q,(-.8,.16,0),(.35,.16,0),.15,.15),np.where(np.abs(x+.2)<.06,.9,.20),0),(cap(q,(.35,.18,0),(.68,.2,0),.17,.25),.55,0),(cyl(turn(q,0),(.9,.2,0),.12,.1,.02),1.2,0)]
+def bandage(p):
+    a=at(p,-.45,0);r=np.hypot(a[...,0],a[...,2]);q=turn(p,.25);return[(np.maximum(cyl(a,(0,.24,0),.40,.24,.03),-cyl(a,(0,.3,0),.10,.4,.01)),np.where((a[...,1]>.45)&(np.sin(r*70)>.3),.55,1.),0),(box(q,(.35,.03,.22),(.75,.02,.2),.01)+.01*np.sin(q[...,0]*9),1.,0),(np.minimum(box(q,(.75,.06,.22),(.12,.02,.035),.005),box(q,(.75,.06,.22),(.035,.02,.12),.005)),.75,1)]
+def crate(p):
+    q=turn(p,-.12);x,y,z=q[...,0],q[...,1],q[...,2];b=np.maximum(box(q,(0,.3,0),(1.0,.3,1.25),.02),-box(q,(0,.42,0),(.86,.34,1.11),.02));gap=(np.abs(np.mod(y,.2)-.02)<.025)|((np.abs(np.mod(x+.1,.42))<.03)&(y<.12))
+    o=[(b,np.where(gap,.08,.62),0)]
+    for i,(u,v) in enumerate(((-.5,-.75),(.05,-.8),(.55,-.6),(-.4,-.2),(.2,-.25),(-.55,.35),(.0,.35),(.55,.2),(-.3,.85),(.35,.8))):o.append((np.minimum(ell(q,(u,.36,v),(.25,.24,.25)),cap(q,(u,.55,v),(u+.05,.70,v),.02,.02)),(.78,.5,.9,.62)[i%4],int(i in(4,8))))
+    return o
+def medicine(p):q=turn(p,.6);x=q[...,0];return[(cap(q,(-.5,.24,0),(.3,.24,0),.24,.24),np.where(np.abs(x+.15)<.28,1.05,.28),np.where((np.abs(x+.15)<.05)|(np.abs(x+.15)>.28),0,0)),(cap(q,(.45,.24,0),(.78,.24,0),.13,.13),.9,0),(ell(p,(.55,.06,.6),(.12,.07,.1)),1.,0),(ell(p,(.2,.06,.75),(.12,.07,.1)),.9,1)]
+def gavel(p):
+    q=turn(p,.35);x=q[...,0];return[(cap(q,(-.15,.2,0),(1.15,.14,0),.07,.085),.40,0),(np.maximum(np.hypot(q[...,0]+.35,q[...,1]-.24)-.23,np.abs(q[...,2])-.48),np.where(np.abs(np.abs(q[...,2])-.34)<.05,.95,.45),0),(cyl(p,(-.75,.06,.75),.0,.0),.3,0)][:2]
+def verdicts(p):
+    a=turn(p-V(-.1,0,-.35),.18);b=turn(p-V(.15,.30,.45),-.22);o=[]
+    for q,c,z in((a,.30,0),(b,.95,0)):
+        x,w=q[...,0],q[...,2];o.append((box(q,(0,.14,0),(.82,.13,.95),.03),np.where((np.abs(w+.35)<.09)&(np.abs(x)<.45)|(np.abs(w+.05)<.03)&(np.abs(x)<.35),1.-c*.9,c),0));o.append((box(q,(.5,.15,0),(.07,.145,.96),.01),.75 if c<.5 else .4,int(c<.5)))
+    o.append((cyl(b,(.5,.31,.5),.17,.03,.02),.8,1));return o
+def shards(p):
+    o=[(ell(p,(-.35,.26,-.1),(.42,.30,.36))+.03*np.sin(p[...,0]*13)*np.sin(p[...,2]*11),.50,0)]
+    for x,z,a,l in((.45,.2,.3,.38),(.25,.72,1.2,.3),(.85,-.25,2.,.25),(-.45,.7,.7,.26),(.75,.75,2.6,.2)):q=at(p,x,z,a);o.append((np.maximum(box(q,(0,.03,0),(l,.018,l*.6),.0),(q[...,0]*.6+q[...,2]*.9-l*.12)),1.1,0))
+    return o
+def crowbar(p):q=turn(p,.42);return[(np.minimum.reduce([cap(q,(-1.05,.1,0),(.8,.1,0),.075,.075),cap(q,(.8,.1,0),(1.05,.1,-.22),.08,.07),cap(q,(1.05,.1,-.22),(.86,.08,-.46),.07,.05),cap(q,(-1.05,.1,0),(-1.28,.16,.08),.075,.03)]),np.where(np.abs(q[...,0]+.3)<.3,.62,.42),np.where(np.abs(q[...,0]+.3)<.3,1,0))]
+def tornlock(p):
+    q=turn(p,-.2);x,z=q[...,0],q[...,2];w=np.maximum(box(q,(0,.14,0),(.78,.14,1.2),.02),(np.abs(z)-1.0+.22*np.abs(np.sin(x*9))+.1*np.sin(x*23)))*.8
+    return[(w,.60+.10*(np.sin(x*18+np.sin(z*3))>.3),0),(box(q,(.05,.32,0),(.34,.05,.62),.03),.95,0),(np.minimum(cyl(q,(.05,.48,-.28),.17,.14,.06),cyl(q,(.05,.40,-.28),.09,.12,.02)),.8,0),(np.minimum(cyl(q,(.05,.38,.26),.07,.02,.0),box(q,(.05,.38,.38),(.03,.02,.12),.0)),.02,0)]+[(cap(p,(a,.05,b),(c,.07,d),.04,.012),.9,0) for a,b,c,d in((-.9,1.1,-.5,1.35),(.7,1.2,1.0,.9),(-1.0,-.6,-.8,-1.1))]
+def walkie(p):
+    q=turn(p,.3);x,z=q[...,0],q[...,2];g=(np.abs(np.mod(z,.12)-.06)<.03)&(np.abs(x)<.2)&(z>.05)&(z<.55);on=np.hypot(x-.17,z+.42)<.07
+    return[(box(q,(0,.16,.1),(.33,.15,.68),.06),np.where(g,.02,np.where(on,1.,np.where((np.abs(z+.22)<.1)&(np.abs(x)<.2),1.,.34))),np.where(on,1,0)),(cap(q,(-.2,.18,-.55),(-.2,.2,-1.25),.055,.04),.3,0),(cyl(q,(.18,.2,-.62),.08,.12,.02),.8,0)]
+CASES={'coat':(mug,thread,coat,ticket),'parking':(mug,keys,cars2,cone),'kitchen':(mug,ruler,warped,gauge),'television':(mug,remote,telly,torch),'nose':(beer,bandage,crate,medicine),'courts':(mug,gavel,verdicts,shards),'door':(cassette,crowbar,tornlock,walkie)}

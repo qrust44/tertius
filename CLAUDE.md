@@ -13,12 +13,16 @@
 - **Peníze jen tam, kde o ně jde:** na kalendáři, při koupi důkazu a v přehledu po verdiktu, vždy i nakreslené.
 - **Řeč a vysvětlení se nemíchají:** řeč je světlá, plná bublina (nikdy průhledná) s barvou agentury, rada je tmavý lístek s červeným okrajem. Otázka patří jednomu člověku; když druhý skočí do řeči, je u toho fotka a věta, na kterou reaguje.
 - **Dopisy se liší podle odesílatele** (noviny, úřední list agentury, ruka, stroj). Kamera při nich najede na odesílatele v ulici a lidé mají jmenovky.
-- **Město je široké** (1120×300) a mění se podle toho, co se stalo (zavřená dílna, rozbitá výloha).
+- **Město je široké** (2000×300: řeka, pila, prádelna, zastavárna, Pennywatch, trh, depo, Theo a kancelář, bar, Sureguard, Codex, Ironhold, Libra, Candor, kino, parkoviště, rádio), panorama za ním se posouvá pomaleji a město se mění podle toho, co se stalo (zavřená dílna, rozbitá výloha). Každá věc musí být na první pohled poznat; nápisy se malují až po rastru, aby byly ostré.
+- **Billboardy** se střídají (`img/boards.png`, 14 obrázků) a občas nenápadně reagují na děj (`ADS` a `MARQUEE` v `js/story.js`). Nikdo na ně neupozorňuje.
+- **Každý případ má vlastní prostředí** (`tools/art/places.py`) **a vlastní věci na stole** (`CASES` v `tools/art/things.py`, `img/desk-*.png`).
+- **Filmové scény** (`FILMS` v `js/story.js`) otevírají každý den a každý konec: pár záběrů, jedna věta pod obrazem, žádný dabing. Jdou přeskočit a v jedné hře se neopakují. Neprozrazují, kdo má pravdu.
+- **Kartičky** nejsou nikdy jednobarevné obdélníky: každá má pixelovou předlohu v `tools/art/cards.py`.
 - **Tlačítka jsou věci:** štítky z ražené pásky, červený je hlavní krok; lístky přiletí, zvednou se pod myší a po kliknutí odjedou po stole, telefon se zvedne z vidlice, rozpor se napne červenou nití. Při omezeném pohybu v systému se nic nehýbe.
 - **Jen pro počítač.** Telefon a tablet bez myši dostane lístek „Tertius se hraje na počítači“ (`note4phones()` v `js/app.js`). Úzké okno na počítači hrát jde.
 - **Červená svíčka** prostupuje hrou, ale střídmě: je to „I“ v nápisu, hoří na stole ve všech scénách kanceláře i shora a s každou otázkou kus shoří. **Vosk na stole musí mít odkud být:** každý případ začíná novou svíčkou a po dohořelé z dřívějšího případu téhož dne zůstane na stole vosk. Nový den začíná s čistým stolem, aby se nepřeplnil. Dokud má den jeden případ, žádný starý vosk tam není.
 - **Agentury** nejsou nikdy jen slovo v textu: `signs()` v `js/app.js` jim všude dá barevný štítek se znakem.
-- **Zvuk** (`js/sound.js`) se počítá na místě, žádné nahrávky. Začne až po prvním kliknutí, hudba a zvuky se vypínají zvlášť.
+- **Zvuk** (`js/sound.js`) se počítá na místě, žádné nahrávky. Hudba je dvanáct krátkých skladeb podle nálady obrazovky (`SONGS`, `MOODS`), mezi nimi je chvíli jen déšť. Začne až po prvním kliknutí, hudba a zvuky se vypínají zvlášť.
 - **Obrázky kreslí skript** `python3 tools/art/build.py [people|scenes]`, ručně se neupravují. Nápis je v `tools/art/logo.py` (finalisté: A Bebas Neue je ve hře, C Special Elite čeká, přepíná `USE`), věci na stole v `tools/art/things.py`, tváře jsou řádky čísel v `CH` v `tools/art/portraits.py`.
 - **Před pushem `npm test`:** `test/rules.mjs` projde všechny stavy a verdikty, `test/browser.cjs` hru zahraje ve třech velikostech okna myší i klávesnicí, změří zvuky a ověří hru bez internetu (`SHOTS=složka` uloží snímky, `node test/browser.cjs desktop` pustí jednu část: sound, phone, keys, desktop, laptop, wide, small, long; části jdou pustit vedle sebe).
 - Při změně souborů zvednout verzi ve `version.json`, `package.json`, `js/ui.js` a `sw.js` (test hlídá, že sedí). Nový soubor patří do `CORE` v `sw.js`.
