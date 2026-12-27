@@ -4,8 +4,8 @@ const t = (en, cs) => ({ en, cs });
 /** Headlines: [event, headline, two sentences, whose picture]. The first line whose event happened is printed, so the order matters. */
 export const HEADS = {
   coat: [
-    ['coat-dario', t('Yellow thread decides', 'Rozhodla žlutá nit'), t('A grey coat has an owner again. The café reports that three more people have been to look at the rack.', 'Šedý kabát má zase majitele. Kavárna hlásí, že se na věšák přišli podívat další tři lidé.'), 'dario'],
-    ['coat-milo', t('Red button, new owner', 'Červený knoflík má nového majitele'), t('The coat went to Milo. How the button got there, everybody in the café explains in their own way.', 'Kabát dostal Milo. Jak se tam ten knoflík vzal, si v kavárně každý vysvětluje po svém.'), 'milo'],
+    ['coat-dario', t('Red thread decides', 'Rozhodla červená nit'), t('A grey coat has an owner again. The café reports that three more people have been to look at the rack.', 'Šedý kabát má zase majitele. Kavárna hlásí, že se na věšák přišli podívat další tři lidé.'), 'dario'],
+    ['coat-milo', t('Red thread, new owner', 'Červená nit má nového majitele'), t('The coat went to Milo. How the thread got there, everybody in the café explains in their own way.', 'Kabát dostal Milo. Jak se na ten knoflík dostala, si v kavárně každý vysvětluje po svém.'), 'milo'],
     ['coat-cafe', t('Coat stays on the hook', 'Kabát zůstal viset'), t('Two people say it’s theirs and neither of them is wearing it. It’s cold outside.', 'Dva lidé tvrdí, že je jejich, a ani jeden ho nemá na sobě. Venku je zima.')],
     ['refused', t('New office, no verdict', 'Nová kancelář, žádný verdikt'), t('Two people argued over a coat and went home without it. The light upstairs was on.', 'Dva lidé se hádali o kabát a domů šli bez něj. Nahoře se svítilo.')],
   ],
@@ -52,6 +52,7 @@ export const HEADS = {
     ['codex-overturns', t('Everybody goes home', 'Všichni domů'), t('Codex left twenty tables in the hotel and thirty in the air.', 'Codex nechal dvacet stolů v hotelu a třicet ve vzduchu.')],
     ['all-fifty', t('Table number fifty', 'Stůl číslo padesát'), t('It came on Thursday. The ballroom is full and the porter is learning to walk between them.', 'Přijel ve čtvrtek. Sál je plný a vrátný se učí mezi nimi chodit.'), 'rufus'],
     ['shrugs', t('He won’t make them', 'Dělat je nebude'), t('The verdict says fifty. The carpenter says twenty. There are twenty.', 'Ve verdiktu stojí padesát. Truhlář říká dvacet. Je jich dvacet.'), 'rufus'],
+    ['nothing-more', t('Twenty tables, no van', 'Dvacet stolů a žádná dodávka'), t('The money went back to the hotel. The tables are standing where the saw used to be.', 'Peníze se vrátily hotelu. Stoly teď stojí tam, kde dřív stála pila.'), 'rufus'],
     ['nothing-left', t('Twenty tables, no workshop', 'Dvacet stolů a žádná dílna'), t('The money went back to the hotel and the tables went back to the carpenter. He has nowhere to put them.', 'Peníze se vrátily hotelu a stoly truhláři. Nemá je kam dát.'), 'rufus'],
     ['tables-sold', t('Oak tables in the bar', 'V baru mají dub'), t('The hotel sent them back and the bar paid more. Elbows are said to like them.', 'Hotel je poslal zpátky a bar dal víc. Loktům prý sedí.'), 'rufus'],
     ['closed-fair', t('Twenty is enough', 'Dvacet stačí'), t('The hotel and the carpenter have closed the books. The dancing starts at eight.', 'Hotel a truhlář mají vyrovnáno. Tancuje se od osmi.')],
@@ -167,6 +168,6 @@ export const QUOTED = {
   web: { who: 'milo', mood: 'smile', say: t('I’ve got you on my screen saver: ‘{words}’ It goes from left to right.', 'Mám vás na spořiči obrazovky: ‚{words}‘ Jezdí to zleva doprava.') },
   nose: { who: 'abel', mood: 'away', say: t('The barman has it above the bottles: ‘{words}’ I read it all the time I was holding my nose.', 'Barman to má nad lahvemi: ‚{words}‘ Četl jsem to celou dobu, co jsem si držel nos.') },
   dog: { who: 'otis', mood: 'away', say: t('My salt came wrapped in a newspaper. It said: ‘{words}’ I burnt it. It burnt well.', 'Sůl jsem měl zabalenou v novinách. Stálo tam: ‚{words}‘ Spálil jsem je. Hořely dobře.') },
-  tree: { who: 'theo', mood: 'smile', say: t('It hangs above the copier at my work: ‘{words}’ Under it there’s a note that the copier is broken.', 'U nás v práci to visí nad kopírkou: ‚{words}‘ Pod tím je lístek, že je kopírka rozbitá.') },
+  tree: { who: 'theo', mood: 'smile', say: t('It hangs by the switch on our stairs: ‘{words}’ Under it there’s a note that the light doesn’t work.', 'U nás na chodbě to visí nad vypínačem: ‚{words}‘ Pod tím je lístek, že světlo nejde.') },
   candor: { who: 'vera', mood: 'calm', say: t('I’ve copied out a sentence of yours: ‘{words}’ We have worse ones carved in stone.', 'Jednu vaši větu jsem si opsala: ‚{words}‘ V kameni máme vytesané horší.') },
 };

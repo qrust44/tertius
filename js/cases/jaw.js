@@ -85,7 +85,7 @@ export default {
       if (v.watch === 'you') { k.ev(k.roll('visit') < .6 ? 'visit-found' : 'visit-quiet'); k.move('people', 5); }
       else { k.ev(k.roll('lost') < .55 ? 'spoon' : 'house-works'); k.move('people', k.roll('lost') < .55 ? -4 : 3); }
     } else { k.flag('darioGone'); k.ev(k.roll('away') < .5 ? 'gone-word' : 'gone-money'); k.move('people', -1); k.move('pennywatch', -6); }
-    if (v.watch === 'penny') { k.ev('penny-vouches'); k.move('pennywatch', -4); }
+    if (v.watch === 'penny') { k.ev(v.how === 'away' ? 'penny-away' : 'penny-vouches'); k.move('pennywatch', -4); }
     if (v.sum === 6500 && k.has('shout')) k.ev('milo-quiet');
     if (k.has('beds')) { k.ev('beds-known'); k.move('people', 4); k.move('ironhold', -5); }
     k.ev(k.roll('truth') < .5 ? 'truth-gate' : 'truth-soup');
@@ -100,6 +100,7 @@ export default {
     'visit-quiet': { from: 'Dario', text: t('Nobody shouts here. You come on Tuesdays, you ask whether everything is in order, and I say yes, because on Wednesday you won’t be here.', 'Nikdo tu nekřičí. V úterý přijdete, zeptáte se, jestli je všechno v pořádku, a já řeknu ano. Ve středu tu totiž nebudete.') },
     'gone-word': { from: t('The postman', 'Listonoš'), text: t('Dario left on the night train with one bag. The town where he got off has already asked whether there is anything they should know.', 'Dario odjel nočním vlakem s jednou taškou. Z města, kde vystoupil, se už ptají, jestli by o něm neměli něco vědět.') },
     'gone-money': { from: 'Milo', text: t('He is gone and so are the {sum} marks. I sleep better. I eat worse.', 'Je pryč a těch {sum} marek taky. Spím líp. Jím hůř.') },
+    'penny-away': { from: 'Pennywatch', text: t('We answer for somebody who isn’t here any more. It’s the cheapest guarantee we’ve ever given. We hope nobody will ask to see it.', 'Ručíme za někoho, kdo už tu není. Je to nejlevnější záruka, jakou jsme kdy dali. Doufáme, že ji nikdo nebude chtít vidět.') },
     'penny-vouches': { from: 'Pennywatch', text: t('We have never vouched for anybody. We had to look up what it’s called. If he runs, we close.', 'Ještě nikdy jsme za nikoho neručili. Museli jsme si najít, jak se to píše. Jestli uteče, zavíráme.') },
     'milo-quiet': { from: 'Milo', text: t('You wrote down what I shouted. My mother read it. I’d rather you had broken the other side.', 'Napsali jste tam, co jsem křičel. Četla to máma. Radši bych měl zlomenou i druhou půlku.') },
     'beds-known': { from: t('Street News', 'Pouliční noviny'), text: t('60 marks a day for every occupied bed: the house of restitution belongs to Ironhold. It is always full.', '60 marek denně za každou obsazenou postel: dům nápravy patří Ironholdu. Je pořád plný.') },

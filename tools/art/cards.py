@@ -110,4 +110,14 @@ def radio():
         r[24,20:31]=SOOT;r[20,20+3:22+3]=(BONE if k else DUST)
         r[26,20:32]=ASH;o[:,k*n:k*n+n]=r
     return done(o)
-CARDS={"radio":radio,"binder":binder,"bubble":bubble,"slate":slate,"tip":tip,"leaf":leaf,"index":index,"tab":tab,"field":field,"field-on":lambda:field(True),"tick":tick,"frame":frame,"scrap":scrap,"tag":tag,"weave":weave,"post":post,"tail":tail,"panel":panel}
+def notebook():
+    """The arbiter's notebook, empty and written in: black covers, a grey spine with a wire and, once there is something in it, a red ribbon."""
+    n=26;o=np.zeros((30,n*2,4),np.uint8)
+    for k in(0,1):
+        r=np.zeros((30,n,4),np.uint8);r[3:28,3:23]=(34,34,40,255);r[3,3:23]=STONE;r[4,3:23]=ASH;r[27,3:23]=SOOT;r[3:28,22]=SOOT;r[4:28,23]=SHADE;r[28,5:24]=SHADE;r[28,6:24:3]=DUST;r[3:28,3:6]=ASH
+        for i in range(5,27,3):r[i,1:5]=DUST;r[i+1,1:5]=SOOT
+        r[8:14,9:19]=BONE;r[8:14,9]=DUST;r[13,9:19]=DUST;r[10,11:17]=STONE
+        if k:r[3:30,18:20]=RED;r[3:30,19]=RED2;r[8:14,18]=RED;r[29,18]=0;r[11,11:15]=STONE
+        o[:,k*n:k*n+n]=r
+    return done(o)
+CARDS={"notebook":notebook,"radio":radio,"binder":binder,"bubble":bubble,"slate":slate,"tip":tip,"leaf":leaf,"index":index,"tab":tab,"field":field,"field-on":lambda:field(True),"tick":tick,"frame":frame,"scrap":scrap,"tag":tag,"weave":weave,"post":post,"tail":tail,"panel":panel}

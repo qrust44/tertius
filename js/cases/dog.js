@@ -6,7 +6,7 @@ export default {
   wants: { abel: t('somebody to say it was wrong', 'aby někdo řekl, že to bylo špatně'), otis: t('you to leave', 'abyste odešli') },
   arrival: [
     { who: 'otis', mood: 'angry', say: t('I didn’t invite you. That’s my fence and you’re on the wrong side of it.', 'Já vás nezval. Tohle je můj plot a vy stojíte na špatné straně.') },
-    { who: 'abel', mood: 'nervous', when: 'abelPaid', puts: 'rope', say: t('He followed me home the day Rufus paid. So I called him Friday. I bought him meat with it. He slept on my feet.', 'Přišel za mnou domů ten den, co Rufus zaplatil. Tak jsem mu říkal Pátek. Koupil jsem mu za to maso. Spával mi na nohou.') },
+    { who: 'abel', mood: 'nervous', when: 'abelPaid', puts: 'rope', say: t('He followed me home on a Friday, the same week it was settled with Rufus. So I called him that. He got meat the first day. He slept on my feet.', 'Přišel za mnou domů v pátek, ten týden, co se to s Rufusem srovnalo. Tak jsem mu tak říkal. Pátek. Hned první den dostal maso. Spával mi na nohou.') },
     { who: 'abel', mood: 'nervous', when: '!abelPaid', puts: 'rope', say: t('He followed me home in January, when nobody else would walk with me. I called him Friday. He slept on my feet.', 'Přidal se ke mně v lednu, když se mnou nikdo jiný nešel. Říkal jsem mu Pátek. Spával mi na nohou.') },
     { who: 'otis', mood: 'calm', puts: 'shell', say: t('A dog was here. I shot it. There. Now you know everything and you can go.', 'Byl tu pes. Zastřelil jsem ho. Tak. Teď víte všechno a můžete jít.') },
     { who: 'abel', mood: 'away', say: t('I don’t want his money. He hasn’t got any, and neither have I. I just don’t want it to be nothing.', 'Nechci od něj peníze. Žádné nemá, já taky ne. Jen nechci, aby to nebylo nic.') },

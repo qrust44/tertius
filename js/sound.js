@@ -34,7 +34,7 @@ function hiss(o = {}) {
 }
 
 /* ---- noises ---- */
-const VOICE = { iris: 235, theo: 150, magnus: 98, silas: 112, dario: 132, rufus: 88, milo: 178, abel: 120, nora: 205, vera: 192, otis: 92 };
+const VOICE = { iris: 235, theo: 150, magnus: 98, silas: 112, dario: 132, rufus: 88, milo: 178, abel: 120, nora: 205, vera: 192, otis: 92, ada: 214 };
 const NOISES = {
   voice: (who) => { const f = (VOICE[who] || 150) * R(.9, 1.14); tone(f, { to: f * R(.86, 1.06), len: .085, vol: .11, type: 'triangle', cut: 900 }); },
   click: () => { hiss({ len: .03, vol: .25, f: 3200 }); tone(420, { to: 180, len: .035, vol: .05 }); },
@@ -44,6 +44,7 @@ const NOISES = {
   paper: () => { for (let i = 0; i < 4; i++) hiss({ at: i * .05 + R(0, .03), len: R(.05, .13), vol: R(.12, .28), f: R(2500, 5200), to: R(1800, 4200), q: .6 }); },
   pencil: () => { for (let i = 0; i < 3; i++) hiss({ at: i * .07, len: .06, vol: .16, f: 3800 + i * 500, q: 2.5 }); },
   stamp: () => { tone(120, { to: 38, len: .28, vol: .9 }); hiss({ len: .07, vol: .9, f: 500, q: .5 }); hiss({ at: .3, len: .25, vol: .1, f: 2600, to: 900 }); tone(62, { at: .02, len: .4, vol: .3 }); },
+  knock: () => { for (const at of [0, .34, .62]) { tone(190, { to: 88, at, len: .08, vol: .3 }); hiss({ at, len: .035, vol: .16, f: 620, q: 1.4 }); } },
   coin: () => { for (const [i, n] of [96, 100, 103].entries()) tone(hz(n), { at: i * .07, len: .22, vol: .07, type: 'triangle' }); },
   steps: () => { hiss({ len: .22, vol: .1, f: 380, to: 900, q: 6 }); for (let i = 0; i < 4; i++) { tone(92, { to: 50, at: .16 + i * .24, len: .09, vol: .32 }); hiss({ at: .16 + i * .24, len: .04, vol: .16, f: 900 }); } },
   ring: () => { for (const s of [0, .55]) for (let i = 0; i < 10; i++) tone(i % 2 ? 1180 : 940, { at: s + i * .04, len: .06, vol: .06, type: 'square', cut: 2600 }); },

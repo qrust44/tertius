@@ -89,7 +89,7 @@ export default {
       if (k.roll('comes') < .55 + (k.flags.coatDario ? .2 : 0)) { k.ev(did ? 'comes-guilty' : 'comes-clear'); k.flag('darioCame'); k.move('people', 7); k.move('pennywatch', 3); } else { k.ev('silence'); k.move('people', 2); }
     } else if (!over) { k.ev('iris-lock'); k.flag('irisThanks', false); k.move('ironhold', -8); k.move('pennywatch', 6); k.move('people', k.why.points >= 2 ? 5 : -4); }
     if (v.public === 'list') { k.ev(over ? 'list-stays' : 'listed'); k.flag('darioListed'); k.move('people', did ? -1 : -7); }
-    if (v.public === 'papers') { k.ev(k.has('blind') ? 'papers-milo' : 'papers'); if (k.has('blind')) k.flag('owl'); k.move('people', 5); }
+    if (v.public === 'papers') { k.ev(k.has('blind') ? 'papers-milo' : 'papers'); if (k.has('m-lamp')) k.flag('owl'); k.move('people', 5); }
     if (v.public === 'none') { k.ev('whispers'); k.move('people', -4); }
     if (!k.flags.darioCame) k.ev(did ? 'truth-dario' : 'truth-porter'); k.flag(did ? 'darioDid' : 'darioInnocent'); k.vars({ amount: v.amount });
   },
@@ -107,7 +107,7 @@ export default {
     papers: { from: t('Street News', 'Pouliční noviny'), text: t('People stood reading the file on the door until dark. Everyone has an opinion. Nobody has a television.', 'Lidé četli spis na dveřích až do tmy. Názor má každý. Televizi nikdo.') },
     'papers-milo': { from: 'Milo', text: t('The whole street has read that I saw a face in the dark. They call me the Owl now. I deserve it.', 'Celá ulice si přečetla, že jsem viděl tvář ve tmě. Říkají mi Sova. Patří mi to.') },
     whispers: { from: 'Iris', text: t('People keep asking what you decided and I don’t know what I’m allowed to say. So they make it up.', 'Lidé se mě ptají, jak to dopadlo, a já nevím, co smím říct. Tak si to vymýšlejí.') },
-    'truth-dario': { late: true, from: t('The pawnbroker', 'Zastavárník'), text: t('Dario has been in to buy the television back. He had half the money and he asked me not to tell anyone. I’m telling you.', 'Byl tu Dario, chtěl televizi vykoupit zpátky. Měl půlku peněz a prosil, ať to nikomu neříkám. Vám to říkám.') },
+    'truth-dario': { late: true, from: t('The pawnbroker', 'Zastavárník'), text: t('Dario has been in to buy a television back. He brought it on the Thursday and I didn’t write it in the book. He had half the money and he asked me not to tell anyone. I’m telling you.', 'Byl tu Dario, chtěl vykoupit zpátky televizi. Přinesl ji ve čtvrtek a do knihy jsem ji nezapsal. Měl půlku peněz a prosil, ať to nikomu neříkám. Vám to říkám.') },
     'truth-porter': { late: true, from: t('The hotel', 'Hotel'), text: t('We found a television in the porter’s room. It hums. We let him go and are sending it back to the café. He had a grey coat, if that helps.', 'V pokoji vrátného jsme našli televizi. Hučí. Vrátný skončil a my ji posíláme do kavárny. Měl šedý kabát, jestli vám to pomůže.') },
     refused: { from: t('Street News', 'Pouliční noviny'), text: t('Nobody judged the television. Ironhold went to look for it itself, door by door. It found three televisions. None of them hummed.', 'Televizi nikdo nesoudil. Ironhold ji šel hledat sám, dveře po dveřích. Našel tři. Žádná nehučela.') },
   },

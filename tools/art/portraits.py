@@ -14,6 +14,7 @@ CH={
 'abel':dict(jaw=.43,jawy=-.50,chin=.16,face=.97,hair='short',skin=.62,nose=.078,nosew=1.1,coat='collar',brow=.044,cheek=.09,stub=1,plaster=1,hat=2),
 'vera':dict(jaw=.45,jawy=-.44,hair='bun',mane=.62,skin=.84,nose=.066,coat='suit',brow=.026,old=1,glasses=1,lash=1,lips=.66),
 'nora':dict(pin=2,jaw=.42,jawy=-.44,chin=.13,hair='bob',mane=.20,skin=.62,nose=.058,cheek=.17,coat='collar',brow=.030,eye=1.10,lash=1,lips=.42),
+'ada':dict(jaw=.42,jawy=-.44,chin=.15,face=.97,hair='bob',mane=.88,skin=.93,nose=.074,nosew=1.05,coat='collar',brow=.022,eye=1.06,lash=1,old=1,lips=.62,cheek=.13),
 'otis':dict(jaw=.50,jawy=-.50,chin=.17,face=.98,hair='long',mane=.66,beard=1,skin=.60,nose=.095,nosew=1.2,coat='crew',brow=.052,old=1),
 }
 EX={'calm':dict(),

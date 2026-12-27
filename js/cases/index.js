@@ -13,4 +13,5 @@ import tree from './tree.js';
 import door from './door.js';
 import candor from './candor.js';
 import tax from './tax.js';
-export default [coat, parking, kitchen, television, web, tables, nose, courts, dog, jaw, tree, door, candor, tax];
+import { BACK } from '../visits.js';
+export default [coat, parking, kitchen, television, web, tables, nose, courts, dog, jaw, tree, door, candor, tax].map((c) => (BACK[c.id] ? { ...c, back: BACK[c.id] } : c));

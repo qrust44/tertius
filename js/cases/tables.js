@@ -76,7 +76,7 @@ export default {
       if (k.roll('finish') < .42 + (v.money === 'safe' ? .22 : 0) + (k.has('hidden') ? .14 : 0) - (poor ? .22 : 0) - (v.wait === 15000 ? .2 : 0)) { k.ev('all-fifty'); k.flag('tablesDone'); k.move('people', 7); k.move('sureguard', 6); k.move('pennywatch', 4); }
       else { k.ev('shrugs'); k.move('people', -5); k.move('sureguard', -6); }
     } else if (v.end === 'close') { k.ev(v.money === 'safe' || k.roll('close') < .6 ? 'closed-fair' : 'closed-late'); k.move('sureguard', 1); k.move('people', 3); k.move('pennywatch', 2); }
-    else if (poor || k.roll('back') < .55) { k.ev('nothing-left'); k.flag('rufusBroke'); k.move('people', -6); k.move('sureguard', -2); k.move('pennywatch', -6); }
+    else if (poor || k.roll('back') < .55) { k.ev(poor ? 'nothing-more' : 'nothing-left'); k.flag('rufusBroke'); k.move('people', -6); k.move('sureguard', -2); k.move('pennywatch', -6); }
     else { k.ev('tables-sold'); k.move('sureguard', 5); k.move('people', 2); }
     if (v.wait === 15000 && k.has('bride') && !over) { k.ev('bride-known'); k.move('people', -6); }
     if (v.money === 'safe' && v.end === 'finish') k.ev('safe-word');
@@ -89,6 +89,7 @@ export default {
     shrugs: { from: 'Rufus', text: t('I’ve thought it over. I’m sixty. If nobody at the hotel ever orders from me again, I’ll have to put up with it. I’m not making them.', 'Přemýšlel jsem o tom. Je mi šedesát. Jestli si u mě hotel už nikdy nic neobjedná, holt to přežiju. Dělat je nebudu.') },
     'closed-fair': { from: 'Nora', text: t('Six thousand came back. We have pushed the twenty tables further apart. The guests say it looks more expensive.', 'Šest tisíc se vrátilo. Těch dvacet stolů jsme rozestavili víc od sebe. Hosté říkají, že to vypadá dráž.') },
     'closed-late': { from: 'Nora', text: t('He sends the six thousand in parts, always with a letter about the price of oak. I’ve learnt a lot about oak.', 'Těch šest tisíc posílá po částech a vždycky k nim přidá dopis o ceně dubu. O dubu už vím hodně.') },
+    'nothing-more': { from: 'Rufus', text: t('Thirty thousand. The saw went for the kitchen already, so now it was the van. I have twenty tables at home and nobody to sit at them.', 'Třicet tisíc. Pila padla už na tu kuchyň, tak teď šla dodávka. Mám doma dvacet stolů a nikoho, kdo by u nich seděl.') },
     'nothing-left': { from: 'Rufus', text: t('Thirty thousand. I sold the saw. I have twenty tables at home and nobody to sit at them. There is a paper on the workshop door.', 'Třicet tisíc. Prodal jsem pilu. Mám doma dvacet stolů a nikoho, kdo by u nich seděl. Na dílně visí papír.') },
     'tables-sold': { from: t('Street News', 'Pouliční noviny'), text: t('Rufus returned the hotel’s money within a week. He sold the twenty tables to the bar, for more. “The hotel may borrow them,” he says.', 'Rufus vrátil hotelu peníze do týdne. Těch dvacet stolů prodal baru, dráž. „Hotel si je může půjčit,“ říká.') },
     'bride-known': { from: t('Street News', 'Pouliční noviny'), text: t('The carpenter is paying for a wedding that the bride called off. The arbiter had it in writing.', 'Truhlář platí svatbu, kterou odřekla nevěsta. V kanceláři to leželo černé na bílém.') },

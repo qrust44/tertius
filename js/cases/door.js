@@ -97,7 +97,7 @@ export default {
     if (k.flags.treeCut) k.ev('light');
     k.ev(k.has('radio') ? 'truth-tape' : 'truth-list');
   },
-  refuse(k) { k.ev('refused'); k.flag('racket'); k.flag('theoOut'); k.world('theo', 'dark'); k.move('people', -10); k.move('sureguard', -6); },
+  refuse(k) { k.ev('refused'); k.flag('racket'); k.flag('unjudged'); k.flag('theoOut'); k.world('theo', 'dark'); k.move('people', -10); k.move('sureguard', -6); },
   events: {
     'half-paid': { from: 'Ironhold', text: t('We have sent {sum} marks and consider the matter closed. A pleasure, as always.', 'Poslali jsme {sum} marek a považujeme věc za uzavřenou. Bylo nám potěšením, jako vždy.') },
     'theo-leaves': { from: 'Theo', text: t('I’m moving across the river. I’ve left the door as it is. Somebody will make a new one, if they can afford it.', 'Stěhuju se za řeku. Dveře nechávám, jak jsou. Nové si udělá někdo, kdo na ně bude mít.') },
@@ -105,7 +105,7 @@ export default {
     'rule-signed': { from: 'Ironhold', text: t('From today we enter homes only with a verdict. We point out that others may not be so particular.', 'Ode dneška vstupujeme do bytů jen s verdiktem. Upozorňujeme, že jiní tak úzkostliví být nemusí.') },
     sorry: { from: t('Street News', 'Pouliční noviny'), text: t('On Ironhold’s door hangs a sheet with one sentence: “We were in the wrong flat.” People go to look at it as if to a museum.', 'Na dveřích Ironholdu visí list s jednou větou: „Byli jsme ve špatném bytě.“ Lidé na něj chodí jako do muzea.') },
     'iron-no': { from: 'Ironhold', text: t('We have read your verdict. We are not going to follow it. If you have anybody to send after us, send them.', 'Váš verdikt jsme četli. Řídit se jím nebudeme. Jestli máte koho na nás poslat, pošlete ho.') },
-    boycott: { from: t('Street News', 'Pouliční noviny'), text: t('Eleven shops left Ironhold in one week, the café among them. Sureguard lowered its prices. On Friday Ironhold paid Theo {sum} marks and didn’t comment.', 'Za týden odešlo od Ironholdu jedenáct obchodů, kavárna taky. Sureguard zlevnil. V pátek Ironhold Theovi zaplatil {sum} marek a nijak to nekomentoval.') },
+    boycott: { from: t('Street News', 'Pouliční noviny'), text: t('Eleven shops left Ironhold in one week, the bakery first. Sureguard lowered its prices. On Friday Ironhold paid Theo {sum} marks and didn’t comment.', 'Za týden odešlo od Ironholdu jedenáct obchodů, pekařství první. Sureguard zlevnil. V pátek Ironhold Theovi zaplatil {sum} marek a nijak to nekomentoval.') },
     racket: { from: t('Street News', 'Pouliční noviny'), text: t('Ironhold has a new service: for 200 marks a month nothing happens to you. It’s being bought even by people who never had an agency.', 'Ironhold má novou službu: za 200 marek měsíčně se vám nic nestane. Kupují si ji i lidé, kteří agenturu nikdy neměli.') },
     files: { from: 'Magnus', text: t('Twenty new files and 2,000 marks in advance. You see, we understand each other.', 'Dvacet nových spisů a 2 000 marek předem. Vidíte, že si rozumíme.') },
     'no-files': { from: t('The postman', 'Listonoš'), text: t('Nothing for you today. Nor yesterday. Ironhold’s boxes go to Libra now, I carry them past your door.', 'Dneska pro vás nic nemám. Včera taky ne. Krabice od Ironholdu teď nosím do Libry, chodím s nimi kolem vás.') },

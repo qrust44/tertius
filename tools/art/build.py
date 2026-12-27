@@ -12,7 +12,7 @@ from portraits import sheet
 from scenes import street,city,seal,cars,snow,boards
 from logo import wordmark
 OUT=Path(__file__).resolve().parents[2]/"img"
-SITTERS={"theo":("calm","nervous","angry"),"iris":("calm","nervous","caught","angry"),"magnus":("calm","angry"),"milo":("calm","nervous"),"dario":("calm","nervous","angry"),"rufus":("calm","nervous","angry"),"abel":("calm","nervous","angry"),"silas":("calm",),"nora":("calm","nervous","angry"),"otis":("calm","nervous","angry"),"vera":("calm","nervous","angry")}
+SITTERS={"theo":("calm","nervous","angry"),"iris":("calm","nervous","caught","angry"),"magnus":("calm","angry"),"milo":("calm","nervous"),"dario":("calm","nervous","angry"),"rufus":("calm","nervous","angry"),"abel":("calm","nervous","angry"),"silas":("calm",),"ada":("calm",),"nora":("calm","nervous","angry"),"otis":("calm","nervous","angry"),"vera":("calm","nervous","angry")}
 for w in SITTERS:
     if w!="silas":SITTERS[w]+=("smile","away")
 SITTERS["milo"]+=("angry",);SITTERS["magnus"]+=("nervous",)

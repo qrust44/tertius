@@ -77,7 +77,7 @@ export default {
     if (n && k.has('a-joke') && v.share === 100) k.ev('rufus-joke');
     k.ev(k.roll('truth') < .5 ? 'truth-barman' : 'truth-abel'); k.vars({ final: n });
   },
-  refuse(k) { k.ev('refused'); k.flag('abelAlone'); k.move('people', -9); },
+  refuse(k) { k.ev('refused'); k.flag('abelAlone'); k.flag('noseRefused'); k.move('people', -9); },
   events: {
     'abel-nothing': { from: 'Abel', text: t('So that’s how it is without an agency. I thought so. I only wanted to hear it from somebody.', 'Takže takhle to je bez agentury. Myslel jsem si to. Jen jsem to chtěl od někoho slyšet.') },
     'rufus-carries': { from: t('The market', 'Trh'), text: t('Rufus carries crates here from five in the morning. He’s slow, but he has mended two barrows. Abel sits next to him and gives advice.', 'Rufus tu od pěti ráno nosí bedny. Je pomalý, ale spravil dva vozíky. Abel sedí vedle a radí mu.') },

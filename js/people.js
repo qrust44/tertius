@@ -11,4 +11,5 @@ export default {
   otis: { name: 'Otis', acc: 'Otise', agency: null, role: t('lives alone by the river', 'žije sám u řeky') },
   vera: { name: 'Vera', acc: 'Veru', agency: null, role: t('judges at Candor', 'soudí v Candoru') },
   magnus: { name: 'Magnus', acc: 'Magnuse', agency: 'Ironhold', role: t('speaks for the agency', 'mluví za agenturu') },
+  ada: { name: 'Ada', acc: 'Adu', agency: null, role: t('lives upstairs', 'bydlí nahoře') },
 };
