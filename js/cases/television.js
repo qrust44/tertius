@@ -3,7 +3,7 @@ const t = (en, cs) => ({ en, cs });
 export default {
   id: 'television', day: 4, place: 'closed', site: 'street', maxQuestions: 3, fee: 1200, title: t('The empty chair', 'Prázdná židle'), seats: ['iris', 'milo'], absent: 'dario',
   about: t('A week ago somebody carried the television out of Iris’s café at night. She says it was Dario. He was invited and did not come.', 'Před týdnem někdo v noci odnesl z Irisiny kavárny televizi. Podle ní to byl Dario. Přišlo mu pozvání, ale nedorazil.'),
-  wants: { iris: t('6,000 marks and his name in public', '6 000 marek a jeho jméno veřejně'), milo: t('nothing, he is a witness', 'nic, je svědek'), dario: t('nobody knows', 'to nikdo neví') },
+  wants: { iris: t('6,000 nokts and his name in public', '6 000 noktů a jeho jméno veřejně'), milo: t('nothing, he is a witness', 'nic, je svědek'), dario: t('nobody knows', 'to nikdo neví') },
   arrival: [
     { who: 'iris', mood: 'angry', puts: 'remote', say: t('It was Dario. He sat under that television every evening before his shift. Now it’s gone and so is he.', 'Byl to Dario. Každý večer před směnou pod tou televizí seděl. Teď je pryč ona i on.') },
     { who: 'iris', mood: 'away', when: 'irisShut', say: t('I’ve been closed since Monday because of the car. And on top of it this. How many verdicts like that can one café take?', 'Od pondělka mám kvůli autu zavřeno. A k tomu tohle. Kolik takových verdiktů jedna kavárna vydrží?') },
@@ -29,8 +29,8 @@ export default {
       t('No signature. Nobody on the street knows who mends the lamps. Everybody thinks that somebody pays him.', 'Bez podpisu. Kdo tu spravuje lampy, v ulici nikdo neví. Každý si myslí, že ho někdo platí.')] },
     { id: 'lock', at: [980, 250], spot: t('The café door', 'Dveře kavárny'), title: t('The lock on the café door', 'Zámek u kavárny'), rows: [
       t('Not a scratch. Whoever came in had a key, or the door was open.', 'Ani škrábnutí. Kdo šel dovnitř, měl klíč, nebo bylo otevřeno.')] },
-    { id: 'pawn', paid: 700, sale: t('The pawnbroker by the station will show you his book for 700 marks.', 'Zastavárník u nádraží ti za 700 marek ukáže svoji knihu.'), title: t('The pawnbroker’s book', 'Kniha ze zastavárny'), rows: [
-      t('A television, 2,000 marks. [[pawned|Taken in on Tuesday at 14:00]] from a man who signed as D.', 'Televize, 2 000 marek. [[pawned|Přijata v úterý ve 14:00]] od muže, který podepsal D.')] },
+    { id: 'pawn', paid: 700, sale: t('The pawnbroker by the station will show you his book for 700 nokts.', 'Zastavárník u nádraží ti za 700 noktů ukáže svoji knihu.'), title: t('The pawnbroker’s book', 'Kniha ze zastavárny'), rows: [
+      t('A television, 2,000 nokts. [[pawned|Taken in on Tuesday at 14:00]] from a man who signed as D.', 'Televize, 2 000 noktů. [[pawned|Přijata v úterý ve 14:00]] od muže, který podepsal D.')] },
   ],
   links: [
     { id: 'blind', against: 'milo', a: 'saw', b: 'dark', text: t('Milo saw a face under a lamp that was out of order that night.', 'Milo viděl tvář pod lampou, která tu noc nesvítila.') },
@@ -71,7 +71,7 @@ export default {
       { id: 'papers', text: t('The whole file is posted on the door, without the list.', 'Celý spis bude viset na dveřích, bez seznamu.') },
       { id: 'none', text: t('Nothing. Only Iris and Pennywatch get it.', 'Nic. Dostane to jen Iris a Pennywatch.') }] },
   ],
-  summary: (v) => (v.guilt === 'unproven' ? t('Dario pays nothing for now.', 'Dario zatím neplatí nic.') : t(`Dario owes ${v.amount} marks.`, `Dario dluží ${v.amount} marek.`)),
+  summary: (v) => (v.guilt === 'unproven' ? t('Dario pays nothing for now.', 'Dario zatím neplatí nic.') : t(`Dario owes ${v.amount} nokts.`, `Dario dluží ${v.amount} noktů.`)),
   reasons: [
     { id: 'proof', p: 'proof', fits: (v) => v.guilt === 'unproven', proof: ['blind', 'm-lamp', 'early', 'i-key'], text: t('Whoever wants something has to show it is theirs to ask.', 'Kdo něco chce, musí doložit, že na to má právo.') },
     { id: 'hear', p: 'hear', fits: (v) => v.guilt !== 'guilty', proof: ['hidden', 'i-hide'], text: t('Nobody is judged for good until they have been heard.', 'Nikdo není odsouzen nadobro, dokud ho někdo nevyslechne.') },
@@ -87,7 +87,7 @@ export default {
       if (k.roll('raid') < .6 - .1 * k.why.points) { k.ev('raid'); k.flag('raid'); k.move('people', -8); } else k.ev('penny-refuses');
     } else if (v.guilt === 'open' && !over) {
       k.move('ironhold', 1);
-      if (k.roll('comes') < .55 + (k.flags.coatDario ? .2 : 0)) { k.ev(did ? 'comes-guilty' : 'comes-clear'); k.flag('darioCame'); k.move('people', 7); k.move('pennywatch', 3); } else { k.ev('silence'); k.move('people', 2); }
+      if (k.roll('comes') < .5 + (k.has('talk-television') ? .25 : 0) + (k.flags.coatDario ? .2 : 0)) { k.ev(did ? 'comes-guilty' : 'comes-clear'); k.flag('darioCame'); k.move('people', 7); k.move('pennywatch', 3); } else { k.ev('silence'); k.move('people', 2); }
     } else if (!over) { k.ev('iris-lock'); k.flag('irisThanks', false); k.move('ironhold', -8); k.move('pennywatch', 6); k.move('people', k.why.points >= 2 ? 5 : -4); }
     if (v.public === 'list') { k.ev(over ? 'list-stays' : 'listed'); k.flag('darioListed'); k.move('people', did ? -1 : -7); }
     if (v.public === 'papers') { k.ev(k.has('blind') ? 'papers-milo' : 'papers'); if (k.has('m-lamp')) k.flag('owl'); k.move('people', 5); }
@@ -97,7 +97,7 @@ export default {
   refuse(k) { k.ev('refused'); k.move('people', -7); k.move('ironhold', -5); },
   events: {
     'codex-overturns': { from: 'Codex', text: t('The third court cancels the verdict. From these papers one cannot get where the arbiter got. The matter stays open.', 'Třetí soud verdikt ruší. Z těchhle papírů se tam, kam rozhodce, dojít nedá. Věc zůstává otevřená.') },
-    raid: { from: t('Street News', 'Pouliční noviny'), text: t('Ironhold went to collect the {amount} marks at the depot. Pennywatch sent three men with torches. Two people were hurt, neither of them was Dario.', 'Ironhold si šel pro {amount} marek do depa. Pennywatch poslal tři muže s baterkami. Dva lidé jsou zranění, Dario mezi nimi nebyl.') },
+    raid: { from: t('Street News', 'Pouliční noviny'), text: t('Ironhold went to collect the {amount} nokts at the depot. Pennywatch sent three men with torches. Two people were hurt, neither of them was Dario.', 'Ironhold si šel pro {amount} noktů do depa. Pennywatch poslal tři muže s baterkami. Dva lidé jsou zranění, Dario mezi nimi nebyl.') },
     'penny-refuses': { from: 'Pennywatch', text: t('We do not recognise a verdict on a client who was not there. Send it to him, if you know the address. We’d be glad of it as well.', 'Verdikt nad klientem, který u toho nebyl, neuznáváme. Pošlete mu ho, jestli máte adresu. Nám by se taky hodila.') },
     'comes-guilty': { from: 'Dario', text: t('I read it on the door. I took it. They wanted the money from me by that Friday and I took what I saw every day. I’ll pay it off, two hundred a week.', 'Četl jsem to na dveřích. Vzal jsem ji. Chtěli po mně peníze do toho pátku a já vzal to, na co jsem se denně koukal. Splatím to, dvě stě týdně.') },
     'comes-clear': { from: 'Dario', text: t('I was sleeping at my sister’s because of the debt, she’ll tell you so. Nobody told me about any chair. Thank you for leaving the door open.', 'Spal jsem kvůli dluhům u sestry, ta vám to potvrdí. O žádné židli mi nikdo neřekl. Díky, že jste nechali otevřeno.') },

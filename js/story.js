@@ -21,18 +21,18 @@ export const DAYS = {
     line('Going up, yes. Going down I always counted fourteen. The landlord says it’s my knee. Anyway. A kitchen today. You’ll want an expert. Before you pay him, find out who usually does.', 'Nahoru ano. Dolů mi vždycky vyšlo čtrnáct. Domácí říká, že je to tím kolenem. No nic. Dneska kuchyň. Budeš chtít znalce. Než mu zaplatíš, zjisti, kdo ho platí jindy.', ...off)] },
   4: { name: t('The empty chair', 'Prázdná židle'), when: t('Wednesday 22 October', 'Středa 22. října'), sky: 'fog', call: [
     line('Today one of the chairs will stay empty. Somebody is missing, and those who are missing are easy to blame.', 'Dneska zůstane jedna židle prázdná. Někdo chybí. A na toho, kdo chybí, se všechno svede.', 'Did it ever happen to you?', 'Stalo se ti to taky?'),
-    line('That somebody was missing? You notice that only when you count the people. I never did.', 'Že někdo chyběl? Toho si všimneš, jen když lidi počítáš. Já je nepočítal.', ...off)] },
+    { ...line('That somebody was missing? You notice that only when you count the people. I never did.', 'Že někdo chyběl? Toho si všimneš, jen když lidi počítáš. Já je nepočítal.', ...off), alt: line('Nobody. I’m saying that I didn’t count them.', 'Nikdo. Říkám přece, že jsem je nepočítal.', 'Who was missing in your time?', 'Kdo chyběl za tebe?') }] },
   5: { name: t('Paid in advance', 'Zaplaceno předem'), when: t('Thursday 23 October', 'Čtvrtek 23. října'), sky: 'rain', call: [
     line('Have you found the safe yet? It’s behind the third shelf. Other people’s money goes in there.', 'Už máš ten trezor? Je za třetí policí. Dávají se do něj cizí peníze.', 'What for?', 'Na co?'),
     line('When two people don’t trust each other, they both give it to you and you hold it until it’s done. It’s the only time a verdict is obeyed at once.', 'Když si dva nevěří, dají je oba tobě a ty je držíš, dokud není hotovo. Jedině tehdy se verdikt plní hned.', 'The phone rang at night. There was only rain in it.', 'V noci zvonil telefon. Bylo v něm slyšet jen déšť.'),
     line('It does that. It’s the line. I stopped picking it up.', 'To dělá. To je linkou. Já to přestal zvedat.', ...off)] },
   6: { name: t('Fifty tables', 'Padesát stolů'), when: t('Friday 24 October', 'Pátek 24. října'), sky: 'clear', call: [
     line('A hotel and a carpenter. One has a contract, the other has a reason. Don’t mix them up.', 'Hotel a truhlář. Jeden má smlouvu, druhý má důvod. Nepleť si to.', 'Who sharpens the pencils here?', 'Kdo tu ořezává tužky?'),
-    line('What pencils? They were always sharp. I thought it was part of the rent.', 'Jaké tužky? Ty byly ostré vždycky. Myslel jsem, že je to v nájmu.', ...off)] },
+    { ...line('What pencils? They were always sharp. I thought it was part of the rent.', 'Jaké tužky? Ty byly ostré vždycky. Myslel jsem, že je to v nájmu.', ...off), alt: line('The cleaner. Or the landlord. You’re asking a lot today.', 'Uklízečka. Nebo domácí. Ty se dneska nějak moc ptáš.', 'So who was it?', 'A kdo to teda dělal?') }] },
   7: { name: t('Nobody behind him', 'Nikdo za ním nestojí'), when: t('Saturday 25 October', 'Sobota 25. října'), sky: 'clear', call: [
     line('Today it’s somebody who has nobody behind him. No agency, no contract, nobody to ring you up for him.', 'Dneska přijde někdo, za kým nestojí nikdo. Žádná agentura, žádná smlouva, nikdo, kdo by ti kvůli němu zavolal.', 'And does he have a right to a verdict?', 'A má nárok na verdikt?'),
     line('He’s got another side. That’s enough. Without the other side it can’t be done.', 'Má druhou stranu. To stačí. Bez druhé strany to nejde.', 'And if somebody comes alone?', 'A když někdo přijde sám?'),
-    line('Nobody comes alone. Hang up, it costs money.', 'Sám nechodí nikdo. Zavěs, stojí to peníze.', ...off)] },
+    { ...line('Nobody comes alone. Hang up, it costs money.', 'Sám nechodí nikdo. Zavěs, stojí to peníze.', ...off), alt: line('One did. In the summer. There was nothing to judge.', 'Jeden. V létě. Nebylo tam co soudit.', 'Did nobody ever come to you?', 'K tobě nikdy nikdo nepřišel?') }] },
   8: { name: t('Two courts', 'Dva soudy'), when: t('Sunday 26 October', 'Neděle 26. října'), sky: 'rain', call: [
     line('Did you put your clocks back? There was one hour too many tonight. I slept through it, thank God.', 'Hodiny máš posunuté? V noci na dnešek byla jedna hodina navíc. Já ji naštěstí zaspal.', 'I didn’t.', 'Já ne.'),
     line('Then you know more than I do. Today two courts are quarrelling. Private ones, like you, only with marble. When they disagree, a third one decides and that’s the end of it.', 'Tak víš víc než já. Dneska se hádají dva soudy. Soukromé, jako ty, jen s mramorem. Když se neshodnou, rozhodne třetí a tím to končí.', 'And who watches the third one?', 'A kdo hlídá toho třetího?'),
@@ -40,16 +40,16 @@ export const DAYS = {
   9: { name: t('Where nobody goes', 'Kam nikdo nechodí'), when: t('Monday 27 October', 'Pondělí 27. října'), sky: 'clear', call: [
     line('Have you got proper shoes? Today you’re going to the river, to a man who hasn’t invited you.', 'Máš pořádné boty? Dneska jdeš k řece za člověkem, který tě nezval.', 'It’s dark on the way. Half the lamps are out.', 'Je tam tma. Půlka lamp nesvítí.'),
     line('Are they? Somebody looks after those. Doesn’t he?', 'Nesvítí? O ty se přece někdo stará. Ne?', 'Who?', 'Kdo?'),
-    line('How should I know. Take a torch.', 'Jak to mám vědět. Vezmi si baterku.', ...off)] },
+    { ...line('How should I know. Take a torch.', 'Jak to mám vědět. Vezmi si baterku.', ...off), alt: line('They were lit. That’s all I know.', 'Svítily. Víc nevím.', 'Who lit them when you were here?', 'A kdo je rozsvěcel za tebe?') }] },
   10: { name: t('No handle', 'Bez kliky'), when: t('Tuesday 28 October', 'Úterý 28. října'), sky: 'fog', call: [
     line('The depot today. There’s a room where the door opens only from the outside. Whatever you do there, look at the handle before you write.', 'Dneska depo. Je tam místnost, kde se dveře otvírají jen zvenku. Ať rozhodneš jakkoli, než začneš psát, podívej se na tu kliku.', 'Silas, did somebody use to sit on the stairs in the morning?', 'Silasi, sedával u tebe ráno někdo na schodech?'),
-    line('On the stairs? People sit everywhere. I’ve got something on the stove.', 'Na schodech? Lidi sedí všude. Mám něco na plotně.', ...off)] },
+    { ...line('On the stairs? People sit everywhere. I’ve got something on the stove.', 'Na schodech? Lidi sedí všude. Mám něco na plotně.', ...off), alt: line('No. It isn’t. One man used to sit there. I said good morning to him.', 'To není. Jeden tam sedával. Zdravil jsem ho.', 'Silas, that’s not an answer.', 'To není odpověď, Silasi.') }] },
   11: { name: t('A light case', 'Lehký případ'), when: t('Wednesday 29 October', 'Středa 29. října'), sky: 'storm', call: [
     line('There’s a tree waiting for you. That’s an easy one. At last something that can’t talk.', 'Čeká na tebe strom. To bude lehké. Konečně něco, co nemluví.', 'You’re avoiding me, Silas.', 'Vyhýbáš se mi, Silasi.'),
-    line('I left a file for you, right at the bottom. No. Leave it there. It’s not even a case, there’s only one side to it.', 'Nechal jsem ti tam jeden spis, úplně dospod. Ne. Nech ho tam. Není to ani případ, má jen jednu stranu.', ...off)] },
+    { ...line('I left a file for you, right at the bottom. No. Leave it there. It’s not even a case, there’s only one side to it.', 'Nechal jsem ti tam jeden spis, úplně dospod. Ne. Nech ho tam. Není to ani případ, má jen jednu stranu.', ...off), alt: line('A name, a flat and one question. I had an answer for him, but I didn’t like it.', 'Jméno, byt a jedna otázka. Odpověď jsem pro něj měl, ale nelíbila se mi.', 'What’s in it?', 'Co v něm je?') }] },
   12: { name: t('The wrong door', 'Špatné dveře'), when: t('Thursday 30 October', 'Čtvrtek 30. října'), sky: 'rain', call: [
     line('Listen. I once had Ironhold on the other side of the desk. I ruled against them. The next day nobody came up the stairs.', 'Poslouchej. Jednou jsem měl na druhé straně stolu Ironhold. Rozhodl jsem proti nim. Druhý den po schodech nikdo nepřišel.', 'Nobody at all?', 'Vůbec nikdo?'),
-    line('Nobody who counted. That’s what I told myself. Theo’s waiting for you at his place, he hasn’t got a door.', 'Nikdo, kdo se počítal. Aspoň jsem si to říkal. Theo na tebe čeká u sebe, nemá dveře.', ...off)] },
+    { ...line('Nobody who counted. That’s what I told myself. Theo’s waiting for you at his place, he hasn’t got a door.', 'Nikdo, kdo se počítal. Aspoň jsem si to říkal. Theo na tebe čeká u sebe, nemá dveře.', ...off), alt: line('I’ll ring you tomorrow.', 'Zavolám ti zítra.', 'And who came that didn’t count?', 'A kdo přišel, a nepočítal se?') }] },
   13: { name: t('What was decided', 'Co už bylo rozhodnuté'), when: t('Friday 31 October', 'Pátek 31. října'), sky: 'fog', call: [
     line('Candor today. They want to know whether what was once decided can be opened again.', 'Dneska Candor. Chtějí vědět, jestli se dá otevřít, co už bylo rozhodnuté.', 'Can it?', 'A dá?'),
     line('I hope so. No. I don’t know. If you turn somebody away and he comes every day after that, is that still one decision?', 'Doufám, že jo. Ne. Já nevím. Když někoho pošleš pryč a on pak chodí každý den, je to pořád jedno rozhodnutí?', 'Who did you turn away?', 'Koho jsi poslal pryč?'),
@@ -72,7 +72,7 @@ export const TIPS = {
   picked: t('One is marked. Now find the place that says the opposite.', 'První je označené. Teď najdi místo, které říká opak.'),
   linked: t('That’s it. A contradiction opens a new question. You can look for more, or go and ask them.', 'Přesně tak. Rozpor otevře novou otázku. Můžeš hledat dál, nebo se jich jít zeptat.'),
   hearing: t('Each question burns a piece of the candle. When it goes out, they stop answering. Questions with a red edge come from your contradictions.', 'Každá otázka spálí kus svíčky. Až dohoří, přestanou odpovídat. Otázky s červeným okrajem jsou z tvých rozporů.'),
-  verdict: t('Put the verdict together. The reason matters most: it holds better if it fits the verdict and you have evidence for it. There is no right answer hidden here.', 'Poskládej verdikt. Nejdůležitější je důvod: drží líp, když k verdiktu sedí a máš pro něj důkaz. Žádná správná odpověď tu schovaná není.'),
+  verdict: t('Put the verdict together. The reason matters most: it holds better if it fits the verdict and you have evidence for it. I never found out which one was right.', 'Poskládej verdikt. Nejdůležitější je důvod: drží líp, když k verdiktu sedí a máš pro něj důkaz. Který byl správný, se mi zjistit nepodařilo.'),
   after: t('This is what came of your verdict. Sometimes the truth comes out later, sometimes never.', 'Tohle z tvého verdiktu vzešlo. Pravda někdy vyjde najevo později, někdy vůbec.'),
   buy: t('Some evidence costs money, and it’s your money. The rent goes every evening as well. How much you have is written at the top.', 'Některé důkazy stojí peníze, a to tvoje. Každý večer navíc platíš nájem. Kolik máš, vidíš nahoře.'),
   third: t('This time nothing contradicts anything. Click two sentences that are about the same thing. They may stand in different papers.', 'Tentokrát si nic neodporuje. Klikni na dvě věty, které patří k sobě. Každá stojí v jiném papíru.'),
@@ -90,6 +90,8 @@ export const COMMON = {
   'turned-explained': { from: t('Street News', 'Pouliční noviny'), text: t('Today’s verdict differs from the case “{old}”, and it says why. People argue about it, but at least they know what about.', 'Dnešní verdikt se liší od případu {old} a stojí v něm proč. Lidé se o to přou, ale aspoň vědí o co.') },
 };
 export const ENDINGS = {
+  lamp: { name: t('Fourteen lamps', 'Čtrnáct lamp'), text: t('You close the file at six, take the ladder and go. It takes an hour and ten minutes. People say good evening to you, and some of them ask what you’re called. In the office you have new light bulbs on the shelf where the law books used to be.', 'V šest zavřeš spis, vezmeš žebřík a jdeš. Zabere to hodinu a deset minut. Lidé tě zdraví a někdo se zeptá, jak se jmenuješ. V kanceláři stojí na polici žárovky, tam, kde dřív byly zákoníky.') },
+  open: { name: t('The third chair', 'Třetí židle'), text: t('Silas unlocks at seven. Those who come in the morning have nobody to complain about: they’ve lost a place, a neighbour or a reason. There is no verdict at the end of it. Most of them drink their tea, get up and leave the chair for the next one.', 'Silas odemyká v sedm. Kdo přijde ráno, nemá si na koho stěžovat: přišel o místo, o souseda nebo o důvod. Na konci není žádný verdikt. Většina dopije čaj, vstane a nechá židli dalšímu.') },
   sought: { name: t('A queue on the stairs', 'Fronta na schodech'), text: t('They stand on the stairs from the morning and they are quiet, because they know they’ll all get their turn. Some come from the other side of the river. Nobody forces them to come and nobody forces them to obey you. You sometimes think about what happens on the day they stop.', 'Stojí na schodech od rána a jsou potichu, protože vědí, že se na každého dostane. Někteří jsou až zpoza řeky. Nikdo je nenutí chodit a nikdo je nenutí poslouchat. Občas tě napadne, co bude v den, kdy přestanou.') },
   house: { name: t('A bigger desk', 'Větší stůl'), text: t('The files come on Mondays, in boxes with a red tower. The rent is paid a year ahead. The clients are polite and they rarely lose. You no longer have to look at who sent them, it’s written on the box.', 'Spisy chodí v pondělí, v krabicích s červenou věží. Nájem je zaplacený na rok dopředu. Klienti jsou zdvořilí a málokdy prohrají. Už se nemusíš dívat, kdo je poslal, je to na krabici.') },
   broke: { name: t('Unpaid rent', 'Nezaplacený nájem'), text: t('Nobody can say they bought you. The landlord can’t either. He gave you until Friday. People stop you in the street and thank you, and then they go to Libra, because Libra has a heated waiting room.', 'Nikdo o tobě neřekne, že má tvůj verdikt koupený. Domácí taky ne. Dal ti čas do pátku. Lidé tě na ulici zastavují a děkují. A pak jdou k Libře, protože tam mají vytopenou čekárnu.') },
@@ -99,6 +101,7 @@ export const ENDINGS = {
 };
 /** The other two parts of an ending. Every one of them can meet every arbiter's own. */
 export const STREETS = {
+  talk: { name: t('On the doorstep', 'Na prahu'), text: t('They sit down on the step in front of your door and settle it there. Sometimes they ring only to borrow a pencil. You earn less and you hear more, because the window is open.', 'Sednou si na schod před tvými dveřmi a vyřídí si to tam. Někdy zazvoní, jen aby si půjčili tužku. Vyděláš míň a slyšíš víc, protože je otevřené okno.') },
   tables: { name: t('Tables outside', 'Stoly na chodníku'), text: t('Iris has put four tables on the pavement. When people fall out now, they do it sitting down. It doesn’t always end well, but it’s been a while since anybody got up to call an agency.', 'Iris dala na chodník čtyři stoly. Když se teď lidé hádají, tak vsedě. Vždycky to dobře nedopadne, ale pro agenturu už dlouho nikdo nevstal.') },
   law: { name: t('Known by heart', 'Umí to nazpaměť'), text: t('People quote your sentence before you can say it. Children use it when they argue over a ball. Some call it justice, others say that everybody has simply got used to it.', 'Lidé tvoji větu řeknou dřív než ty. Děti ji používají, když se přou o míč. Někdo tomu říká spravedlnost, jiný že si na to jen všichni zvykli.') },
   names: { name: t('The second page', 'Druhá strana seznamu'), text: t('The list has a second page. Nobody hits anybody. People only read it in the morning, before they decide who to say hello to.', 'Seznam má druhou stranu. Nikdo nikoho nebije. Lidé si ho jen ráno přečtou, než se rozhodnou, koho pozdraví.') },
@@ -106,7 +109,7 @@ export const STREETS = {
   quarrel: { name: t('Everybody has their own', 'Každý má svůj'), text: t('Two cars have bumped into each other at the car park again. Both drivers brought a verdict of yours. Each of them brought a different one.', 'Na parkovišti se zase ťukla dvě auta. Oba řidiči mají s sebou tvůj verdikt. Každý jiný.') },
 };
 export const POWERS = {
-  tax: { name: t('Two hundred a month', 'Dvě stě měsíčně'), text: t('Ironhold collects 200 marks a month for nothing happening. People have started calling it a tax.', 'Ironhold vybírá 200 marek měsíčně za to, že se nic nestane. Lidé tomu začali říkat daň.') },
+  tax: { name: t('Two hundred a month', 'Dvě stě měsíčně'), text: t('Ironhold collects 200 nokts a month for nothing happening. People have started calling it a tax.', 'Ironhold vybírá 200 noktů měsíčně za to, že se nic nestane. Lidé tomu začali říkat daň.') },
   boycott: { name: t('A bigger umbrella', 'Větší deštník'), text: t('Ironhold is smaller than it was. Sureguard is bigger. On the street they wonder how long it will take before it’s the same.', 'Ironhold je menší, než býval. Sureguard větší. Na ulici se uvažuje, za jak dlouho to vyjde nastejno.') },
   bell: { name: t('They ring first', 'Napřed zazvoní'), text: t('Ironhold rings the bell now. It always has a verdict with it. Most of them are from Libra.', 'Ironhold teď zvoní. Vždycky má s sebou verdikt. Většinou od Libry.') },
   libra: { name: t('A heated waiting room', 'Vytopená čekárna'), text: t('Libra took the floor above as well. It decides the same day and the waiting room is warm. Ironhold owns 51 per cent of it now.', 'Libra si pronajala i druhé patro. Rozhoduje do večera a v čekárně je teplo. Ironholdu z ní teď patří 51 procent.') },
@@ -124,6 +127,11 @@ export const FATES = [
 ];
 
 /** What a new morning finds in the office: the first line whose thing stands there. Ids come from office() in rules.js. */
+/** Where today's newspaper lies: a point in the picture of the place (its lower middle), f: which of the four small pictures, look: on the street while looking around. */
+export const DAILY = {
+  1: { at: [92, 86], f: 0 }, 2: { at: [327, 156], f: 1 }, 3: { at: [132, 97], f: 2 }, 4: { at: [898, 270], f: 1, look: true }, 5: { at: [107, 58], f: 0 }, 6: { at: [84, 110], f: 0 }, 7: { at: [104, 97], f: 2 }, 8: { at: [118, 107], f: 0 },
+  9: { at: [120, 270], f: 0, look: true }, 10: { at: [88, 84], f: 1 }, 11: { at: [122, 124], f: 3 }, 12: { at: [114, 112], f: 3 }, 13: { at: [96, 82], f: 2 }, 14: { at: [82, 105], f: 1 }, 15: { at: [96, 118], f: 3 },
+};
 export const MORNING = {
   threat: t('Something came in through the window at night. The paper around it is blank.', 'Oknem v noci něco přiletělo. Papír kolem toho je prázdný.'),
   box: t('A red box stands by the lamp. Nobody asked for a signature.', 'U lampy stojí červená krabice. Podpis za ni nikdo nechtěl.'),
@@ -150,183 +158,47 @@ export const ROUTINE = {
   13: t('The clock is five minutes fast again.', 'Hodiny jdou zase o pět minut napřed.'),
   14: t('The bin is overflowing. You have to buy the candles yourself.', 'Koš přetéká. Svíčky si musíš kupovat.'),
 };
-/** Pans across the desk; app.js picks the words from MORNING. */
-const OFFICE = { room: 'office', morning: true, from: 140, to: 262, secs: 7 };
-const day = (n, from, to, rise = -80) => ({ from, to, rise: [rise, 0], secs: 8, card: DAYS[n].when });
-/** The same landing, the same stairs, the same street from its end: places that only the films have. */
-const stairs = (o) => ({ room: 'stairs', from: 200, to: 200, secs: 8, ...o }), landing = (o) => ({ room: 'corridor', from: 150, to: 126, secs: 8, ...o }), avenue = (o) => ({ room: 'avenue', from: 186, to: 214, secs: 8, ...o });
-
-/** Cutscenes: each shot is one camera move through the street ({ from, to, rise, secs, cast }), a look into a room, at a face there ({ room, who, mood }) or at a desk.
- *  near is twice as close, rise moves the camera up or down, card stands large in the picture, text is a subtitle; many shots have neither.
- *  when works as in the cases: the first shot of a morning shows what came of yesterday's verdict and never says whether it was a good one.
- *  fig puts the third into a room ({ pose, x, y, to, k }), always from behind. sfx plays when the shot begins, off says which lamp goes out during it, lamps how many shine, door that the shot waits for a click.
- *  A number is the day it opens, a word is the ending it belongs to. Agencies aren't named here, the pictures show them. The third isn't named before the last case. */
+/** Cutscenes. Every shot is a little film from tools/film (img/films/NAME.webm) and there are no words in them: whatever has to be told must be seen.
+ *  sfx plays when the shot begins, rain is how hard it falls in front of the lens, when works as in the cases: the first shot of a morning shows what came of yesterday's verdict and never says whether it was a good one.
+ *  A number is the day it opens, a word is the ending it belongs to. The third is never seen in the face. */
+const f = (film, secs, o = {}) => ({ film, secs, ...o }), R = { rain: .5 }, N = { night: true }, W = { rain: .8, night: true };
 export const FILMS = {
-  1: [
-    avenue({ from: 200, to: 200, secs: 11, act: 'lighting', fig: { pose: 2, x: 200, y: 168, to: [200, 112], k: [1, .24] } }),
-    { room: 'lamp', from: 210, to: 226, secs: 7, act: 'kindle' },
-    { from: 130, to: 330, rise: [-70, 0], secs: 9, text: t('In this city there are no police, no courts and no mayor.', 'V tomhle městě není policie, soud ani starosta.') },
-    { from: 1840, to: 1780, near: true, secs: 9, cast: 'quarrel', text: t('When two people quarrel, they look for a third one to decide.', 'Když se dva pohádají, najdou si třetího, aby rozhodl.') },
-    { from: 1050, to: 960, near: true, secs: 9, cast: 'silas', text: t('On Third Street it was an old man. He left tonight with one suitcase.', 'Na Třetí ulici to byl jeden starý pán. Dneska večer odešel, s jedním kufrem.') },
-    stairs({ secs: 8, text: t('Thirteen stairs lead up to his door. The key is in the lock.', 'K jeho dveřím vede třináct schodů. Klíč je v zámku.') }),
-    { room: 'office', dim: true, from: 150, to: 210, secs: 8, text: t('The chair is still warm. From tonight it’s yours.', 'Židle je ještě teplá. Od dneška je tvoje.') },
-    { from: 1230, to: 1130, near: true, secs: 7, sfx: 'clink' },
-    { from: 880, to: 1010, rise: [0, -80], secs: 8, card: { en: 'Tertius', cs: 'Tertius' } },
-    { room: 'office', dim: true, near: true, ringing: true, from: 262, to: 278, up: 72, secs: 6 }],
-  2: [
-    { when: 'coatDario', room: 'cafe', near: true, who: 'milo', mood: 'away', from: 186, to: 192, up: 18, secs: 6 },
-    { when: 'coatMilo', room: 'cafe', near: true, who: 'dario', mood: 'away', from: 186, to: 192, up: 18, secs: 6 },
-    { when: 'coatCafe', room: 'cafe', dim: true, from: 230, to: 160, secs: 7, text: t('The coat has stayed on its hook.', 'Kabát zůstal viset na háčku.') },
-    { from: 60, to: 150, near: true, secs: 8, night: true, off: 1, text: t('During the night a lamp went out at the end of the street.', 'V noci zhasla na konci ulice lampa.') },
-    day(2, 330, 520),
-    stairs({ fig: { pose: 0, x: 214, y: 138, k: .55 }, text: t('In the morning somebody is sitting on your stairs. He moves over to let you pass.', 'Ráno sedí na tvých schodech nějaký chlap. Uhne, ať můžeš projít.') }),
-    OFFICE,
-    { from: 1720, to: 1820, near: true, secs: 7, sfx: 'crash', text: t('From the car park, one short tinny sound.', 'Z parkoviště jeden krátký plechový zvuk.') }],
-  3: [
-    { when: 'irisShut', from: 990, to: 930, near: true, dark: true, secs: 7, text: t('There is no light in the café.', 'V kavárně je tma.') },
-    { when: '!irisShut', from: 1860, to: 1790, near: true, secs: 7, text: t('Both cars have gone. The puddle has stayed.', 'Obě auta odjela. Kaluž zůstala.') },
-    { from: 850, to: 880, near: true, night: true, cast: 'mend', secs: 8 },
-    landing({ night: true, secs: 9, act: 'drip', text: t('Water is dripping somewhere in Theo’s house. Nobody knows where from.', 'V domě, kde bydlí Theo, někde kape voda. Nikdo neví odkud.') }),
-    day(3, 1100, 900),
-    OFFICE,
-    { room: 'kitchen', dim: true, from: 150, to: 250, secs: 7, text: t('In flat 4 the cupboards don’t close.', 'V bytě 4 se nezavírají skříňky.') }],
-  4: [
-    { when: 'rufusBroke', from: 900, to: 848, near: true, secs: 7, text: t('They have taken the big plane away. You can hear the rain in the workshop.', 'Odvezli i velkou hoblovku. V dílně je slyšet déšť.') },
-    { when: '!rufusBroke', from: 800, to: 848, near: true, secs: 6 },
-    { room: 'pencils', from: 150, to: 230, secs: 9, sfx: 'pencil', text: t('In the evening all the pencils were blunt. In the morning somebody had sharpened them.', 'Večer byly všechny tužky tupé. Ráno jsou ořezané.') },
-    day(4, 520, 700),
-    OFFICE,
-    { from: 1010, to: 890, near: true, secs: 9, night: true, lit: 14, cast: 'glass', text: t('A week ago somebody walked past the café at night. He was carrying something big.', 'Před týdnem šel v noci kolem kavárny někdo v kabátu. Nesl něco velkého.') },
-    { room: 'closed', dim: true, from: 150, to: 240, secs: 7, text: t('Since that night there has been no television in the café.', 'Od té noci v kavárně chybí televize.') }],
-  5: [
-    { room: 'closed', dim: true, from: 240, to: 170, secs: 6 },
-    { room: 'office', dim: true, near: true, ringing: true, night: true, from: 276, to: 262, up: 72, secs: 9, text: t('At 2:10 the telephone rang. There was nobody in it, only rain.', 'Ve 2:10 zazvonil telefon. Nikdo v něm nebyl, jen pršelo.') },
-    { room: 'booth', from: 230, to: 200, night: true, secs: 9, fig: { pose: 1, x: 208, y: 150, k: .92 }, act: 'call' },
-    day(5, 650, 470),
-    OFFICE,
-    { room: 'studio', dim: true, from: 230, to: 160, secs: 7, text: t('On the second floor somebody hasn’t slept for two nights.', 'Ve druhém patře už někdo dvě noci nespal.') }],
-  6: [
-    { when: 'miloOut', from: 700, to: 662, near: true, rise: [-50, -30], secs: 7, text: t('In Milo’s room the screen has gone dark.', 'V Milově pokoji zhasla obrazovka.') },
-    { when: '!miloOut', room: 'studio', dim: true, from: 200, to: 130, secs: 7, text: t('The page is on. Who is looking at it, nobody can tell.', 'Stránka svítí. Kdo se na ni dívá, to se neví.') },
-    avenue({ night: true, off: 1, secs: 9, text: t('Every night one lamp fewer. Nobody has complained yet.', 'Každou noc o jednu lampu míň. Zatím si nikdo nestěžoval.') }),
-    { from: 700, to: 830, near: true, night: true, secs: 9, cast: 'lone', look: 'third' },
-    day(6, 640, 800),
-    OFFICE,
-    { room: 'ballroom', dim: true, from: 150, to: 250, secs: 8, text: t('In the hotel they are counting the plates. There is always one left over.', 'V hotelu počítají talíře. Pokaždé jim jeden přebývá.') }],
-  7: [
-    { when: 'tablesDone', room: 'ballroom', from: 250, to: 180, secs: 6 },
-    { when: '!tablesDone', from: 790, to: 850, near: true, secs: 6 },
-    { from: 380, to: 470, near: true, night: true, secs: 10, cast: 'greet', text: t('The market opens at five. Everybody says hello to everybody. Nearly everybody.', 'Trh otvírá v pět. Každý tam zdraví každého. Skoro každého.') },
-    stairs({ fig: { pose: 0, x: 188, y: 138, k: .55 }, secs: 8, text: t('He is sitting on the stairs again. He says good morning first.', 'Na schodech zase sedí ten chlap. Pozdraví první.') }),
-    day(7, 200, 400),
-    OFFICE,
-    { room: 'bar', dim: true, from: 160, to: 230, secs: 7, text: t('In the bar one sentence was enough.', 'V baru stačila jedna věta.') }],
-  8: [
-    { when: 'abelAlone', from: 500, to: 400, near: true, secs: 7, cast: 'lone', look: 'abel', text: t('Nobody said good morning to Abel.', 'Abelovi dneska nikdo dobré ráno neřekl.') },
-    { when: '!abelAlone', from: 500, to: 400, near: true, secs: 7, cast: 'lone', look: 'abel', text: t('Somebody said good morning to Abel.', 'Abelovi dneska někdo řekl dobré ráno.') },
-    { room: 'office', dim: true, near: true, up: 0, still: true, night: true, from: 226, to: 236, secs: 9, sfx: 'ticking', text: t('Tonight the clocks went back. At three it was two again.', 'V noci se měnil čas. Ve tři hodiny byly znovu dvě.') },
-    { from: 1030, to: 1012, near: true, night: true, secs: 8, cast: 'waits', card: t('2:10', '2:10') },
-    { from: 1030, to: 1012, near: true, night: true, secs: 8, card: t('2:10', '2:10'), sfx: 'low', text: t('The second time nobody was standing there.', 'Podruhé už tam nikdo nestál.') },
-    day(8, 1240, 1400),
-    { from: 1370, to: 1630, secs: 9, text: t('Two courts in one street. The lights are on in both.', 'Dva soudy v jedné ulici. V obou se svítí.') }],
-  9: [
-    { when: 'courtLibra', from: 1500, to: 1570, near: true, secs: 6 }, { when: '!courtLibra', from: 1560, to: 1640, near: true, secs: 6 },
-    avenue({ night: true, off: 1, secs: 9, text: t('Half the street is dark. People walk faster.', 'Půlka ulice je potmě. Lidé přidali do kroku.') }),
-    stairs({ secs: 8, text: t('Nobody is sitting on the stairs today.', 'Na schodech dneska nikdo nesedí.') }),
-    day(9, 420, 230),
-    { from: 260, to: 90, secs: 9, cast: 'leash', near: true, text: t('On Saturday Abel went to the river with a dog. He came back alone.', 'V sobotu šel Abel k řece se psem. Vrátil se sám.') },
-    { room: 'cabin', dim: true, from: 240, to: 160, secs: 7, text: t('Behind the sawmill there are no lamps at all.', 'Za pilou nejsou lampy vůbec.') }],
-  10: [
-    { when: 'otisCame', from: 260, to: 360, near: true, secs: 7, cast: 'lone', look: 'otis' },
-    { when: '!otisCame', from: 190, to: 100, near: true, secs: 7 },
-    landing({ night: true, secs: 9, act: 'papers', text: t('Outside flat 3 there are newspapers from three days.', 'Před bytem 3 leží noviny za tři dny.') }),
-    day(10, 760, 580),
-    OFFICE,
-    { room: 'cell', dim: true, from: 160, to: 250, secs: 8, text: t('In the depot one bulb shines on the whole corridor.', 'V depu svítí na celou chodbu jedna žárovka.') }],
-  11: [
-    { when: 'darioLocked', room: 'cell', near: true, dim: true, who: 'dario', mood: 'away', from: 186, to: 192, up: 18, secs: 6 },
-    { when: '!darioLocked', from: 620, to: 540, near: true, secs: 6 },
-    avenue({ night: true, off: 1, secs: 9, act: 'wind', sfx: 'wind' }),
-    stairs({ secs: 9, act: 'wet', text: t('There is a wet patch on the third stair. Nobody has been sitting there.', 'Na třetím schodu je mokré místo. Nikdo tam přitom neseděl.') }),
-    day(11, 860, 1000),
-    OFFICE,
-    { room: 'yard', dim: true, from: 160, to: 250, secs: 7, sfx: 'wind', text: t('The wind has been trying the branches since midnight.', 'Vítr od půlnoci zkouší větve.') }],
-  12: [
-    { when: 'treeCut', from: 1010, to: 930, near: true, secs: 7, cast: 'sawdust', text: t('In the evening there was sawdust blowing down Third Street.', 'Večer po Třetí ulici poletovaly piliny.') },
-    { when: '!treeCut', room: 'yard', dim: true, near: true, from: 110, to: 90, up: 6, secs: 6 },
-    { from: 1500, to: 1310, near: true, secs: 8, night: true, cast: 'vans', sfx: 'van', text: t('Three in the morning.', 'Tři ráno.') },
-    { from: 930, to: 860, near: true, secs: 8, night: true, cast: 'torches', dark: true, text: t('They have an address on a piece of paper.', 'Na kousku papíru mají adresu.') },
-    landing({ night: true, secs: 9, act: 'broken', sfx: 'door', text: t('First they opened flat 3. It was empty.', 'Napřed otevřeli byt 3. Byl prázdný.') }),
-    day(12, 1000, 820),
-    landing({ from: 120, to: 110, secs: 8, act: 'open', text: t('By the evening nobody had closed that door.', 'Do večera ty dveře nikdo nezavřel.') })],
-  13: [
-    { when: 'boycott', from: 1530, to: 1460, near: true, secs: 7, text: t('Tonight it’s quiet under the red sign.', 'Pod červenou cedulí je dneska ticho.') },
-    { when: '!boycott', from: 1440, to: 1500, near: true, secs: 7, text: t('Under the red sign they work long hours tonight.', 'Pod červenou cedulí se dneska pracuje dlouho.') },
-    avenue({ night: true, off: 1, secs: 10, text: t('You can recognise people only by their voice now.', 'Lidi už se dají poznat jen po hlase.') }),
-    { room: 'booth', from: 170, to: 200, night: true, secs: 8, act: 'left' },
-    day(13, 1720, 1560),
-    OFFICE,
-    { room: 'vault', dim: true, from: 150, to: 240, secs: 8, text: t('Candor has a drawer for everybody. One has no name on it.', 'V Candoru má každý svůj šuplík. Na jednom chybí jméno.') }],
-  14: [
-    { when: 'candorShut', from: 1720, to: 1640, near: true, secs: 8, cast: 'papers', text: t('They are carrying the drawers out of Candor.', 'Z Candoru odnášejí šuplíky.') },
-    { when: '!candorShut', room: 'vault', dim: true, from: 240, to: 150, secs: 7, text: t('The drawers at Candor are closed. Most of them.', 'Šuplíky v Candoru jsou zavřené. Většina.') },
-    { from: 760, to: 1012, near: true, night: true, secs: 11, off: 1, text: t('The last lamp on the street stands under your window.', 'Poslední lampa v ulici stojí pod tvým oknem.') },
-    day(14, 1500, 1320),
-    { from: 1060, to: 1290, near: true, secs: 10, cast: 'stickers', text: t('On some of the doors a small red tower has appeared.', 'Na některých dveřích se objevila malá červená věž.') },
-    { from: 900, to: 985, near: true, secs: 8, cast: 'stairs', text: t('Today there is a queue on your stairs.', 'Dneska je na tvých schodech fronta.') }],
-  15: [
-    { from: 1034, to: 1010, near: true, night: true, secs: 9, off: 1, sfx: 'low', text: t('During the night that one went out as well.', 'V noci zhasla i ta.') },
-    avenue({ from: 200, to: 200, night: true, secs: 9 }),
-    { rise: [-80, 0], from: 700, to: 900, secs: 9, card: DAYS[15].when },
-    { room: 'office', dim: true, from: 262, to: 200, secs: 8, text: t('The telephone hasn’t rung.', 'Telefon nezazvonil.') },
-    stairs({ secs: 9, act: 'climb', sfx: 'up', text: t('Somebody is coming up. He once left this way with a suitcase.', 'Po schodech někdo jde. Jednou tudy odcházel s kufrem.') }),
-    { room: 'office', near: true, dim: true, who: 'ada', mood: 'nervous', from: 186, to: 192, up: 18, secs: 8, text: t('Ada from upstairs has brought a case.', 'Ada shora přinesla případ.') },
-    landing({ from: 120, to: 104, near: true, up: 20, secs: 8, act: 'lit', text: t('Flat 3.', 'Byt 3.') })],
+  1: [f('lamplighter', 9, { ...W, sfx: 'clink' }), f('lampsrow', 10, W), f('crash', 8, { ...R, sfx: 'crash' }), f('standoff', 8, { ...R, sfx: 'van' }), f('judge', 9), f('leaving', 10, { ...R, sfx: 'steps' }), f('ringing', 8, { ringing: true })],
+  2: [f('coat_dario', 7, { when: 'coatDario' }), f('coat_milo', 7, { when: 'coatMilo' }), f('coat_cafe', 7, { when: 'coatCafe' }), f('lampout2', 8, W), f('sitting', 9, { sfx: 'steps' }), f('bump', 8, { ...R, sfx: 'crash', late: 3 })],
+  3: [f('cafe_shut', 7, { ...R, when: 'irisShut' }), f('bay_empty', 7, { ...R, when: '!irisShut' }), f('mending', 9, { ...W, sfx: 'clink' }), f('dripping', 9, { drip: true, sfx: 'knock' }), f('crooked', 8, { sfx: 'creak' })],
+  4: [f('workshop_empty', 8, { ...R, when: 'rufusBroke' }), f('workshop_plane', 7, { when: '!rufusBroke' }), f('pencils', 8, { sfx: 'pencil' }), f('disc', 10, { ...W, sfx: 'steps' }), f('theft', 10, { ...N, sfx: 'glass', late: 1.4 }), f('morning_after', 7)],
+  5: [f('empty_chair', 7), f('calling', 9, W), f('nightring', 8, { ...N, ringing: true }), f('milo_night', 8, N)],
+  6: [f('studio_dark', 7, { when: 'miloOut' }), f('web_works', 7, { when: '!miloOut' }), f('lampout6', 8, W), f('rent', 10, { sfx: 'coin', late: 1.6 }), f('tables_half', 8)],
+  7: [f('tables_full', 6, { when: 'tablesDone' }), f('tables_street', 6, { ...R, when: '!tablesDone' }), f('greetings', 10, { ...R, night: true }), f('stepover', 9, { sfx: 'steps' }), f('punch', 8, { ...W, sfx: 'crash', late: 3.4 })],
+  8: [f('abel_alone', 8, { when: 'abelAlone' }), f('abel_greeted', 8, { when: '!abelAlone' }), f('clockback', 9, { ...N, sfx: 'ticking' }), f('twice', 10, { ...W, sfx: 'low', late: 4.6 }), f('twocourts', 8, R)],
+  9: [f('court_libra', 6, { ...R, when: 'courtLibra' }), f('court_candor', 6, { ...R, when: '!courtLibra' }), f('lampout9', 8, W), f('stairs_empty', 7), f('leash', 10, { sfx: 'steps' })],
+  10: [f('otis_came', 7, { when: 'otisCame' }), f('otis_away', 6, { when: '!otisCame' }), f('papers3', 8, { ...N, sfx: 'paper', late: 3.3 }), f('neglected', 8), f('nohandle', 9, { sfx: 'door' })],
+  11: [f('dario_locked', 6, { when: 'darioLocked' }), f('dario_free', 6, { when: '!darioLocked' }), f('windy', 8, { ...N, sfx: 'wind' }), f('wetstep', 8, { drip: true }), f('branch', 9, { sfx: 'wind' })],
+  12: [f('stump', 7, { when: 'treeCut' }), f('tree_stands', 7, { when: '!treeCut', sfx: 'wind' }), f('vans3', 8, { ...W, sfx: 'van' }), f('wrongdoor', 10, { ...N, sfx: 'door', late: 5.3 }), f('glimpse', 8, N)],
+  13: [f('iron_dark', 7, { ...R, when: 'boycott' }), f('iron_lit', 7, { ...R, when: '!boycott' }), f('avenuedark', 8, { ...N, sfx: 'steps' }), f('dangling', 9, W), f('nameless', 9, { sfx: 'drawer', late: 5.4 })],
+  14: [f('candor_shut', 8, { when: 'candorShut' }), f('candor_open', 7, { when: '!candorShut', sfx: 'drawer' }), f('lastlamp', 10, W), f('stickers', 9, R), f('queue', 9)],
+  15: [f('blackout', 9, { ...N, sfx: 'low', late: 3 }), f('searching', 9, { ...N, sfx: 'steps' }), f('return_silas', 9, { sfx: 'up' }), f('ada_desk', 8), f('threechairs', 10)],
   // an ending is put together from three shots: the agencies, the street, the arbiter
-  tax: { from: 1400, to: 1500, secs: 8, cast: 'tax' }, boycott: { from: 1470, to: 1290, secs: 9, cast: 'boycott' }, bell: { from: 1060, to: 1000, secs: 8, cast: 'bell' }, libra: { from: 1660, to: 1580, secs: 8, cast: 'libra' }, paid: { from: 1420, to: 1360, secs: 8, cast: 'paid' }, same: { from: 1290, to: 1400, secs: 9, cast: 'same' },
-  tables: { from: 1030, to: 960, secs: 8, cast: 'tables', light: true }, law: { from: 300, to: 380, secs: 8, cast: 'law', light: true }, names: { from: 480, to: 560, secs: 8, cast: 'names', light: true }, gone: { from: 760, to: 840, secs: 8, cast: 'gone' }, quarrel: { from: 1880, to: 1820, secs: 8, cast: 'quarrel', light: true },
-  sought: [{ from: 760, to: 960, secs: 9, cast: 'queue', text: t('The queue starts at the bottom step.', 'Fronta začíná na spodním schodu.') }],
-  house: [{ from: 1080, to: 980, secs: 9, cast: 'boxes', text: t('It is Monday. The boxes are here.', 'Je pondělí. Přijely krabice.') }],
-  broke: [{ from: 880, to: 975, secs: 9, cast: 'suitcase', text: t('Friday.', 'Pátek.') }],
-  empty: [{ from: 1060, to: 980, secs: 9, cast: 'nobody', text: t('The light upstairs is on.', 'Nahoře se svítí.') }],
-  divided: [{ from: 900, to: 985, secs: 9, cast: 'halves', text: t('They let you pass.', 'Nechají tě projít prostředkem.') }],
-  away: [{ from: 880, to: 975, secs: 11, cast: 'locked', text: t('Somebody tries the door.', 'Někdo bere za kliku.') }],
+  tax: f('y_tax', 8), boycott: f('y_boycott', 8), bell: f('y_bell', 8, { sfx: 'knock' }), libra: f('y_libra', 8), paid: f('y_paid', 8, { sfx: 'paper', late: 2.6 }), same: f('y_same', 8),
+  talk: f('y_talk', 8), tables: f('y_tables', 8), law: f('y_law', 8), names: f('y_names', 8), gone: f('y_gone', 8, { sfx: 'wind' }), quarrel: f('y_quarrel', 8),
+  lamp: f('a_lamp', 8), open: f('a_open', 8), sought: f('a_sought', 8), house: f('a_house', 8), broke: f('a_broke', 8), empty: f('a_empty', 8), divided: f('a_divided', 8), away: f('a_away', 9, { sfx: 'knock' }),
 };
-/** The last film, longer than all the others. First the pictures from before, now with him in the middle. */
+/** The last film, longer than all the others. First the pictures from before: put next to each other they are all about the same person. */
 export const LAST = {
-  before: [
-    stairs({ night: true, secs: 9, spot: true, fig: { pose: 0, x: 200, y: 138, k: .55 }, text: t(`Day 2. The man on your stairs was ${THIRD}.`, `Den 2. Ten chlap na tvých schodech byl ${THIRD}.`) }),
-    { from: 1010, to: 890, near: true, night: true, lit: 14, secs: 8, spot: true, cast: 'glass', text: t('Day 4. He wasn’t carrying a television. It was glass for a lamp.', 'Den 4. Nenesl televizi. Bylo to sklo do lampy.') },
-    { room: 'booth', from: 214, to: 200, night: true, secs: 8, act: 'call', fig: { pose: 1, x: 208, y: 150, k: .92 }, text: t('Day 5. He rang you. He didn’t dare to speak.', 'Den 5. Volal ti. Netroufl si promluvit.') },
-    { from: 380, to: 470, near: true, night: true, lit: 9, secs: 8, spot: true, cast: 'greet', text: t('Day 7. He carried crates for others. Nobody said hello.', 'Den 7. Nosil cizí bedny. Nikdo ho nepozdravil.') },
-    { from: 850, to: 880, near: true, night: true, lit: 13, secs: 8, spot: true, cast: 'mend', text: t('Day 8. He had seen who broke the window. Nobody asked him.', 'Den 8. Viděl, kdo rozbil výlohu. Nikdo se ho nezeptal.') },
-    stairs({ night: true, secs: 11, sfx: 'low', text: t('He came to you every morning. His turn never came.', 'Chodil za tebou každé ráno. Nikdy na něj nepřišla řada.') }),
-    avenue({ from: 200, to: 200, night: true, secs: 12, act: 'candles', text: t('That night people put candles in their windows, one after another.', 'Ten večer dávali lidé do oken svíčky, jeden po druhém.') })],
-  lamps: [
-    { when: 'lampsStreet', act: 'all', text: t('The street pays for its lamps. There is a list of who climbs up the ladder and when.', 'Lampy si platí ulice. Visí tam rozpis, kdo kdy leze na žebřík.') },
-    { when: 'lampsFew', act: 'some', text: t('The street pays for its lamps. There was enough for five.', 'Lampy si platí ulice. Vybralo se na pět.') },
-    { when: 'lampsIron', act: 'iron', text: t('The lamps shine for those who have paid.', 'Lampy svítí těm, kdo zaplatili.') },
-    { when: 'lampsOwn', act: 'own', text: t('Everybody lights the place in front of their own door. In between it is dark.', 'Každý si svítí před svými dveřmi. Mezi nimi je tma.') },
-    { when: 'thirdRefused', act: 'none', text: t('The lamps have been dark for a year. People have got used to it.', 'Lampy už rok nesvítí. Lidé si zvykli.') }].map((o) => avenue({ night: true, secs: 9, ...o })),
-  flat: [
-    { when: 'flatWaits', text: t('Flat 3 is still empty. The key is under the mat.', 'Byt 3 je pořád prázdný. Klíč je pod rohožkou.') },
-    { when: 'flatLet', text: t('Somebody new lives in flat 3. He asked who used to live there. Nobody knew.', 'V bytě 3 bydlí někdo nový. Ptal se, kdo tam byl před ním. Nikdo nevěděl.') },
-    { when: 'thirdRefused', text: t('The door of flat 3 has been nailed shut.', 'Dveře bytu 3 jsou zatlučené prkny.'), act: 'nailed' }].map((o) => landing({ secs: 9, act: 'shut', ...o })),
-  after: [
-    { room: 'office', night: true, near: true, still: true, up: 0, from: 226, to: 236, secs: 8, sfx: 'ticking', card: t('2 November, 2:10', '2. listopadu, 2:10') },
-    { from: 1040, to: 1010, near: true, night: true, secs: 10, act: 'on', text: t('The lamp under your window comes on.', 'Pod tvým oknem se rozsvítí lampa.') },
-    { room: 'lamp', night: true, from: 226, to: 212, secs: 8, act: 'burn', text: t('There is nobody on the ladder.', 'Na žebříku nikdo nestojí.') },
-    stairs({ night: true, secs: 11, act: 'dark', sfx: 'thirteen', text: t('Thirteen steps on the stairs.', 'Třináct kroků na schodech.') }),
-    { room: 'office', dim: true, door: true, from: 60, to: 40, secs: 7, sfx: 'fourteenth', text: t('And a fourteenth.', 'A čtrnáctý.') }],
+  before: [f('sitting', 9), f('disc', 10, W), f('mending', 9, W), f('calling', 9, W), f('greetings', 10, R), f('stepover', 9), f('twice', 10, { ...W, sfx: 'low', late: 4.6 }), f('wreath', 8), f('candles', 12, N), f('oneyear', 10)],
+  lamps: [f('lamps_you', 8, { ...N, when: 'lampsYou' }), f('lamps_street', 8, { ...N, when: 'lampsStreet' }), f('lamps_few', 8, { ...N, when: 'lampsFew' }), f('lamps_iron', 8, { ...N, when: 'lampsIron' }), f('lamps_own', 8, { ...N, when: 'lampsOwn' }), f('lamps_none', 8, { ...N, when: 'thirdRefused' })],
+  flat: [f('flat_waits', 7, { when: 'flatWaits' }), f('flat_let', 7, { when: 'flatLet' }), f('flat_nailed', 7, { when: 'thirdRefused' })],
+  after: [f('l_clock', 8, { ...N, sfx: 'ticking' }), f('l_on', 10, { ...N, sfx: 'clink', late: 4.2 }), f('l_ladder', 8, N), f('l_stairs', 12, { ...N, sfx: 'thirteen' }), f('l_door', 8, { ...N, door: true, sfx: 'fourteenth' })],
 };
-/** What stands before the three shots of an ending and after them. */
-export const YEARS = { rise: [-80, 0], from: 380, to: 620, secs: 8, light: true, card: t('A year later', 'O rok později') };
-export const THEEND = { black: true, from: 941, to: 941, secs: 5, card: { en: 'Tertius', cs: 'Tertius' } };
-export const LATER = {
-  tax: t('On the first of the month they go from door to door.', 'Prvního se chodí od dveří ke dveřím.'), boycott: t('The sign over Ironhold doesn’t shine.', 'Cedule nad Ironholdem nesvítí.'), bell: t('Somebody rings and waits.', 'Někdo zazvoní a čeká.'),
-  libra: t('At Libra it is warm.', 'U Libry je teplo.'), paid: t('Two men bring an envelope and ask for a receipt.', 'Dva muži nesou obálku a chtějí potvrzení.'), same: t('They stand opposite each other with their lights off.', 'Stojí naproti sobě a mají zhasnuto.'),
-  tables: t('Third Street has moved its chairs outside.', 'Třetí ulice si vynesla židle ven.'), law: t('Children play at being the arbiter.', 'Děti si hrají na rozhodce.'), names: t('There is always somebody reading by the depot.', 'U depa si pořád někdo čte.'), gone: t('Some lights nobody turns on.', 'Některá světla už nikdo nerozsvítí.'), quarrel: t('At the car park they are at it again.', 'Na parkovišti už zase.'),
-};
+/** What became of his lamps and of his flat, for the last letter. */
+export const LAMPS = [
+  ['lampsYou', t('Fourteen lamps shine. You know which of them needs a tap from below.', 'Svítí čtrnáct lamp. Víš, na kterou se musí zespodu klepnout.')],
+  ['lampsStreet', t('The street pays for its lamps. There is a list of who climbs up the ladder and when.', 'Lampy si platí ulice. Visí tam rozpis, kdo kdy leze na žebřík.')], ['lampsFew', t('The street pays for its lamps. There was enough for five.', 'Lampy si platí ulice. Vybralo se na pět.')], ['lampsIron', t('The lamps shine for those who have paid.', 'Lampy svítí těm, kdo zaplatili.')],
+  ['lampsOwn', t('Everybody lights the place in front of their own door. In between it is dark.', 'Každý si svítí před svými dveřmi. Mezi nimi je tma.')], ['thirdRefused', t('The lamps have been dark for a year. People have got used to it.', 'Lampy už rok nesvítí. Lidé si zvykli.')]];
+export const FLATS = [
+  ['flatWaits', t('Flat 3 is still empty. The key is under the mat.', 'Byt 3 je pořád prázdný. Klíč je pod rohožkou.')], ['flatLet', t('Somebody new lives in flat 3. They asked who used to live there. Nobody knew.', 'V bytě 3 bydlí někdo nový. Chtěl vědět, kdo tam byl před ním. Nikdo nevěděl.')], ['thirdRefused', t('The door of flat 3 has been nailed shut.', 'Dveře bytu 3 jsou zatlučené prkny.')]];
+/** The end of the end: the name of the game, and somebody blows the candle out. */
+export const THEEND = { logo: true, secs: 7 };
 /** What the city adds to its billboards, as numbers of pictures in img/boards.png: by flag, by day. Nobody ever points at them. */
 export const ADS = [['rufusBroke', 8], ['hammer', 9], ['darioListed', 12], ['ruleSigned', 11], ['racket', 2], ['theoOut', 8], ['irisWeb', 14], ['darioGone', 6], ['treeCut', 10], ['otisListed', 12]];
 export const MARQUEE = { 1: 'RAIN AGAIN', 2: 'THE LINE', 3: 'WARPED', 4: 'THE EMPTY CHAIR', 5: 'PAID AHEAD', 6: 'FIFTY CHAIRS', 7: 'COLD HANDS', 8: 'TWO TWICE', 9: 'THE FENCE', 10: 'NO HANDLE', 11: 'THE BRANCH', 12: 'WRONG FLOOR', 13: 'NO NAME', 14: 'NOTHING HAPPENS', 15: 'THE THIRD' };

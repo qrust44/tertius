@@ -173,13 +173,34 @@ def e_same(p):
         q=P(p,x,0,.05,.10*s);u=q[...,0]*s;b=box(q,(-.12*s,.46,0),(.42,.34,.30),.05);cb=box(q,(.36*s,.36,0),(.20,.24,.28),.06);w=np.minimum.reduce([cap(q,(a,.13,c-.03),(a,.13,c+.03),.13,.13) for a in(-.35,.35) for c in(-.3,.3)])
         o+=[(b,np.where(np.abs(q[...,1]-.42)<.07,1.1,.85),np.where(np.abs(q[...,1]-.42)<.07,0,z)),(cb,np.where((q[...,1]>.40)&(q[...,1]<.55),.05,.75),z),(w,.05,0)]
     return o
+def e_lamp(p):
+    """A street lamp and a ladder that leans on it."""
+    o=[(cyl(p,(.25,.95,0),.045,.95,.01),.75,0),(cyl(p,(.25,.05,0),.22,.06,.02),.6,0),(box(p,(.25,2.02,0),(.17,.17,.17),.05),1.3,0),(box(p,(.25,2.24,0),(.24,.05,.24),.03),.5,0)]
+    for z in(-.16,.16):o.append((cap(p,(-.95,.02,z),(.12,1.72,z),.035,.035),.95,0))
+    for i in range(6):u=(i+.7)/6.6;x,y=-.95+1.07*u,.02+1.70*u;o.append((cap(p,(x,y,-.16),(x,y,.16),.03,.03),.95,0))
+    return o
+def e_open(p):
+    """A door ajar with light behind it, and a chair nobody sits on."""
+    d=turn(P(p,-.85,0,-.1,0),.95);o=[(box(p,(-.3,1.0,-.22),(.62,1.0,.02),.01),1.35,0)]
+    for x in(-.9,.3):o.append((box(p,(x,1.02,-.16),(.06,1.04,.08),.01),.45,0))
+    o+=[(box(p,(-.3,2.05,-.16),(.66,.06,.08),.01),.45,0),(box(d,(.52,.98,0),(.52,.96,.035),.01),.62,0),(ell(d,(.92,.95,.07),(.06,.06,.06)),1.2,0)]
+    for x,z in((.62,.35),(1.08,.35),(.62,.75),(1.08,.75)):o.append((cyl(p,(x,.24,z),.035,.24,.01),.8,0))
+    o+=[(box(p,(.85,.50,.55),(.29,.035,.26),.01),1.,0),(box(p,(.85,.98,.33),(.27,.12,.03),.02),.9,0)]
+    for x in(.62,1.08):o.append((cyl(p,(x,.75,.33),.032,.28,.01),.8,0))
+    return o
+def e_talk(p):
+    """Two cups on a doorstep."""
+    o=[(box(p,(0,.12,.35),(1.25,.12,.42),.02),.62,0),(box(p,(0,.36,-.15),(1.05,.12,.42),.02),.80,0)]
+    for x,z,h in((-.45,-.02,-1),(.42,.05,1)):o+=[(cyl(p,(x,.64,z),.20,.16,.03),1.15,0),(cyl(p,(x,.79,z),.15,.02,.0),.15,2),(torus(turn(P(p,x+h*.22,.64,z,0)[...,[0,2,1]],0),(0,0,0),.11,.035),1.1,0)]
+    return o
 from things import toycar,phone as phone_
 W3,H3=52,42
 ENDS=[(e_sought,26,34,17,.30),(e_house,26,35,20,.30),(e_broke,26,32,20,.32),(e_empty,28,28,22,.50),(e_divided,26,32,19,.25),(e_away,26,37,17,.18),
       (e_tables,26,37,16,.26),(e_law,24,35,18,.16),(e_names,26,35,18,.12),(e_gone,26,37,18,.14),(e_quarrel,26,26,18,.45),
-      (e_tax,25,35,21,.36),(e_boycott,26,36,18,.10),(e_bell,26,31,20,.32),(e_libra,26,37,17,.14),(e_paid,26,24,22,.50),(e_same,26,29,18,.26)]
+      (e_tax,25,35,21,.36),(e_boycott,26,36,18,.10),(e_bell,26,31,20,.32),(e_libra,26,37,17,.14),(e_paid,26,24,22,.50),(e_same,26,29,18,.26),
+      (e_lamp,30,38,16,.16),(e_open,25,37,16,.16),(e_talk,26,30,20,.42)]
 def ends():
-    """Seventeen pictures side by side, their outlines underneath."""
+    """Twenty pictures side by side, their outlines underneath."""
     o=Image.new("RGBA",(W3*len(ENDS),H3*2),(0,0,0,0))
     for i,(f,cx,cy,sc,pi) in enumerate(ENDS):
         a=np.array(shoot(f,W3,H3,cx,cy,sc,pi,light=(-3.0,3.2,2.4),shadow=False));m=a[...,3]>0;q=np.pad(m,1);inn=q[:-2,1:-1]&q[2:,1:-1]&q[1:-1,:-2]&q[1:-1,2:];b=np.zeros_like(a);b[m]=(29,29,34,255);b[m&~inn]=(96,94,91,255)

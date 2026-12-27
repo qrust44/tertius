@@ -1,11 +1,12 @@
 import cases from './cases/index.js';
 import WHO from './people.js';
-import { CALLER, DAYS, TIPS, COMMON, ENDINGS, STREETS, POWERS, LATER, MORNING, ROUTINE, FATES, PLACES, SENDERS, FILMS, LAST, YEARS, THEEND, ADS, MARQUEE, WATCH } from './story.js';
-import { HEADS, SMALL, AIR, QUOTED } from './paper.js';
+import { CALLER, DAYS, TIPS, COMMON, ENDINGS, STREETS, POWERS, MORNING, ROUTINE, FATES, PLACES, SENDERS, FILMS, LAST, LAMPS, FLATS, THEEND, ADS, MARQUEE, WATCH, DAILY } from './story.js';
+import { HEADS, SMALL, AIR } from './paper.js';
 import { TRIFLES, ADDS, TALKS, RETURNED, STRAY } from './visits.js';
 import * as R from './rules.js';
 import { T, VERSION } from './ui.js';
 import * as scene from './scene.js';
+import * as movie from './film.js';
 import { sfx, wake, weather, around, toggle, mood, off, tune, station, STATIONS } from './sound.js';
 import { ADDRESSES, COFFEE, LIBERA } from './support.js';
 
@@ -13,7 +14,7 @@ const $ = (s, e = document) => e.querySelector(s), KEY = 'tertius.save', LANG = 
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode: play without saving */ } } };
 let lang = ['en', 'cs'].includes(store.get(LANG)) ? store.get(LANG) : ((navigator.languages || [navigator.language])[0] || '').toLowerCase().startsWith('cs') ? 'cs' : 'en';
 let s = load(), title = true, pick = null, note = '', draft = {}, lastView = '';
-let stage = 'day', arr = 0, seat = '', butt = false, mail = 0, call = 0, looking = false, trace = '', talkAt = 0, just = '', busy = false, binder = false, page = 0, what = null;   // where we are inside a scene; not saved
+let stage = 'day', arr = 0, seat = '', butt = false, mail = 0, call = 0, again = false, looking = false, trace = '', talkAt = 0, just = '', busy = false, binder = false, page = 0, reading = 0, what = null;   // where we are inside a scene; not saved
 let cs = cases[Math.min(s?.n ?? 0, cases.length - 1)], day = DAYS[cs.day];
 
 function load() { try { const x = JSON.parse(store.get(KEY)); return R.valid(x, cases) ? { seen: {}, notes: {}, back: null, ...x } : null; } catch { return null; } }
@@ -22,7 +23,9 @@ const SIGN = { Ironhold: 'M1 1h1v2h2V1h1v2h2V1h1v7H6V6H3v2H1z', Sureguard: 'M4 0
 const sign = (a) => `<svg viewBox="0 0 9 9" aria-hidden="true"><path fill-rule="evenodd" d="${SIGN[a]}"/></svg>`;
 /** An agency is never just a word in a sentence: it gets its colour and sign. */
 const signs = (x) => x.replace(/(Ironhold|Sureguard|Pennywatch)(em|u|a|e|i)?(’s)?/g, (w, a) => `<span class="ag ${a}">${sign(a)}${w}</span>`);
-const c = (o, v) => signs(fill(typeof o === 'string' ? o : o[lang], v).replace(/(\d) (?=\d{3})/g, '$1\u00a0'));
+/** {words} is the one sentence the player added to the first verdict. Typed by hand, so always through esc(). */
+const mine = () => esc(s?.log[0]?.verdict?.words || '').replace(/[[{]/g, (m) => `&#${m.charCodeAt()};`);
+const c = (o, v) => signs(fill(typeof o === 'string' ? o : o[lang], { words: mine(), ...v }).replace(/(\d) (?=\d{3})/g, '$1\u00a0'));
 const plain = (o) => (typeof o === 'string' ? o : o[lang]);
 const fill = (x, v = {}) => x.replace(/\{(\w+)\}/g, (_, k) => (typeof v[k] === 'number' ? num(v[k]) : v[k]));
 const num = (n) => n.toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-GB').replace(/\s/g, '\u00a0');
@@ -33,14 +36,14 @@ const marks = (x) => x.replace(/\[\[(\w+)\|(.+?)\]\]/g, (_, id, w) => {
 });
 const esc = (x) => x.replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]);
 const quote = (x) => (lang === 'cs' ? `„${x}“` : `“${x}”`);
-/** A sentence in the player's own words, wherever it comes back. Typed by hand, so always through esc(). */
-const own = (l, cls = 'own') => (l?.verdict?.words ? `<span class="${cls}">${quote(esc(l.verdict.words))}</span>` : '');
 /** Whose side somebody is on, always the same chip next to the name. */
 const chip = (who) => (WHO[who].agency ? signs(WHO[who].agency) : `<span class="ag none">${t('noAgency')}</span>`);
 const photo = (who, size = 1, mood = 'calm') => `<span class="photo p${size}" style="background-image:url(img/${who}-${mood}.png)" aria-hidden="true"></span>`;
 const person = (who, more = '') => `<span class="person">${photo(who)}<span><b>${WHO[who].name}</b> ${chip(who)}${more}</span></span>`;
 /** Money is something in the hand: notes and coins, shown only when it moves. */
-const cash = (n) => { const o = []; let left = Math.max(0, n), x = 0, x0 = 1; for (const [v, cls] of [[1000, 'n'], [500, 'h'], [100, 'c']]) while (left >= v && o.length < 14) { left -= v; o.push(cls === 'c' ? `<g transform="translate(${x} 5)"><path d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z" fill="#605e5b"/><path d="M2 1h4v1h1v4H6v1H2V6H1V2h1z" fill="#c9c2b2"/><path d="M4 2h1v4H4z" fill="#605e5b"/></g>` : `<g transform="translate(${x} ${cls === 'n' ? 0 : 2})"><path d="M0 0h22v12H0z" fill="#26262b"/><path d="M1 1h20v10H1z" fill="${cls === 'n' ? '#d9d0bb' : '#a9a294'}"/><path d="M9 3h4v1h1v4h-1v1H9V8H8V4h1zM3 3h2v2H3zM17 7h2v2h-2z" fill="#605e5b"/></g>`); x += cls === 'c' ? 6 : 8; if (o.length) x0 = x + (cls === 'c' ? 3 : 14); } return `<svg class="cash" viewBox="0 0 ${x0} 14" width="${x0 * 3}" height="42" aria-hidden="true">${o.join('')}</svg>`; };
+const COIN = '<path d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z" fill="#605e5b"/><path d="M2 1h4v1h1v4H6v1H2V6H1V2h1z" fill="#d9d0bb"/><path d="M4 2h2v1H5v2h1v1H4V5H3V3h1z" fill="#26262b"/>';   // a nokt: a round coin with a crescent on it
+const cash = (n) => { const o = []; let left = Math.max(0, n), x = 0, x0 = 1; for (const [v, cls] of [[1000, 'n'], [500, 'h'], [100, 'c']]) while (left >= v && o.length < 14) { left -= v; o.push(cls === 'c' ? `<g transform="translate(${x} 5)">${COIN}</g>` : `<g transform="translate(${x} ${cls === 'n' ? 0 : 2})"><path d="M0 0h22v12H0z" fill="#26262b"/><path d="M1 1h20v10H1z" fill="${cls === 'n' ? '#d9d0bb' : '#a9a294'}"/><path d="M10 3h3v1h-1v4h1v1h-3V8H9V4h1zM3 3h2v2H3zM17 7h2v2h-2z" fill="#605e5b"/></g>`); x += cls === 'c' ? 6 : 8; if (o.length) x0 = x + (cls === 'c' ? 3 : 14); } return `<svg class="cash" viewBox="0 0 ${x0} 14" width="${x0 * 3}" height="42" aria-hidden="true">${o.join('')}</svg>`; };
+function note4coat() { document.querySelector('.toast')?.remove(); $('.onair')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.innerHTML = `<i class="folded" aria-hidden="true"></i><span><b>${t('press')}</b><br>${t('blankFront')}</span>`; document.body.append(e); setTimeout(() => e.remove(), 6000); }
 function toast(from, to) { document.querySelector('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); $('.onair')?.remove(); e.innerHTML = `${cash(to)}<span><s>${num(from)}</s> <b>${num(to)}</b> ${t('marks')}</span>`; document.body.append(e); setTimeout(() => e.remove(), 3200); }
 /** Notes left by Silas: each one lies there through the case in which it was first needed. */
 const tip = (k) => { if (!s) return ''; s.seen[k] ??= s.n; return s.seen[k] === s.n ? hint(t('tip'), c(TIPS[k])) : ''; };
@@ -48,7 +51,7 @@ const hint = (name, text) => `<aside class="tip"><b>${name}</b><p>${text}</p></a
 
 const RAIN = { rain: .85, fog: .2, clear: 0, storm: 1 };
 /** How many of the fourteen lamps still burn. One goes out every night. */
-const lit = () => (s?.phase !== 'end' ? 15 - cs.day : s.flags.lampsStreet ? 14 : s.flags.lampsFew || s.flags.lampsIron ? 5 : 0), GREY = ['mend', 'glass', 'greet', 'waits'];
+const lit = () => (s?.phase !== 'end' ? 15 - cs.day : s.flags.lampsStreet || s.flags.lampsYou ? 14 : s.flags.lampsFew || s.flags.lampsIron ? 5 : 0), GREY = ['mend', 'glass', 'greet', 'waits'];
 const sky = () => ({ sky: day.sky, rain: RAIN[day.sky] });
 const wax = () => (s.phase === 'arrival' ? 3 : Math.max(0, Math.min(3, R.questionsLeft(s, cs)))), desk = () => ({ kind: 'desk', case: cs.id, ...sky(), wax: wax(), label: t('scDesk') });
 /** What the two have put on the table so far: [name, seat]. */
@@ -85,55 +88,62 @@ const name4 = (who) => (lang === 'cs' ? WHO[who].acc : WHO[who].name);
 let shot = 0;
 const reelId = () => (s.phase === 'end' ? 'end' : cs.day);
 let cut = { key: '' };
-/** The shots of a cutscene. An ending is put together: the agencies, the street, the arbiter. A morning in the office shows the newest thing there. */
+/** The shots of a cutscene. An ending is put together: the pictures from before, a year in between, the agencies, the street, you, his lamps and his flat. */
 function reel() {
-  const key = `${s.seed}-${s.n}-${reelId()}`; if (cut.key === key) return cut.list; const f = R.fate(s), there = R.office(s).things;
-  const news = () => { const k = Object.keys(MORNING).find((x) => there.includes(x) && [undefined, cs.day].includes(s.seen[`am-${x}`])) ; if (k) s.seen[`am-${k}`] = cs.day; return MORNING[k] || ROUTINE[cs.day]; };
-  const list = s.phase === 'end' ? [...LAST.before, YEARS, { ...FILMS[f.power], text: LATER[f.power] }, { ...FILMS[f.street], text: LATER[f.street] }, ...[...LAST.lamps, ...LAST.flat].filter((q) => R.on(s, q)), ...FILMS[f.you], ...LAST.after, THEEND] : FILMS[cs.day].filter((q) => R.on(s, q)).map((q) => (q.morning ? { ...q, text: news() } : q));
-  cut = { key, list: list.map((q, i) => ({ ...q, first: !i, last: i === list.length - 1, secs: Math.max(q.secs, 2.6 + (q.text?.[lang].length || 0) / 15) })) }; return cut.list;
+  const key = `${s.seed}-${s.n}-${reelId()}`; if (cut.key === key) return cut.list; const f = R.fate(s);
+  const list = s.phase === 'end' ? [...LAST.before, FILMS[f.power], FILMS[f.street], FILMS[f.you], ...[...LAST.lamps, ...LAST.flat].filter((q) => R.on(s, q)), ...LAST.after, THEEND] : FILMS[cs.day].filter((q) => R.on(s, q));
+  cut = { key, list: list.map((q, i) => ({ ...q, first: !i, last: i === list.length - 1, over: !i && cs.day === 1 && s.phase !== 'end' })) }; return cut.list;
 }
+/** The newest thing in the office, one line on the leaf of the calendar. */
+const news = () => { const there = R.office(s).things, k = Object.keys(MORNING).find((x) => there.includes(x) && [undefined, cs.day].includes(s.seen[`am-${x}`])); if (k) s.seen[`am-${k}`] = cs.day; return MORNING[k] || ROUTINE[cs.day]; };
 /** A year later it rains less and the days are lighter. */
 const YEAR = { sky: 'rain', rain: .45, ads: [], marquee: 'THE LAST WORD' };
 
+/** Who stands in front of your house at the end, for the look at the city behind the last letter. */
+const YOU = { lamp: 'glass', open: 'waits', sought: 'queue', house: 'boxes', broke: 'suitcase', empty: 'nobody', divided: 'halves', away: 'locked' };
 /** The parts of an ending in the order of their pictures in img/ends.png. */
-const PARTS = [['you', ENDINGS, ['sought', 'house', 'broke', 'empty', 'divided', 'away']], ['street', STREETS, ['tables', 'law', 'names', 'gone', 'quarrel']], ['power', POWERS, ['tax', 'boycott', 'bell', 'libra', 'paid', 'same']]];
-const ORDER = PARTS.flatMap(([, , ids]) => ids), had = () => { try { const x = JSON.parse(store.get(ENDS)); return Array.isArray(x) ? x : []; } catch { return []; } };
+const PARTS = [['you', ENDINGS, ['sought', 'house', 'broke', 'empty', 'divided', 'away', 'lamp', 'open']], ['street', STREETS, ['tables', 'law', 'names', 'gone', 'quarrel', 'talk']], ['power', POWERS, ['tax', 'boycott', 'bell', 'libra', 'paid', 'same']]];
+const ORDER = ['sought', 'house', 'broke', 'empty', 'divided', 'away', 'tables', 'law', 'names', 'gone', 'quarrel', 'tax', 'boycott', 'bell', 'libra', 'paid', 'same', 'lamp', 'open', 'talk'], had = () => { try { const x = JSON.parse(store.get(ENDS)); return Array.isArray(x) ? x : []; } catch { return []; } };
 const emblem = (id, seen = true) => `<i class="emblem" style="background-position:calc(var(--e)*${-52 * ORDER.indexOf(id)}px) calc(var(--e)*${seen ? 0 : -42}px)" aria-hidden="true"></i>`;
 const letterOf = (l, id) => { const from = cases.find((x) => x.id === l.case), e = { ...COMMON, ...from.events }[id], old = cases.find((y) => y.id === l.vars?.old)?.title; return e && { e, text: c(e.text, { ...l.vars, old: old && plain(old) }) }; };
 const ruling = (x, v) => c(x.summary(v)).replace(/\d{4,}/g, (n) => num(+n));
-/** What they say on the way in. Once a day somebody quotes a sentence of the player's own. */
-const coming = () => { const l = cs.arrival.filter((a) => R.on(s, a)), q = QUOTED[cs.id], w = q && R.quoted(s), i = l.findIndex((a) => a.who === q?.who); return w && i >= 0 ? l.toSpliced(i + 1, 0, { ...q, v: { words: esc(w) } }) : l; };
+const coming = () => cs.arrival.filter((a) => R.on(s, a));
 const fatesOf = (x) => FATES.map((g, i) => [g.find(([f]) => R.on(x, { when: f })), FACES[i]]).filter(([f]) => f);
 const headline = (l) => HEADS[l.case].find(([e]) => l.events.includes(e));
-/** A photograph in the paper: the place and, in front of it, somebody it was about. */
-const shotOf = (x, who) => `<figure class="press-photo" aria-hidden="true"><i style="background-image:url(img/${x.place === 'office' ? 'room-back' : x.place}.png)"></i><b style="background-image:url(img/${who}-away.png)"></b></figure>`;
+/** A photograph in the paper: a still from tools/film/press.py, already in the greys of the print. */
+const shotOf = (a) => `<figure class="press-photo" aria-hidden="true"><img src="img/press/${a.photo}.png" alt="" width="312" height="130"></figure>`;
 /** Somebody who comes to the office without a case: the same table, whatever place today's case has. */
 const visit = (o) => { const v = facing({ props: [], ...o }); v.scene = { ...v.scene, place: 'office', sticker: false, office: { things: [], clips: s.log.length } }; return v; };
 /** Everything the evening paper of a day says, for the desk and for the picture somebody can keep. */
 function edition(d) {
-  const today = s.log.filter((l) => l.events && cases.find((x) => x.id === l.case).day === d), [w, ad, odd] = SMALL[d], spoken = today.findLast((l) => l.verdict?.words) || today.findLast((l) => l.verdict), came = s.back?.how && cases[s.back.at].day === d;
-  return { arts: [...today].reverse().map((l) => { const x = cases.find((y) => y.id === l.case), h = headline(l); return { place: x.place, who: h[3] || x.seats[0], head: h[1], text: h[2] }; }), spoken, w, ad, odd: came ? RETURNED[s.back.how] : odd, blank: SMALL[d][3], day: d };
+  const today = s.log.filter((l) => l.events && cases.find((x) => x.id === l.case).day === d), [w, ad, odd] = SMALL[d], came = s.back?.how && cases[s.back.at].day === d;
+  return { arts: [...today].reverse().map((l) => { const x = cases.find((y) => y.id === l.case), h = headline(l); return { photo: h[3], head: h[1], text: h[2] }; }), w, ad, odd: came ? RETURNED[s.back.how] : odd, blank: SMALL[d][3], day: d };
 }
-/** The last day whose paper has come out, 0 if none. */
-const lastPaper = () => { if (!s || what) return 0; const d = [...new Set(s.log.filter((l) => l.events).map((l) => cases.find((x) => x.id === l.case).day))].filter((x) => cases.findLastIndex((y) => y.day === x) < s.log.length); return d.at(-1) || 0; };
+/** The papers somebody has picked up. Whoever doesn't notice today's one has no paper in the evening. */
+const found = (d) => s?.seen[`paper-${d}`] !== undefined, foundAll = () => Object.keys(DAYS).map(Number).filter((d) => found(d) && s.log.some((l) => l.events && cases.find((x) => x.id === l.case).day === d) && cases.findLastIndex((y) => y.day === d) < s.log.length);
+/** Today's paper lies somewhere in the place of the case. Nothing points at it. */
+const daily = (name) => { const q = DAILY[cs.day]; if (what || !q || found(cs.day) || !(q.look ? name === 'look' : ['arrival', 'hearing', 'offer'].includes(name))) return ''; return `<button type="button" class="daily" data-k="daily" data-at="${q.at}" style="--f:${q.f}" aria-label="${t('press')}"></button>`; };
+const papers = () => dialog(`<h2>${t('papers')}</h2><ul class="shelf dailies">${Object.keys(DAYS).map((d) => (foundAll().includes(+d) ? `<li>${btn(`reread:${d}`, `<i aria-hidden="true"></i><span>${c(DAYS[d].when)}</span>`, 'quiet')}</li>` : `<li><i class="none" aria-hidden="true"></i><span class="vh">${t('notYet')}</span></li>`)).join('')}</ul>`, 'broad');
+/** The last day whose paper has been found and read, 0 if none. */
+const lastPaper = () => { if (!s || what) return 0; const d = foundAll(); return d.at(-1) || 0; };
 /** The page of the notebook that belongs to case n, in the other hand. */
-const otherHand = (n) => { const x = R.stray(s, n); if (!x) return ''; const line = x.count !== undefined ? c(STRAY[x.count]) : x.text ? esc(x.text) : c(reasonOf(s.log.find((l) => l.case === x.reason)).text); return `<p class="stray">${Array(x.times || 1).fill(line).join('<br>')}</p>`; };
+const otherHand = (n) => (R.stray(n) === null ? '' : `<p class="stray">${c(STRAY[R.stray(n)])}</p>`);
+const LOGO = '<h1><img src="img/wordmark.png" alt="Tertius" width="621" height="198"><i aria-hidden="true"></i></h1>';
 const SCREENS = {
   title: () => ({ cls: 'title', scene: { kind: 'street', title: true, sky: 'rain', theo: 'lit', cafe: 'lit', cars: true, rain: 1, lit: 14, watch: had().length ? 1062 : 0, label: t('scTitle') }, html: `
     <div class="top"><span class="hears">${icons()}</span>${langs()}</div>
-    <h1><img src="img/wordmark.png" alt="Tertius" width="621" height="198"><i aria-hidden="true"></i></h1>
+    ${LOGO}
     <div class="go">${s ? phone('continue', t(s.phase === 'end' ? 'resumeEnd' : 'resume')) + btn('restart', t('again')) : phone('new', t('start'))}${btn('ends', t('ends'), 'left')}</div>
     ${foot()}` }),
 
   // a few pictures before a day begins and before the last letter
-  film: () => { const list = reel(), q = list[shot], dead = s.phase === 'end', open = { shot: q, cast: q.cast, ...(q.dark ? { theo: 'dark' } : {}) }, few = q.lit === undefined ? {} : { lit: q.lit };
-    return { cls: 'film', voice: null, scene: q.room ? { kind: 'room', place: q.room, ...(q.who ? { who: q.who, mood: q.mood } : {}), ...(q.room === 'office' ? { office: R.office(s) } : {}), ...sky(), lit: lit(), ...few, wax: q.dim ? 0 : 3, dim: q.dim, still: q.still, ringing: q.ringing, shot: q, label: c(q.text || q.card || day.name) } : street({ ...open, ...(dead ? { ...YEAR, day: !!q.light, rain: q.cast === 'tables' || q.night ? 0 : YEAR.rain } : { day: false }), ...few, label: c(q.text || q.card || day.name) }), html: `<h1 class="vh">${s.phase === 'end' ? 'Tertius' : c(day.name)}</h1><div class="reel" style="--secs:${q.secs}s">${q.card ? `<p class="card ${q.card[lang].length > 14 ? 'wide' : ''}">${q.card[lang]}</p>` : ''}${q.text ? `<p class="sub" aria-live="polite">${q.text[lang]}</p>` : ''}${q.door ? `<div class="knob">${btn('film', t('openDoor'), 'main next')}</div>` : `<button type="button" class="frame next" data-k="film" aria-label="${t('cont')}"></button>`}<button type="button" class="cut" data-k="skipfilm">${t('skipFilm')}</button></div>` }; },
+  film: () => { const q = reel()[shot]; return { cls: `film${q.logo ? ' logo' : ''}`, voice: null, movie: q, scene: null, html: `<h1 class="vh">${s.phase === 'end' ? 'Tertius' : c(day.name)}</h1><div class="reel">${q.logo ? LOGO : ''}${q.door ? `<div class="knob">${btn('film', t('openDoor'), 'main next')}</div>` : `<button type="button" class="frame next" data-k="film" aria-label="${t('cont')}"></button>`}<button type="button" class="cut" data-k="skipfilm">${t('skipFilm')}</button></div>` }; },
 
-  day: () => ({ cls: 'dawn', scene: street({ day: false, focus: 941, mid: true }), html: `<article class="leaf"><p class="month">${c(day.when)}</p><h1><small>${t('day', { n: '' })}</small>${cs.day}</h1><p class="name">${c(day.name)}</p><div class="choices row">${btn('begin', t('begin'), 'main next')}${s.log.length ? btn('binder', t('binder')) : ''}</div></article>` }),
+  day: () => ({ cls: 'dawn', scene: street({ day: false, focus: 941, mid: true }), html: `<article class="leaf"><p class="month">${c(day.when)}</p><h1><small>${t('day', { n: '' })}</small>${cs.day}</h1><p class="name">${c(day.name)}</p>${news() ? `<p class="found-am">${c(news())}</p>` : ''}<div class="choices row">${btn('begin', t('begin'), 'main next')}${s.log.length ? btn('binder', t('binder')) : ''}</div></article>` }),
 
-  call: () => { const l = day.call[call], end = call === day.call.length - 1; return { cls: `talk calling ${day.dead ? 'deadline' : ''}`, scene: { kind: 'room', phone: true, office: R.office(s), ...sky(), wax: 3, label: t('scEmpty') }, voice: day.dead ? null : 'silas', html: `<h1 class="vh">${t('phoneCall')}</h1>
+  call: () => { const l = again ? { ...day.call[call], say: day.call[call].alt.say } : day.call[call], can = l.alt && !again && R.actions(s, cases).some((a) => a.t === 'phone'), end = call === day.call.length - 1; return { cls: `talk calling ${day.dead ? 'deadline' : ''}`, scene: { kind: 'room', phone: true, office: R.office(s), ...sky(), wax: 3, label: t('scEmpty') }, voice: day.dead ? null : 'silas', html: `<h1 class="vh">${t('phoneCall')}</h1>
     <div class="says wired"><section class="bubble wire">${day.dead ? '' : `<div class="head">${photo('silas')}<p class="who"><b>${CALLER.name}</b>, ${c(CALLER.role)}</p></div>`}<blockquote class="line">${day.dead ? c(l.say) : quote(c(l.say))}</blockquote></section></div>
-    <div class="table">${slips(btn('say', c(l.ask), 'main next'))}${end && !s.log.length ? '' : `<div class="choices row">${end ? '' : btn('skip', t('skip'), 'small')}${s.log.length ? btn('binder', t('binder'), 'small') : ''}</div>`}</div>` }; },
+    <div class="table">${slips(btn('say', c(l.ask), 'main next') + (can ? btn('phone', c(l.alt.ask)) : ''))}${end && !s.log.length ? '' : `<div class="choices row">${end ? '' : btn('skip', t('skip'), 'small')}${s.log.length ? btn('binder', t('binder'), 'small') : ''}</div>`}</div>` }; },
 
   cover: () => { const side = (who, k = '') => `<div class="party">${who === cs.absent ? '<span class="photo p2 empty" aria-hidden="true"></span>' : photo(who, 2)}<p><b>${WHO[who].name}</b> ${chip(who)}</p><p class="fine">${c(WHO[who].role)}</p>${k ? `<p class="fine"><b>${k}</b></p>` : `<p><b>${t('wants')}:</b> ${c(cs.wants[who])}</p>`}</div>`;
     return { cls: 'desk cover', scene: desk(), html: `<article class="folder"><p class="tab">${t('caseNo')} ${s.n + 1}/${cases.length}</p><h1>${c(cs.title)}</h1><p class="about">${c(cs.about)}</p><div class="versus">${side(cs.seats[0])}<span class="vs">${cs.third ? '<span class="photo p2 empty" aria-hidden="true"></span>' : t('against')}</span>${side(cs.absent || cs.seats[1])}</div>${cs.absent ? `<p>${t('witness')}: ${WHO[cs.seats[1]].name} ${chip(cs.seats[1])} · ${WHO[cs.absent].name} ${t('absent')}</p>` : ''}<dl>${row(t('where'), c(PLACES[cs.place]))}${row(t('fee'), `${num(cs.fee)} ${t('marks')}`)}</dl><div class="choices row">${btn('meet', t('open'), 'main next')}</div></article>` }; },
@@ -156,7 +166,9 @@ const SCREENS = {
   hearing: () => {
     const q = cs.questions.find((x) => x.id === s.talk), left = R.questionsLeft(s, cs), list = R.questions(s, cs); if (!cs.seats.includes(seat)) seat = cs.seats[0];
     const other = cs.seats.find((x) => x !== seat), here = q && q.who === seat;
-    if (q && butt) return facing({ ...q.then, title: t('hearing'), say: c(q.then.say), react: { who: q.who, say: plain(q.say) }, table: slips(btn('heard', t('cont'), 'main next')) });
+    const more = R.replies(s, cs), after = butt && q?.more?.find((x) => s.said?.includes(x.id));
+    if (after) return facing({ ...after, title: t('hearing'), you: c(after.ask), say: c(after.say), table: slips(btn('heard', t('cont'), 'main next')) });
+    if (q && butt) return !more.length ? facing({ ...q.then, title: t('hearing'), say: c(q.then.say), react: { who: q.who, say: plain(q.say) }, table: slips(btn('heard', t('cont'), 'main next')) }) : facing({ ...q.then, title: t('hearing'), say: c(q.then.say), react: { who: q.who, say: plain(q.say) }, table: slips(more.map((x) => btn(`reply:${x.id}`, c(x.ask), 'fresh')).join('') + btn('heard', t('enough'), 'quiet-slip next'), 'many') });
     const before = s.asked.length ? `<details><summary>${t('said')}</summary><div>${s.asked.map((id) => { const x = cs.questions.find((y) => y.id === id); return `<p><b>${t('askWho', { n: WHO[x.who].name })}</b> ${c(x.ask)}<br><b>${WHO[x.who].name}:</b> ${c(x.say)}<br><i>${t('butts', { n: WHO[x.then.who].name })}: ${c(x.then.say)}</i></p>`; }).join('')}</div></details>` : '';
     const mine = list.filter((x) => x.who === seat), nav = `<div class="choices row">${left ? btn('turn', t('turn', { n: name4(other) })) : ''}${btn('go:file', t('toFile'))}${btn('close', t('end'), left ? '' : 'main')}${before}</div>`;
     if (here && fresh) return facing({ ...q, title: t('hearing'), you: c(q.ask), say: c(q.say), table: slips(btn('then', t('cont'), 'main next')) });
@@ -168,28 +180,28 @@ const SCREENS = {
 
   verdict: () => { const d = draft, open = R.asked(s, cs, d), parts = open.every((p) => d[p.id] !== undefined), full = parts && d.reason, r = cs.reasons.find((x) => x.id === d.reason), e = R.echo(s, cs);
     const w = full && R.reasoning({ ...s, verdict: d }, cs), opt = (k, v, label) => btn(`set:${k}:${v}`, label, 'opt', `aria-pressed="${String(d[k]) === String(v)}"`), group = (nm, body, cls = '') => `<fieldset class="${cls || ''}"><legend>${nm}</legend><div class="opts">${body}</div></fieldset>`;
-    return { scene: desk(), cls: 'desk judge', html: `${what ? hint(t('ten'), what.was.log[what.i].declined ? t('ifNone') : `${t('ifWas')} ${ruling(cs, what.was.log[what.i].verdict)} <i>${quote(c(reasonOf(what.was.log[what.i]).text))}</i>`) : tip('verdict')}${e ? hint(c(TIPS.echo), `${c(cases.find((x) => x.id === e.case).title)}: <i>${own(e) || quote(c(reasonOf(e).text))}</i>`) : ''}<article class="paper verdict"><h1>${t('verdict')}: ${c(cs.title)}</h1>
+    return { scene: desk(), cls: 'desk judge', html: `${what ? hint(t('ten'), what.was.log[what.i].declined ? t('ifNone') : `${t('ifWas')} ${ruling(cs, what.was.log[what.i].verdict)} <i>${quote(c(reasonOf(what.was.log[what.i]).text))}</i>`) : tip('verdict')}${e ? hint(c(TIPS.echo), `${c(cases.find((x) => x.id === e.case).title)}: <i>${quote(c(reasonOf(e).text))}</i>`) : ''}<article class="paper verdict"><h1>${t('verdict')}: ${c(cs.title)}</h1>
     ${open.map((p) => group(c(p.name), R.options(s, p, d).map((o) => opt(p.id, o.id, c(o.text))).join(''), p.cls)).join('')}
     ${group(t('vReason'), cs.reasons.map((x) => opt('reason', x.id, c(x.text))).join(''))}
-    <label class="words"><b>${t('wordsAsk')}</b><input type="text" maxlength="${R.WORDS}" value="${esc(d.words || '')}" autocomplete="off" spellcheck="false"><span class="fine">${t('wordsHelp')}</span></label>
+    ${s.n ? '' : `<label class="words"><b>${t('wordsAsk')}</b><input type="text" maxlength="${R.WORDS}" value="${esc(d.words || '')}" autocomplete="off" spellcheck="false"></label>`}
     <div class="sealing"><p role="status">${parts ? `<b>${ruling(cs, d)}</b> ` : ''}${full ? t(w.fits ? (w.proved ? 'backed' : 'unbacked') : 'unfit') : t('vMissing')}</p>${btn('seal', `<img src="img/seal.png" alt="" width="90" height="90"><span>${t('seal')}</span>`, 'seal', full ? '' : 'disabled')}</div></article>` }; },
 
-  explain: () => { const e = R.echo(s, cs), old = cases.find((x) => x.id === e.case); return { scene: desk(), cls: 'desk judge', html: `<article class="paper verdict"><h1>${t('explainH')}</h1><p>${t('echo', { n: c(old.title) })}</p><p class="law">${c(reasonOf(e).text)}${own(e)}</p><p>${t('now')}</p><p class="law">${c(cs.reasons.find((x) => x.id === s.verdict.reason).text)}</p><div class="choices row">${btn('explain:explain', t('explain'), 'main')}${btn('explain:silent', t('silent'))}</div></article>` }; },
+  explain: () => { const e = R.echo(s, cs), old = cases.find((x) => x.id === e.case); return { scene: desk(), cls: 'desk judge', html: `<article class="paper verdict"><h1>${t('explainH')}</h1><p>${t('echo', { n: c(old.title) })}</p><p class="law">${c(reasonOf(e).text)}</p><p>${t('now')}</p><p class="law">${c(cs.reasons.find((x) => x.id === s.verdict.reason).text)}</p><div class="choices row">${btn('explain:explain', t('explain'), 'main')}${btn('explain:silent', t('silent'))}</div></article>` }; },
 
   after: () => { const r = s.result, id = r.events[mail], e = { ...COMMON, ...cs.events }[id];
     if (e) { const from = typeof e.from === 'string' ? e.from : e.from.en, [x, who] = SENDERS[from] || SENDERS['Street News'], flip = x > 1100, ag = SIGN[from] ? from : null, kind = from === 'Street News' ? 'news' : ag || ['Codex', 'Libra'].includes(from) ? 'office' : from === 'No signature' ? 'typed' : 'hand', text = letterOf({ case: cs.id, vars: r.vars }, id).text;
       return { cls: `mail ${flip ? 'flip' : ''}`, voice: null, scene: street({ focus: x, flip, sender: who, late: e.late }), tags: [...new Set([who, ...cs.seats])].filter(Boolean), html: `<h1 class="vh">${t('after')}</h1><article class="letter ${kind} ${ag || ''}">${kind === 'hand' ? '<i class="post" aria-hidden="true"></i>' : ''}<p class="when">${t(e.late ? 'week' : 'after')}</p><header>${who && !ag ? photo(who, 2, 'calm') : ag ? `<span class="crest">${sign(ag)}</span>` : ''}<h2>${ag ? ag : plain(e.from)}${who && !ag ? ` ${chip(who)}` : ''}</h2></header><p class="line">${text}</p><div class="foot">${btn('letter', t(mail < r.events.length - 1 ? 'nextLetter' : what ? 'ifSum' : 'sum'), 'main next')}<span>${mail + 1}/${r.events.length}</span></div></article>${mail ? '' : tip('after')}` }; }
     const spent = s.bought.map((b) => cs.documents.find((d) => d.id === b)?.paid || 0).reduce((a, b) => a + b, 0);
-    return { cls: 'mail', scene: street({ focus: 941 }), tags: cs.seats, html: `<article class="letter ledger"><p class="when">${c(cs.title)}</p><h1>${t('law')}</h1>${r.declined ? `<p>${t('lawNone')}</p>` : `<p class="law">${c(cs.reasons.find((x) => x.id === s.verdict.reason).text)}${own(s)}</p><p class="fine">${t('lawP')}</p>`}
+    return { cls: 'mail', scene: street({ focus: 941 }), tags: cs.seats, html: `<article class="letter ledger"><p class="when">${c(cs.title)}</p><h1>${t('law')}</h1>${r.declined ? `<p>${t('lawNone')}</p>` : `<p class="law">${c(cs.reasons.find((x) => x.id === s.verdict.reason).text)}</p><p class="fine">${t('lawP')}</p>`}
     <h2>${t('trust')}</h2><dl>${trust('people', t('people'))}${trust('ironhold', signs('Ironhold'))}${trust('sureguard', signs('Sureguard'))}${cs.day > 3 ? trust('pennywatch', signs('Pennywatch')) : ''}</dl>
     <h2>${t('purse')}</h2><div class="have">${cash(s.money)}<span><b>${num(s.money)}</b> ${t('marks')}</span></div><dl>${r.income ? row(t('pFee'), `+${num(r.income)}`) : ''}${spent ? row(t('pBuy'), `−${num(spent)}`) : ''}${r.living ? row(t('pLiving'), `−${num(r.living)}`) : ''}</dl>
-    <div class="foot">${btn('evening', t('toPaper'), 'main next')}</div></article>` }; },
+    <div class="foot">${found(cs.day) ? btn('evening', t('toPaper'), 'main next') : btn('onward', t(cases[s.n + 1] ? 'endDay' : 'toEnd'), 'main next')}</div></article>` }; },
 
   // the evening paper: the last thing of every day. It knows only what the street knows.
-  press: () => { const { arts, spoken, w, ad, odd, blank } = edition(cs.day), art = (a, i) => `<article class="col${i ? '' : ' lead1'}">${shotOf(a, a.who)}<h2>${c(a.head)}</h2><p>${c(a.text)}</p></article>`;
-    return { cls: 'press', voice: null, scene: desk(), html: `<div class="sheet d${cs.day}"><header><span>${c(day.when)}</span><h1>${t('press')}</h1><span>${t('edition')}</span></header><div class="cols">${arts.map(art).join('')}${blank ? `<article class="col blank"><h2>${c(blank)}</h2></article>` : ''}</div>
-    <div class="strip">${spoken ? `<section class="say"><h3>${t('sentence')}</h3><p>${own(spoken, '') || quote(c(reasonOf(spoken).text))}</p><small>${t('fromCase', { n: plain(cases.find((x) => x.id === spoken.case).title) })}</small></section>` : ''}<section><h3>${t('weather')}</h3><p>${c(w)}</p></section><section><h3>${t('ads')}</h3><p>${c(ad)}</p></section><section><h3>${t('brief')}</h3><p>${c(odd)}</p></section></div></div>
-    <div class="choices row">${btn('onward', t(cases[s.n + 1] ? 'endDay' : 'finish'), 'main next')}</div>` }; },
+  press: () => { const d = reading || cs.day, { arts, w, ad, odd, blank } = edition(d), art = (a, i) => `<article class="col${i ? '' : ' lead1'}"><h2>${c(a.head)}</h2><div class="story">${shotOf(a)}<p>${c(a.text)}</p></div></article>`;
+    return { cls: 'press', voice: null, scene: desk(), html: `<div class="sheet d${d}"><header><span>${c(DAYS[d].when)}</span><h1>${t('press')}</h1><span>${t('edition')}</span></header><div class="cols">${arts.map(art).join('')}${blank ? `<article class="col blank"><h2>${c(blank)}</h2></article>` : ''}</div>
+    <div class="strip"><section><h3>${t('weather')}</h3><p>${c(w)}</p></section><section><h3>${t('ads')}</h3><p>${c(ad)}</p></section><section><h3>${t('brief')}</h3><p>${c(odd)}</p></section></div></div>
+    <div class="choices row">${reading ? btn('putback', t('finish'), 'main next') : btn('onward', t(cases[s.n + 1] ? 'endDay' : 'finish'), 'main next')}</div>` }; },
 
   // Ada from upstairs: a trifle, one sentence, a word about the neighbour, good night. On the last two evenings only what she really wants to know
   guest: () => { const g = s.guests.find((y) => y.day === cs.day), v = g || R.visitor(s, cases), plainly = v.i === null, x = plainly ? TALKS[v.day] : TRIFLES[v.i], ask = talkAt >= x.say.length - 1;
@@ -201,7 +213,7 @@ const SCREENS = {
   back: () => { const b = s.back || R.comeback(s, cases), l = s.log[b.i], x = cases[b.i], q = x.back[b.k], about = `${t('backAbout')}: ${plain(x.title)}`;
     if (s.back) return visit({ who: q.who, mood: s.back.how === 'change' ? 'smile' : 'away', title: t('back'), you: t(s.back.how), say: c(q[s.back.how === 'change' ? 'changed' : 'kept']), table: slips(btn('done', t('next'), 'main next')) });
     if (!talkAt) return visit({ who: q.who, mood: q.mood, role: true, title: t('back'), say: c(q.say), aside: about, table: slips(btn('more', t('show'), 'main next')) });
-    return { scene: desk(), cls: 'desk judge', html: `${hint(t('back'), t('backTip', { n: x.fee }))}<article class="paper trace new"><p class="by">${t('from')} <b>${WHO[q.who].name}</b> ${chip(q.who)}</p><h2>${c(q.title)}</h2>${q.rows.map((r) => `<p>${c(r)}</p>`).join('')}</article><article class="paper verdict"><h1>${t('verdict')}: ${c(x.title)}</h1><p>${t('backSaid')} <b>${ruling(x, l.verdict)}</b></p><p class="law">${c(reasonOf(l).text)}${own(l)}</p><div class="choices row">${btn('back:change', t('change'))}${btn('back:keep', t('keep'))}</div></article>` }; },
+    return { scene: desk(), cls: 'desk judge', html: `${hint(t('back'), t('backTip', { n: x.fee }))}<article class="paper trace new"><p class="by">${t('from')} <b>${WHO[q.who].name}</b> ${chip(q.who)}</p><h2>${c(q.title)}</h2>${q.rows.map((r) => `<p>${c(r)}</p>`).join('')}</article><article class="paper verdict"><h1>${t('verdict')}: ${c(x.title)}</h1><p>${t('backSaid')} <b>${ruling(x, l.verdict)}</b></p><p class="law">${c(reasonOf(l).text)}</p><div class="choices row">${btn('back:change', t('change'))}${btn('back:keep', t('keep'))}</div></article>` }; },
 
   // ten past two: one verdict written differently, and what would have followed from it
   whatif: () => ({ cls: 'mail archive', voice: null, scene: night(), html: `<div class="binder"><article class="leafs"><p class="when">${t('ten')}</p><h1>${t('sleepless')}</h1><p class="fine">${t('sleepless2')}</p><ul class="again">${s.log.map((l, i) => [l, i]).filter(([l]) => l.at).map(([l, i]) => { const x = cases.find((y) => y.id === l.case); return `<li>${btn(`retry:${i}`, `<b>${c(x.title)}</b><span>${l.declined ? t('lawNone') : ruling(x, l.verdict)}</span>`)}</li>`; }).join('')}</ul><div class="foot">${btn('wake', t('ifBack'), 'main')}</div></article></div>` }),
@@ -212,21 +224,21 @@ const SCREENS = {
     return { cls: 'mail archive', voice: null, scene: night(), html: `<div class="binder"><article class="leafs"><p class="when">${t('whatIf')}</p><h1>${c(x.title)}</h1><p><b>${t('ifWas')}</b> ${of(old)}</p><p><b>${t('ifNow')}</b> ${of(neu)}</p><h2>${t('ifEnds')}</h2>${ends}
     ${people.length ? `<h2>${t('ifPeople')}</h2><ul class="fates">${people.map(([f, who, g]) => `<li>${photo(who)}<p>${c(f[1])}${g ? `<br><s class="fine">${c(g[1])}</s>` : ''}</p></li>`).join('')}</ul>` : ''}
     ${later.length ? `<h2>${t('ifLater')}</h2>${later.map(([y, l]) => l.map(({ e, text }) => `<div class="slip"><b>${c(y.title)} · ${c(e.from)}</b><p>${text}</p></div>`).join('')).join('')}` : ''}
-    ${people.length || later.length || Object.keys(a).some((k) => a[k] !== b[k]) ? '' : `<p>${t('ifNone')}</p>`}${was.money === then.money ? '' : `<p>${t('ifPurse', { a: was.money, b: then.money })}</p>`}<p class="fine">${t('ifP')}</p>
+    ${people.length || later.length || Object.keys(a).some((k) => a[k] !== b[k]) ? '' : `<p>${t('ifCalm')}</p>`}${was.money === then.money ? '' : `<p>${t('ifPurse', { a: was.money, b: then.money })}</p>`}<p class="fine">${t('ifP')}</p>
     <div class="foot">${btn('whatif', t('another'), 'main')}${btn('wake', t('ifBack'))}</div></article></div>` }; },
 
   // the binder: every case is a page with the verdict and the letters that came because of it
   archive: () => { const l = s.log[page], x = cases.find((y) => y.id === l.case), d = DAYS[x.day];
     return { cls: 'mail archive', voice: null, scene: { kind: 'room', look: true, office: R.office(s), ...sky(), wax: 3, label: t('scBinder') }, html: `<div class="binder"><nav class="pages" aria-label="${t('binder')}">${s.log.map((_, i) => btn(`page:${i}`, i + 1, '', `aria-pressed="${i === page}" title="${c(cases.find((y) => y.id === s.log[i].case).title).replace(/<[^>]+>/g, '')}"`)).join('')}</nav><article class="leafs"><p class="when">${c(d.when)} · ${t('day', { n: x.day })}</p><h1>${c(x.title)}</h1><p class="pair">${[...new Set([...x.seats, x.absent].filter(Boolean))].map((w) => `${photo(w)}<span><b>${WHO[w].name}</b><br>${chip(w)}</span>`).join('')}</p>
-    ${l.declined ? `<p>${t('lawNone')}</p>` : `${l.verdict ? `<p>${ruling(x, l.verdict)}</p>` : ''}<p class="law">${c(reasonOf(l).text)}${own(l)}</p>${l.overturned ? `<p><b>${t('cancelled')}</b></p>` : ''}${l.revised ? `<p><b>${t('revised')}</b></p>` : ''}`}${s.notes[l.case]?.trim() ? `<div class="slip"><b>${t('noteFrom')}</b><p class="jot">${esc(s.notes[l.case].trim())}</p></div>` : ''}
+    ${l.declined ? `<p>${t('lawNone')}</p>` : `${l.verdict ? `<p>${ruling(x, l.verdict)}</p>` : ''}<p class="law">${c(reasonOf(l).text)}</p>${l.overturned ? `<p><b>${t('cancelled')}</b></p>` : ''}${l.revised ? `<p><b>${t('revised')}</b></p>` : ''}`}${s.notes[l.case]?.trim() ? `<div class="slip"><b>${t('noteFrom')}</b><p class="jot">${esc(s.notes[l.case].trim())}</p></div>` : ''}
     ${(l.events || []).map((id) => letterOf(l, id)).filter(Boolean).map(({ e, text }) => `<div class="slip"><b>${c(e.from)}</b>${e.late ? ` <small>${t('week')}</small>` : ''}<p>${text}</p></div>`).join('')}
     <div class="foot">${btn('shutBinder', '', 'x', `aria-label="${t('close')}" title="${t('close')}"`)}</div></article></div>` }; },
 
   end: () => { const f = R.fate(s), e = ENDINGS[f.you], ps = s.log.filter((l) => l.p).map((l) => l.p), top = [...new Set(ps)].sort((a, b) => ps.filter((x) => x === b).length - ps.filter((x) => x === a).length)[0], best = top && s.log.find((l) => l.p === top), fates = fatesOf(s);
-    return { cls: 'mail finale', scene: street({ tour: true, cars: false, ...YEAR, rain: f.street === 'tables' ? 0 : YEAR.rain, casts: [f.power, f.street, FILMS[f.you][0].cast], noIron: f.power === 'boycott' }), tags: Object.keys(WHO).filter((w) => !['ada', 'silas'].includes(w)), html: `<article class="letter ledger"><p class="when">Tertius</p><div class="fate">${emblem(f.you)}<div><h1>${c(e.name)}</h1></div></div><p class="line">${c(e.text)}</p>
+    return { cls: 'mail finale', scene: street({ tour: true, cars: false, ...YEAR, rain: f.street === 'tables' ? 0 : YEAR.rain, casts: [f.power, f.street === 'talk' ? 'tables' : f.street, YOU[f.you]], noIron: f.power === 'boycott' }), tags: Object.keys(WHO).filter((w) => !['ada', 'silas'].includes(w)), html: `<article class="letter ledger"><p class="when">Tertius</p><div class="fate">${emblem(f.you)}<div><h1>${c(e.name)}</h1></div></div><p class="line">${c(e.text)}</p>
     ${[['street', STREETS], ['power', POWERS]].map(([k, all]) => `<div class="fate">${emblem(f[k])}<div><h2>${c(all[f[k]].name)}</h2><p>${c(all[f[k]].text)}</p></div></div>`).join('')}
-    <h2>${t('endFate')}</h2><ul class="fates">${fates.map(([f, who]) => `<li>${photo(who)}<p>${c(f[1])}</p></li>`).join('')}${s.back?.how ? `<li>${photo(s.back.who)}<p>${c(cases[s.back.i].back[s.back.k][s.back.real ? 'real' : 'fake'])}</p></li>` : ''}${s.guests.filter((g) => g.i !== null).slice(0, 1).map((g) => `<li>${photo('ada')}<p>${c(TRIFLES[g.i].options[g.o].late)}</p></li>`).join('')}<li><span class="photo p1 empty" aria-hidden="true"></span><p>${[LAST.lamps, LAST.flat].map((l) => c(l.find((q) => R.on(s, q)).text)).join(' ')}</p></li></ul>
-    <h2>${t('endLaw')}</h2><ol class="laws">${s.log.map((l) => `<li><b>${c(cases.find((x) => x.id === l.case).title)}</b> ${l.declined ? t('lawNone') : c(reasonOf(l).text)}${own(l)}${l.overturned ? ` <em>(${t('cancelled')})</em>` : ''}${l.revised ? ` <em>(${t('revised')})</em>` : ''}</li>`).join('')}</ol>${best ? `<p>${t('endMost')}</p><p class="law">${c(reasonOf(best).text)}</p>` : ''}<p class="fine">${t('endP')}</p>
+    <h2>${t('endFate')}</h2><ul class="fates">${fates.map(([f, who]) => `<li>${photo(who)}<p>${c(f[1])}</p></li>`).join('')}${s.back?.how ? `<li>${photo(s.back.who)}<p>${c(cases[s.back.i].back[s.back.k][s.back.real ? 'real' : 'fake'])}</p></li>` : ''}${s.guests.filter((g) => g.i !== null).slice(0, 1).map((g) => `<li>${photo('ada')}<p>${c(TRIFLES[g.i].options[g.o].late)}</p></li>`).join('')}<li><span class="photo p1 empty" aria-hidden="true"></span><p>${[LAMPS, FLATS].map((l) => c(l.find(([f]) => R.on(s, { when: f }))[1])).join(' ')}</p></li></ul>
+    <h2>${t('endLaw')}</h2><ol class="laws">${s.log.map((l) => `<li><b>${c(cases.find((x) => x.id === l.case).title)}</b> ${l.declined ? t('lawNone') : c(reasonOf(l).text)}${l.overturned ? ` <em>(${t('cancelled')})</em>` : ''}${l.revised ? ` <em>(${t('revised')})</em>` : ''}</li>`).join('')}</ol>${best ? `<p>${t('endMost')}</p><p class="law">${c(reasonOf(best).text)}</p>` : ''}<p class="fine">${t('endP')}</p>
     <div class="foot">${btn('restart', t('playAgain'), 'main')}${s.log.some((l) => l.at) ? btn('whatif', t('whatIf')) : ''}${btn('binder', t('binder'))}${btn('home', t('home'))}</div></article>` }; },
 };
 
@@ -254,6 +266,7 @@ function follow() {
   if (b?.matches('.wired') && side) { const q = scene.at(284, 112), w = Math.min(600, innerWidth - 48), x = Math.max(24, Math.min(innerWidth - w - 24, q.x - w * .62)); b.style.width = `${w}px`; b.style.left = `${x}px`; b.style.top = `${Math.max(64, q.y - b.offsetHeight - 16)}px`; b.style.setProperty('--tail', `${q.x - x}px`); }
   else if (b) { const q = side ? scene.at(247, 80) : scene.at(184, 128); document.body.style.setProperty('--desk', `${q.y}px`);
     if (side) { const h = $('.bubble').offsetHeight; b.style.left = `${q.x}px`; b.style.width = `${Math.min(580, innerWidth - q.x - 24)}px`; const room = ($('.table')?.offsetTop ?? innerHeight) - 14, top = Math.max(64, Math.min(q.y - Math.min(h - 30, h * .62), room - b.offsetHeight)); b.style.top = `${top}px`; b.style.setProperty('--tail', `${Math.max(12, Math.min(h - 18, q.y - top))}px`); } else b.removeAttribute('style'); }
+  for (const e of document.querySelectorAll('.daily')) { const [x, y] = e.dataset.at.split(',').map(Number), q = scene.at(x, y), k = scene.at(x + 1, y).x - q.x; e.style.setProperty('--z', k); e.style.left = `${q.x}px`; e.style.top = `${q.y}px`; }
   for (const e of document.querySelectorAll('.spot')) { const [x, y] = e.dataset.at.split(',').map(Number), q = scene.at(x, y); e.style.left = `${q.x}px`; e.style.top = `${q.y}px`; }
   tagging();
 }
@@ -261,7 +274,7 @@ function tagging() { for (const e of document.querySelectorAll('.tagname')) { co
 scene.on.move = follow; setInterval(tagging, 90);
 addEventListener('resize', follow);
 scene.on.event = (n) => { if (n === 'steps' || !document.body.matches('.desk')) sfx(n); };
-const inside = () => !document.body.matches('.title,.mail:not(.archive),.dawn') && !(document.body.matches('.film') && !reel()?.[shot]?.room); setInterval(() => weather(scene.rain(), inside()), 1500);
+const inside = () => !document.body.matches('.title,.mail:not(.archive),.dawn') && !document.body.matches('.film'); setInterval(() => { if (lastView !== 'film') weather(scene.rain(), inside()); }, 1500);
 
 let fresh = false, sitter = '', waiting = 0, reeling = 0;
 /** Tertius is made for a computer: something to point with and something to hover. Phones get a note instead of a squeezed game. */
@@ -275,23 +288,34 @@ function render(isNew) {
   if (!pc) return note4phones();
   cs = cases[Math.min(s?.n ?? 0, cases.length - 1)]; day = DAYS[cs.day];
   document.documentElement.lang = lang; fresh = !!isNew; hush();
-  if (!s?.log.length) binder = false; const name = title || !s ? 'title' : binder ? 'archive' : s.phase === 'arrival' && (stage === 'back' || (['cover', 'arrival'].includes(stage) && R.comeback(s, cases))) ? 'back' : s.phase === 'after' && stage === 'guest' ? 'guest' : s.phase === 'arrival' || (s.phase === 'end' && stage === 'film') ? stage : s.phase === 'file' && looking ? 'look' : s.phase === 'end' && stage === 'whatif' ? 'whatif' : s.phase === 'after' && what && mail >= s.result.events.length ? 'compare' : s.phase === 'after' && mail > s.result.events.length ? 'press' : s.phase, v = SCREENS[name](), app = $('#app'), focus = document.activeElement?.dataset?.k, changed = isNew || name !== lastView, top = app.scrollTop, wtop = scrollY;
+  if (!s?.log.length) binder = false; const name = title || !s ? 'title' : reading ? 'press' : binder ? 'archive' : s.phase === 'arrival' && (stage === 'back' || (['cover', 'arrival'].includes(stage) && R.comeback(s, cases))) ? 'back' : s.phase === 'after' && stage === 'guest' ? 'guest' : s.phase === 'arrival' || (s.phase === 'end' && stage === 'film') ? stage : s.phase === 'file' && looking ? 'look' : s.phase === 'end' && stage === 'whatif' ? 'whatif' : s.phase === 'after' && what && mail >= s.result.events.length ? 'compare' : s.phase === 'after' && mail > s.result.events.length ? 'press' : s.phase, v = SCREENS[name](), app = $('#app'), focus = document.activeElement?.dataset?.k, changed = isNew || name !== lastView, top = app.scrollTop, wtop = scrollY;
   if (name === 'end') store.set(ENDS, JSON.stringify([...new Set([...had(), ...Object.values(R.fate(s))])]));
   document.body.className = v.cls; 
   $('#bar').innerHTML = name === 'title' || name === 'film' ? '' : `${['archive', 'day', 'end', 'film', 'press', 'whatif', 'compare', 'guest', 'back'].includes(name) ? '' : `<span class="cal"><i>${c(day.when)}</i><b>${what ? '2:10' : t('day', { n: cs.day })}</b></span>${name === 'call' ? '' : `<span class="tab"><i>${t('caseNo')} ${s.n + 1}/${cases.length}</i><b>${c(cs.title)}</b></span>`}`}${purse(name)}${set(name, v) ? dial() : ''}${writes(name) ? book() : ''}${btn('menu', t('menu'), 'small')}`;
-  app.innerHTML = v.html + (v.tags || []).filter((w) => !v.scene.gone?.includes(w) && scene.whereabouts(w)).map((w) => `<span class="tagname" data-who="${w}" aria-hidden="true">${WHO[w].name}${WHO[w].agency ? sign(WHO[w].agency) : ''}</span>`).join('');
-  const enter = v.scene.kind === 'room' && !!v.scene.who && v.scene.who !== sitter; sitter = v.scene.who; app.className = `${changed ? 'new' : ''} ${enter ? 'enter' : ''}`; clearTimeout(waiting); clearTimeout(reeling); mood(name === 'title' ? 'title' : name === 'film' ? (s.phase === 'end' ? 'last' : v.scene.shot.night ? 'night' : cs.day > 8 ? 'film2' : 'film') : name === 'whatif' || name === 'compare' ? 'night' : name === 'day' || name === 'call' || name === 'archive' ? 'radio' : v.scene.kind === 'room' ? (name === 'offer' ? 'tense' : name === 'guest' || name === 'back' ? 'studio' : { bar: 'bar', hall: 'hall', flat: 'tense', lot: 'booth', closed: 'tense', studio: 'studio', ballroom: 'bar', cabin: 'film', cell: 'tense', yard: 'home', vault: 'hall', office: 'tense', third: 'third' }[cs.place] || 'home') : v.scene.kind === 'desk' ? 'radio' : name === 'end' ? 'end' : 'street');
+  app.innerHTML = v.html + daily(name) + (v.tags || []).filter((w) => !v.scene?.gone?.includes(w) && scene.whereabouts(w)).map((w) => `<span class="tagname" data-who="${w}" aria-hidden="true">${WHO[w].name}${WHO[w].agency ? sign(WHO[w].agency) : ''}</span>`).join('');
+  if (name === 'film') return roll(v, changed); movie.stop(); scene.rest(false);
+  const enter = v.scene.kind === 'room' && !!v.scene.who && v.scene.who !== sitter; sitter = v.scene.who; app.className = `${changed ? 'new' : ''} ${enter ? 'enter' : ''}`; clearTimeout(waiting); clearTimeout(reeling); mood(name === 'title' ? 'title' : name === 'whatif' || name === 'compare' ? 'night' : name === 'day' || name === 'call' || name === 'archive' ? 'radio' : v.scene.kind === 'room' ? (name === 'offer' ? 'tense' : name === 'guest' || name === 'back' ? 'studio' : { bar: 'bar', hall: 'hall', flat: 'tense', lot: 'booth', closed: 'tense', studio: 'studio', ballroom: 'bar', cabin: 'film', cell: 'tense', yard: 'home', vault: 'hall', office: 'tense', third: 'third' }[cs.place] || 'home') : v.scene.kind === 'desk' ? 'radio' : name === 'end' ? 'end' : 'street');
   if (name === 'call' || name === 'cover') scene.soon([`desk-${cs.id}`, ...(cs.place === 'office' ? [] : [cs.place, `${cs.place}-table`]), 'props', ...[...cs.arrival, ...cs.questions, ...cs.questions.map((q) => q.then)].filter(Boolean).map((x) => `${x.who}-${x.mood}`)]);
   const turn = ++shown; document.body.classList.add('loading');   // nothing is put next to a face before the face is there
   scene.show(v.scene).then(() => { if (turn === shown) document.body.classList.remove('loading'); follow(); weather(scene.rain(), inside()); }).catch((e) => { document.body.classList.remove('loading'); if (e instanceof Error) throw e; });   // a missing picture is no tragedy, a mistake is
   if (changed) { scrollTo(0, 0); app.scrollTop = 0; const h = $('h1', app); h.tabIndex = -1; if (lastView) h.focus({ preventScroll: true }); }
   else { app.scrollTop = top; scrollTo(0, wtop); if (focus) document.querySelector(`[data-k="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true }); }
   const words = $('.line', app); if (words && changed && v.voice !== undefined) { const go = () => speak(words, v.voice); if (enter && !still.matches) { words.style.visibility = 'hidden'; waiting = setTimeout(() => { words.style.visibility = ''; go(); }, 1000); } else go(); } follow();
-  around(v.scene.kind === 'desk' ? 'desk' : v.scene.kind === 'street' ? 'street' : v.scene.place || 'office'); if (name === 'film' && changed) { const q = reel()[shot]; if (q.sfx) sfx(q.sfx); if (!still.matches && !q.door) roll(q); }
+  around(v.scene.kind === 'desk' ? 'desk' : v.scene.kind === 'street' ? 'street' : v.scene.place || 'office');
+  if (name === 'press' && changed && !still.matches) { sfx('whirl'); setTimeout(() => lastView === 'press' && sfx('stamp'), 1050); }
+  if (name === 'press') $('.toast')?.remove();
   lastView = name; if (name !== 'file') $('.onair')?.remove(); else if (changed) { clearTimeout(airing); airing = setTimeout(air, 6000); } strings(); just = ''; taut.disconnect(); if ($('.papers')) taut.observe($('.papers'));
 }
-/** A cutscene runs by itself; a click only cuts to the next shot. */
-function roll(q) { reeling = setTimeout(() => { if (document.hidden || $('#dialog').open) return roll(q); if (lastView === 'film' && reel()[shot] === q) DO.film(); }, q.secs * 1000); }
+/** A cutscene runs by itself; a click only cuts to the next shot. The first one of all grows out of the city on the title. */
+let cue = 0, bells = 0;
+function roll(v, changed) {
+  const q = v.movie, list = reel(); lastView = 'film'; sitter = ''; $('.onair')?.remove(); $('#app').className = ''; mood(s.phase === 'end' ? 'last' : q.night ? 'night' : cs.day > 8 ? 'film2' : 'film'); if (!changed) return;
+  for (const x of [waiting, reeling, cue]) clearTimeout(x); clearInterval(bells); shown++; document.body.classList.remove('loading');
+  movie.show(q, list.slice(shot + 1, shot + 3).map((x) => x.film)); scene.rest(!q.over); around(q.rain ? 'street' : 'office'); weather(q.rain || 0, !q.rain); if (q.sfx) cue = setTimeout(sfx, still.matches ? 0 : (q.late || .2) * 1000, q.sfx);
+  if (q.ringing || q.drip) { const ring = () => sfx(q.ringing ? 'ring' : 'drip'); ring(); bells = setInterval(() => { if (lastView !== 'film' || reel()[shot]?.film !== q.film) clearInterval(bells); else if (!document.hidden) ring(); }, 2200); }
+  if (!still.matches && !q.door) after(q); $('#app .next')?.focus({ preventScroll: true });
+}
+const after = (q) => { reeling = setTimeout(() => { if (document.hidden || $('#dialog').open) return after(q); if (lastView === 'film' && reel()[shot] === q) DO.film(); }, q.secs * 1000); };
 let shown = 0, airing = 0;
 /** The radio stands in the office, so it is there whenever the desk is. */
 const set = (name, v) => v.scene.kind === 'desk' || name === 'call' || name === 'archive';
@@ -308,10 +332,10 @@ function notebook() {
 }
 /** The last newspaper as a picture. Only a small line in the menu knows about it. */
 async function keepPaper(_, __, b) {
-  const d = lastPaper(); if (!d || b.dataset.done) return; b.dataset.done = 1; const { arts, spoken, w, ad, odd } = edition(d), flat = (x) => plain(x);
+  const d = lastPaper(); if (!d || b.dataset.done) return; b.dataset.done = 1; const { arts, w, ad, odd } = edition(d), flat = (x) => plain(x);
   try {
-    const blob = await (await import('./print.js')).print({ title: t('press'), left: plain(DAYS[d].when), right: t('edition'), arts: arts.map((a) => ({ ...a, place: a.place === 'office' ? 'room-back' : a.place, head: flat(a.head), text: flat(a.text) })),
-      strip: [...(spoken ? [{ head: t('sentence'), text: quote(spoken.verdict.words || plain(reasonOf(spoken).text)), small: t('fromCase', { n: plain(cases.find((x) => x.id === spoken.case).title) }) }] : []), { head: t('weather'), text: flat(w) }, { head: t('ads'), text: flat(ad) }, { head: t('brief'), text: flat(odd) }] });
+    const blob = await (await import('./print.js')).print({ title: t('press'), left: plain(DAYS[d].when), right: t('edition'), arts: arts.map((a) => ({ ...a, head: flat(a.head), text: flat(a.text) })),
+      strip: [{ head: t('weather'), text: flat(w) }, { head: t('ads'), text: flat(ad) }, { head: t('brief'), text: flat(odd) }] });
     const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = `${lang === 'cs' ? 'poulicni-noviny' : 'street-news'}-${d}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 20000); sfx('paper');
   } finally { delete b.dataset.done; }
 }
@@ -338,19 +362,20 @@ const save = () => what || store.set(KEY, JSON.stringify(s));
 function play(a, isNew = true) { s = R.act(s, a, cases); save(); render(isNew); }
 /** A new case on the desk; on the first one of a day the calendar and the phone come before it. */
 function deal() { const c0 = cases[s.n]; cs = c0 || cases.at(-1); shot = 0; stage = s.seen[`film-${reelId()}`] === undefined ? 'film' : 'day'; arr = 0; call = 0; seat = ''; butt = false; mail = 0; pick = null; note = ''; draft = {}; looking = false; trace = ''; talkAt = 0; }
-function start() { binder = false; what = null; s = { seen: {}, ...R.newGame(crypto.getRandomValues(new Uint32Array(1))[0]) }; title = false; deal(); save(); render(true); }
+function start() { binder = false; what = null; s = { seen: {}, ...R.newGame(crypto.getRandomValues(new Uint32Array(1))[0]) }; deal(); save(); const go = () => { document.body.classList.remove('leaving'); busy = title = false; render(true); }; if (!title || still.matches) return go(); movie.soon(reel().slice(0, 2).map((q) => q.film)); busy = true; document.body.classList.add('leaving'); scene.leave(); setTimeout(go, 2600); }
 
 const DO = {
-  new: () => { start(); }, restart: () => ask(t('againAsk'), start), continue: () => { title = false; mail = 0; butt = false; if (['arrival', 'end'].includes(s.phase)) deal(); render(true); }, home: () => { if (what) s = what.was; what = null; stage = ''; title = true; binder = false; render(true); },
+  new: () => { start(); }, restart: () => ask(t('againAsk'), start), continue: () => { title = false; mail = 0; butt = false; if (['arrival', 'end'].includes(s.phase)) deal(); render(true); }, home: () => { reading = 0; if (what) s = what.was; what = null; stage = ''; title = true; binder = false; render(true); },
   film: () => { if (++shot >= reel().length) DO.skipfilm(); else render(true); }, skipfilm: () => { s.seen[`film-${reelId()}`] = s.n; shot = 0; stage = 'day'; save(); sfx('paper'); render(true); },
-  begin: () => { sfx('paper'); call = 0; stage = day.call.length ? 'call' : 'cover'; setTimeout(sfx, 260, day.dead ? 'dial' : day.call.length ? 'pickup' : 'knock'); render(true); }, say: () => { if (day.dead && !call) sfx('pickup'); if (++call >= day.call.length) { stage = 'cover'; sfx('hangup'); } render(true); }, skip: () => { stage = 'cover'; sfx('hangup'); render(true); }, meet: () => { sfx('paper'); stage = 'arrival'; arr = 0; render(true); },
+  begin: () => { sfx('paper'); call = 0; again = false; stage = day.call.length ? 'call' : 'cover'; setTimeout(sfx, 260, day.dead ? 'dial' : day.call.length ? 'pickup' : 'knock'); render(true); }, say: () => { if (day.dead && !call) sfx('pickup'); again = false; if (++call >= day.call.length) { stage = 'cover'; sfx('hangup'); } render(true); }, skip: () => { stage = 'cover'; sfx('hangup'); render(true); }, meet: () => { sfx('paper'); stage = 'arrival'; arr = 0; render(true); },
   lang: (l) => { lang = l; store.set(LANG, l); note = ''; render(); if ($('#dialog').open) menu(); }, next: () => { arr++; render(true); }, accept: () => { looking = R.traces(s, cs).length > 0; trace = ''; play({ t: 'accept' }); }, decline: () => ask(t('declineAsk'), () => { mail = 0; play({ t: 'decline' }); }),
   look: (d) => { trace = d; sfx(s.bought.includes(d) ? 'touch' : 'pencil'); if (s.bought.includes(d)) render(); else play({ t: 'look', d }, false); }, open: () => { looking = false; sfx('paper'); render(true); }, around: () => { looking = true; trace = ''; render(true); },
   turn: () => { sfx('chair'); seat = cs.seats.find((x) => x !== seat); s.talk = null; render(true); }, then: () => { butt = true; render(true); }, heard: () => { butt = false; s.talk = null; save(); render(true); }, letter: () => { mail++; sfx('paper'); if (what && mail === s.result.events.length) what.then = R.onwards(s, what.was.log, cases); render(true); if (!what && mail === s.result.events.length && s.result.income) sfx('coin'); },
   evening: () => DO.letter(), whatif: () => { if (what) s = what.was; what = null; stage = 'whatif'; sfx('creak'); render(true); }, wake: () => { if (what) s = what.was; what = null; stage = ''; sfx('paper'); render(true); },
   retry: (i) => { const was = s; s = R.rewind(was, +i); deal(); stage = ''; what = { was, i: +i }; looking = s.phase === 'file' && R.traces(s, cs).length > 0; sfx('paper'); render(true); }, radio, tune: (id) => { tune(id); $('.set')?.replaceWith(document.createRange().createContextualFragment(dial())); radio(); document.querySelector(`[data-k="tune:${id}"]`)?.focus(); },
   more: () => { talkAt++; sfx(s.phase === 'arrival' ? 'paper' : 'slide'); render(true); }, guest: (o) => { talkAt = 0; play({ t: 'guest', o: +o }); }, back: (how) => { sfx('stamp'); const had = s.money; stage = 'back'; play({ t: 'back', how }); if (s.money !== had) toast(had, s.money); }, done: () => { stage = 'cover'; talkAt = 0; sfx('steps'); render(true); },
-  notebook, paper: keepPaper,
+  notebook, paper: keepPaper, papers, reread: (d) => { $('#dialog').close(); reading = +d; render(true); }, putback: () => { reading = 0; sfx('paper'); render(true); },
+  daily: (_, __, b) => { if (b.dataset.done) return; b.dataset.done = 1; s.seen[`paper-${cs.day}`] = s.n; save(); sfx('paper'); b.classList.add('taken'); note4coat(); setTimeout(() => b.remove(), still.matches ? 0 : 420); },
   onward: () => { if (R.visitor(s, cases)) { stage = 'guest'; talkAt = 0; sfx('knock'); return render(true); } sfx('click'); s = R.act(s, { t: 'next' }, cases); deal(); save(); render(true); },
   send: async () => { const url = 'https://tertius.hrot.org'; try { if (navigator.share) await navigator.share({ title: 'Tertius', url }); else { await navigator.clipboard.writeText(url); document.querySelector('[data-k=send]').textContent = t('copied'); } } catch { /* closed without sending */ } },
   toggle: (k) => { toggle(k); sfx('click'); if ($('#dialog').open) menu(); else { const b = document.querySelectorAll('.hears'); b.forEach((x) => { x.innerHTML = icons(); }); document.querySelector(`[data-k="toggle:${k}"]`)?.focus(); } },
@@ -360,6 +385,7 @@ const DO = {
     const l = R.linkOf(cs, pick, id); pick = null; note = l ? `<b>${t(cs.third ? 'joined' : 'found')}:</b> ${c(l.text)}` : t(cs.third ? 'noJoin' : 'noLink'); if (!l || s.found.includes(l.id)) { sfx('wrong'); return render(); }
     just = l.id; sfx('hush'); setTimeout(sfx, 500, 'pull'); scene.breath(); play({ t: 'link', a: l.a, b: l.b }, false);
   },
+  reply: (id) => { play({ t: 'reply', r: id }); }, phone: () => { again = true; s = R.act(s, { t: 'phone' }, cases); save(); render(true); },
   ask: (q) => { butt = false; play({ t: 'ask', q }); }, close: () => { butt = false; s.talk = null; play({ t: 'close' }); }, offer: (o) => { sfx('paper'); play({ t: 'offer', o }); }, explain: (how) => { mail = 0; sfx('paper'); play({ t: 'explain', how }); },
   set: (k, v) => { sfx('pencil'); draft[k] = k === 'reason' ? v : cs.parts.find((p) => p.id === k).options.find((o) => String(o.id) === v).id; draft = R.tidy(s, cs, draft); render(); },
   seal: (_, __, b) => { if (b.dataset.done) return; b.dataset.done = 1; busy = true; b.classList.add('down'); setTimeout(sfx, 230, 'stamp'); setTimeout(() => { busy = false; const v = R.tidy(s, cs, draft); v.words = draft.words || ''; draft = {}; mail = 0; play({ t: 'verdict', ...v }); }, still.matches ? 0 : 650); },
@@ -372,7 +398,7 @@ function ask(q, f) { yes = f; dialog(`<p>${q}</p><div class="choices row">${btn(
 DO.yes = () => { const f = yes; yes = null; $('#dialog').close(); f?.(); };   // once, however often it is pressed
 function menu() {
   dialog(`<h2>${t('menu')}</h2>${s && !title ? `<div class="have">${cash(s.money)}<span><b>${num(s.money)}</b> ${t('marks')}</span></div>` : ''}<p>${t('lang')}</p><div class="langs">${btn('lang:en', 'English', '', `lang="en" aria-pressed="${lang === 'en'}"`)}${btn('lang:cs', 'Čeština', '', `lang="cs" aria-pressed="${lang === 'cs'}"`)}</div><p>${t('sound')}</p><div class="hears">${hears()}</div>
-  <div class="choices">${s?.log.length && !title && !binder && !what ? btn('binder', t('binder')) : ''}${btn('restart', t('again'))}${btn('leave', t('home'))}</div><p class="small">${t('version')} ${VERSION}${!title && lastPaper() ? ` · ${btn('paper', t('lastPaper'), 'quiet')}` : ''}</p>`);
+  <div class="choices">${s?.log.length && !title && !binder && !what ? btn('binder', t('binder')) : ''}${!title && !what && foundAll().length ? btn('papers', t('papers')) : ''}${btn('restart', t('again'))}${btn('leave', t('home'))}</div><p class="small">${t('version')} ${VERSION}${!title && lastPaper() ? ` · ${btn('paper', t('lastPaper'), 'quiet')}` : ''}</p>`);
 }
 /** Endings somebody has already had. The others are only outlines: no numbers, and none of them is the good one. */
 function ends() { const got = had(); dialog(`<h2>${t('ends')}</h2><p>${t('endsHelp')}</p>${PARTS.map(([k, all, ids]) => `<section><h3>${t(`ends-${k}`)}</h3><ul class="shelf">${ids.map((id) => `<li>${emblem(id, got.includes(id))}${got.includes(id) ? `<b>${c(all[id].name)}</b>` : `<span class="vh">${t('notYet')}</span>`}</li>`).join('')}</ul></section>`).join('')}`, 'broad'); }
@@ -384,11 +410,11 @@ function support() {
 for (const n of ['pointerdown', 'keydown']) document.addEventListener(n, wake, { capture: true });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) { if (!e.target.closest('a,summary,details,dialog,label')) hush(true); return; } const [k, a, v] = b.dataset.k.split(':'), slip = b.closest('.slips'), rings = b.matches('.phone'); if (busy) return;
   // a slip slides across the desk, the receiver comes off the hook, and only then things happen
-  if (slip || rings) sfx(rings ? 'pickup' : 'slide'); else if (b.matches('button') && !b.matches('.opt,.seal,.quiet,.icon,.spot,.frame,.cut')) sfx('click');
+  if (slip || rings) sfx(rings ? 'pickup' : 'slide'); else if (b.matches('button') && !b.matches('.opt,.seal,.quiet,.icon,.spot,.daily,.frame,.cut')) sfx('click');
   if ((slip || rings) && !still.matches) { busy = true; b.classList.add('sent'); slip?.classList.add('gone'); setTimeout(() => { busy = false; b.classList.remove('sent'); slip?.classList.remove('gone'); DO[k](a, v, b); }, rings ? 420 : 230); } else DO[k](a, v, b); });
-document.addEventListener('input', (e) => { if (e.target.closest('.words')) draft.words = e.target.value; if (e.target.closest('.notes')) { s.notes[cs.id] = e.target.value; save(); $('.book i')?.classList.toggle('on', !!e.target.value.trim() || !!R.stray(s, s.n)); } });
+document.addEventListener('input', (e) => { if (e.target.closest('.words')) draft.words = e.target.value; if (e.target.closest('.notes')) { s.notes[cs.id] = e.target.value; save(); $('.book i')?.classList.toggle('on', !!e.target.value.trim() || R.stray(s.n) !== null); } });
 // a paper whispers under the hand
-document.addEventListener('pointerover', (e) => { const b = e.target.closest?.('.slips button,.phone,.mark,.spot'); if (b && !b.contains(e.relatedTarget)) sfx('touch'); });
+document.addEventListener('pointerover', (e) => { const b = e.target.closest?.('.slips button,.phone,.mark,.spot,.daily'); if (b && !b.contains(e.relatedTarget)) sfx('touch'); });
 document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.mark')) { e.preventDefault(); e.target.click(); } });
 // Enter or space: finish the sentence, then go on.
 document.addEventListener('keydown', (e) => { if ((e.key !== 'Enter' && e.key !== ' ') || $('#dialog').open || title || e.target.closest?.('button,a,summary,input,.mark')) return; if (hush(true)) return e.preventDefault(); const m = $('#app .next'); if (m) { e.preventDefault(); m.click(); } });
@@ -400,4 +426,4 @@ document.addEventListener('keydown', (e) => {
 if (['arrival', 'end'].includes(s?.phase)) deal();
 render();
 document.fonts?.ready.then(() => { strings(); follow(); });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js'); navigator.serviceWorker.ready.then((r) => setTimeout(() => r.active?.postMessage('films'), 4000)); }

@@ -24,7 +24,7 @@ export default {
       t('“[[hens|It was in among my hens]]. [[board|The board has been there for years]].', '„[[hens|Byl mezi mými slepicemi]]. [[board|Cedule tu visí roky]].'), t('[[came|It came at me]].”', '[[came|Šel po mně]].“')] },
     { id: 'vet', title: t('Note from the vet at the market', 'Lístek od zvěrolékaře z trhu'), rows: [
       t('One shot, [[behind|from behind]], from about forty paces.', 'Jedna rána, [[behind|zezadu]], asi ze čtyřiceti kroků.')] },
-    { id: 'market', paid: 300, sale: t('At the market they write down who sells what. 300 marks and they look up Otis.', 'Na trhu si píšou, kdo co prodává. Za 300 marek najdou Otise.'), title: t('The market’s book', 'Kniha z trhu'), rows: [
+    { id: 'market', paid: 300, sale: t('At the market they write down who sells what. 300 nokts and they look up Otis.', 'Na trhu si píšou, kdo co prodává. Za 300 noktů najdou Otise.'), title: t('The market’s book', 'Kniha z trhu'), rows: [
       t('Otis: [[sold|sold his last hens in August]].', 'Otis: [[sold|v srpnu prodal poslední slepice]].')] },
   ],
   links: [
@@ -58,11 +58,11 @@ export default {
       { id: 'otis', text: t('Otis, whether he recognises me or not.', 'Otis, ať mě uznává, nebo ne.') }, { id: 'both', text: t('Both: one shot, the other left him there.', 'Oba: jeden střelil, druhý ho tam nechal.') },
       { id: 'none', text: t('I can’t judge somebody who has agreed to nothing.', 'Soudit člověka, který s ničím nesouhlasil, nemůžu.') }] },
     { id: 'what', if: (v) => v.who !== 'none', name: t('What Otis should do', 'Co má Otis udělat'), options: [
-      { id: 'name', text: t('Go to Abel and say what he did, by name.', 'Přijít za Abelem a říct, co udělal, i se jménem.') }, { id: 'pay', text: t('Pay 900 marks.', 'Zaplatit 900 marek.') }, { id: 'nothing', text: t('Nothing.', 'Nic.') }] },
+      { id: 'name', text: t('Go to Abel and say what he did, by name.', 'Přijít za Abelem a říct, co udělal, i se jménem.') }, { id: 'grave', needs: 'talk-dog', text: t('Take Abel behind the house and show him where the dog lies.', 'Vzít Abela za dům a ukázat mu, kde ten pes leží.') }, { id: 'pay', text: t('Pay 900 nokts.', 'Zaplatit 900 noktů.') }, { id: 'nothing', text: t('Nothing.', 'Nic.') }] },
     { id: 'else', if: (v) => v.who !== 'none' && v.what !== 'nothing', name: t('And if he doesn’t', 'A když ne'), options: [
       { id: 'list', text: t('Nobody sells to him or buys from him.', 'Nikdo mu nic neprodá ani od něj nekoupí.') }, { id: 'leave', text: t('Then he doesn’t. Leave him alone.', 'Tak ne. Nechte ho být.') }] },
   ],
-  summary: (v) => (v.who === 'none' ? t('No verdict on Otis.', 'O Otisovi verdikt není.') : { name: t('Otis goes to Abel.', 'Otis přijde za Abelem.'), pay: t('Otis pays 900 marks.', 'Otis zaplatí 900 marek.'), nothing: t('It is said aloud, and that is all.', 'Řeklo se to nahlas a to je všechno.') }[v.what]),
+  summary: (v) => (v.who === 'none' ? t('No verdict on Otis.', 'O Otisovi verdikt není.') : { name: t('Otis goes to Abel.', 'Otis přijde za Abelem.'), grave: t('Otis shows Abel the grave.', 'Otis ukáže Abelovi hrob.'), pay: t('Otis pays 900 nokts.', 'Otis zaplatí 900 noktů.'), nothing: t('It is said aloud, and that is all.', 'Řeklo se to nahlas a to je všechno.') }[v.what]),
   reasons: [
     { id: 'consent', p: 'consent', fits: (v) => v.who === 'none' || v.else === 'leave', proof: ['o-right'], text: t('A judge has a right only over those who came to them.', 'Rozhodce má právo jen nad tím, kdo za ním přišel.') },
     { id: 'rule', p: 'rule', fits: (v) => v.who !== 'none', proof: ['fled', 'paint', 'o-fled'], text: t('Whoever harms another can’t hide behind having signed nothing.', 'Kdo druhému ublíží, neschová se za to, že nic nepodepsal.') },
@@ -74,14 +74,14 @@ export default {
     const v = k.v;
     if (v.who === 'none') { k.ev('no-judge'); k.move('people', k.why.points >= 2 ? 1 : -6); if (k.roll('others') < .5) k.ev('others-behind'); }
     else {
-      const odds = { name: .5 + (k.has('a-want') ? .18 : 0) + (v.who === 'both' ? .12 : 0), pay: .22, nothing: 0 }[v.what];
+      const odds = { name: .5 + (k.has('a-want') ? .18 : 0) + (v.who === 'both' ? .12 : 0), grave: .85, pay: .22, nothing: 0 }[v.what];
       if (v.what === 'nothing') { k.ev('said-aloud'); k.move('people', 2); }
-      else if (k.roll('comes') < odds) { k.ev(v.what === 'name' ? 'otis-comes' : 'otis-pays'); k.flag('otisCame'); k.move('people', 9); }
+      else if (k.roll('comes') < odds) { k.ev({ name: 'otis-comes', grave: 'grave-shown', pay: 'otis-pays' }[v.what]); k.flag('otisCame'); k.move('people', 9); }
       else if (v.else === 'list') { k.ev('otis-listed'); k.flag('otisListed'); k.move('people', -3); }
       else { k.ev('otis-shut'); k.move('people', -3); }
       if (v.who === 'both') { k.ev('rope-written'); k.move('people', 1); } else if (k.has('loose')) { k.ev('rope-unsaid'); k.move('people', -2); }
     }
-    k.ev('nobody-paid'); k.ev(k.roll('truth') < .5 ? 'truth-grave' : 'truth-puppy');
+    k.ev('nobody-paid'); k.ev(k.roll('truth') < .5 && v.what !== 'grave' ? 'truth-grave' : 'truth-puppy');
   },
   refuse(k) { k.ev('refused'); k.move('people', -5); },
   events: {
@@ -89,7 +89,8 @@ export default {
     'others-behind': { from: t('Street News', 'Pouliční noviny'), text: t('Two people have put up a fence since the morning. “I have agreed to nothing either,” said one of them, to his creditor.', 'Od rána si dva lidé postavili plot. „Já taky s ničím nesouhlasil,“ řekl jeden z nich svému věřiteli.') },
     'said-aloud': { from: 'Abel', text: t('Somebody said it aloud and wrote it down. It isn’t much. I cut the page out and it hangs over the bed.', 'Někdo to řekl nahlas a napsal. Není to moc. Vystřihl jsem si to a visí mi to nad postelí.') },
     'otis-comes': { from: 'Abel', text: t('He came to the market at five in the morning, in a tie. He said: “I shot Friday.” Then he carried two crates with me and went home.', 'Přišel na trh v pět ráno, v kravatě. Řekl: „Zastřelil jsem Pátka.“ Pak se mnou odnesl dvě bedny a šel domů.') },
-    'otis-pays': { from: t('The market', 'Trh'), text: t('Otis left an envelope for Abel here. 900 marks in small coins, some of them no longer valid.', 'Otis tu nechal pro Abela obálku. 900 marek v drobných, některé už neplatí.') },
+    'grave-shown': { from: 'Abel', text: t('It’s behind his house, under a board. He had cut Friday into it, with a mistake. He stood there with me until it got dark.', 'Je to za jeho domem, pod prknem. Vyřezal do něj Pátek, s chybou. Stál tam se mnou, dokud se nesetmělo.') },
+    'otis-pays': { from: t('The market', 'Trh'), text: t('Otis left an envelope for Abel here. 900 nokts in small coins, some of them no longer valid.', 'Otis tu nechal pro Abela obálku. 900 noktů v drobných, některé už neplatí.') },
     'otis-listed': { from: t('Street News', 'Pouliční noviny'), text: t('Nobody sells to Otis any more. He hasn’t noticed yet. He comes for salt once in three months.', 'Otisovi už nikdo nic neprodá. Zatím si toho nevšiml. Pro sůl chodí jednou za tři měsíce.') },
     'otis-shut': { from: t('The sawmill', 'Pila'), text: t('He nailed your verdict on the inside of his fence. Facing him. We don’t know what it means.', 'Váš verdikt si přibil na plot zevnitř. Čelem k sobě. Nevíme, co to znamená.') },
     'rope-written': { from: 'Abel', text: t('You wrote down the rope as well. It’s true. I’ve untied it from the railing and I don’t know what to do with it.', 'Je tam napsaný i ten provaz. Je to pravda. Odvázal jsem ho ze zábradlí a nevím, co s ním.') },

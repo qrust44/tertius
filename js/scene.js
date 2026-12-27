@@ -14,32 +14,32 @@ export const on = { event: () => {}, move: () => {} };
 /** How hard it rains right now, 0 to 1. It eases off and comes back. */
 export const rain = () => (now ? now.rain * (.62 + .38 * Math.sin(t / (FPS * 23) + 1)) : 0);
 
-/** next: { kind, sky, rain, label } and for a room { place, who, mood, wax, phone }, for the street { title, day, theo, cafe, gone, boards, cars, focus, tour, sender, ads, marquee, shot, cast }.
- *  shot: { from, to, secs } is one camera move of a cutscene, cast who walks through it, ads extra pictures for the billboards.
+/** next: { kind, sky, rain, label } and for a room { place, who, mood, wax, phone }, for the street { title, day, theo, cafe, gone, boards, cars, focus, tour, sender, ads, marquee }.
+ *  ads are extra pictures for the billboards.
  *  office: { things, clips } is what stands in the office because of earlier verdicts, props: [[name, seat]] what people have put on the table, props.fresh if the last one is being put there now.
- *  casts are several of CAST at once, for the last look at the city.
+ *  casts are the parts of CAST that play, for the last look at the city.
  *  wax is how much of the candle is left (0 to 3), lit how many of the fourteen lamps burn, focus the place in the street the camera goes to. */
 export async function show(next) {
   const P = next.place && next.place !== 'office' ? next.place : null;
   const more = next.kind !== 'room' ? [] : [...(next.props?.length ? ['props'] : []), ...(next.office ? ['gifts', 'clips', ...(has(next, 'poor') ? ['office-poor'] : []), ...(has(next, 'threat') ? ['office-broken'] : [])] : [])];
-  const files = next.kind === 'room' && P in SET ? [P, 'figure'] : next.kind === 'room' ? [P || 'room-back', P ? `${P}-table` : next.phone ? 'room-call' : 'room-front', 'candle', 'flame', ...(next.who ? [`${next.who}-${next.mood}`] : [])] : next.kind === 'desk' ? [`desk-${next.case}`, 'candle-top', 'flame'] : [...(next.day && next.sky !== 'storm' ? ['city-day', 'rail-day'] : ['city-night', 'rail-night']), `street-${next.theo}-${next.cafe}`, 'cars', 'boards'];
+  const files = next.kind === 'room' ? [P || 'room-back', P ? `${P}-table` : next.phone ? 'room-call' : 'room-front', 'candle', 'flame', ...(next.who ? [`${next.who}-${next.mood}`] : [])] : next.kind === 'desk' ? [`desk-${next.case}`, 'candle-top', 'flame'] : [...(next.day && next.sky !== 'storm' ? ['city-day', 'rail-day'] : ['city-night', 'rail-night']), `street-${next.theo}-${next.cafe}`, 'cars', 'boards'];
   const want = next, imgs = (await Promise.all([...(last = files), ...more].map(load))).slice(0, files.length); if (last !== files) return;
-  const enters = !want.shot && want.kind === 'room' && want.who && (now?.kind !== 'room' || now.who !== want.who), same = now?.kind === want.kind && !!now?.title === !!want.title && now?.place === want.place && now?.shot === want.shot;
-  if (enters) { since = 0; on.event('steps'); } if (want.shot && now?.shot !== want.shot) since = calm.matches ? 140 : 0; if (!same) { drops = []; puffs = []; folk = []; traffic = []; pan = null; places(); }
+  const enters = want.kind === 'room' && want.who && (now?.kind !== 'room' || now.who !== want.who), same = now?.kind === want.kind && !!now?.title === !!want.title && now?.place === want.place;
+  if (enters) { since = 0; on.event('steps'); } if (!same) { drops = []; puffs = []; folk = []; traffic = []; pan = null; places(); }
   if (want.kind === 'room' && want.props?.fresh && now?.props?.length !== want.props.length) laid = t;
   now = { ...want, talk: false }; pic = imgs; el.setAttribute('aria-label', now.label); frame(); if (!timer) loop();
 }
 /** Pictures that will be needed soon. */
 export const soon = (names) => { for (const n of names) load(n).catch(() => {}); };
 let laid = 0; const has = (o, x) => !!o.office?.things.includes(x);
+/** While a film runs nothing is drawn here. leave: the camera of the title goes to the lamp under your window, where the first film begins. */
+let asleep = false, off = false;
+export const rest = (yes) => { asleep = yes; if (!yes) off = false; };
+export const leave = () => { off = true; };
 export const talk = (yes) => { if (now) now.talk = yes; };
 /** Where a point of the picture is on the screen, in CSS pixels. */
 export const at = (x, y) => { const d = devicePixelRatio || 1; return { x: ((x - cam.x) * cam.k) / d, y: ((y - cam.y) * cam.k) / d }; };
 
-/** One slow camera move, soft at both ends. */
-const slow = (q, a, b) => { const u = calm.matches ? 1 : Math.min(1, since / (q.secs * FPS)); return a + (b - a) * u * u * (3 - 2 * u); }, glide = (q) => slow(q, q.from, q.to);
-/** The black bars of a cutscene, the same as --bar in the stylesheet. */
-const bar = (W, H, d) => Math.max(96 * d, (H - W / 2.39) / 2);
 function aim() {
   const r = el.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.max(1, Math.round(r.width * d)), H = Math.max(1, Math.round(r.height * d)), big = wide();
   if (out.canvas.width !== W || out.canvas.height !== H) { el.width = W; el.height = H; }
@@ -47,38 +47,25 @@ function aim() {
   if (now.kind === 'street') {
     // on the title the road ends right above the button (or the note on a phone), so nothing covers the people
     const sill = now.title && document.querySelector('.note, .go'), floor = sill ? (sill.getBoundingClientRect().top - 12) * d : 0, side = now.title && innerWidth > innerHeight && sill?.matches('.note'), base = side ? H : floor;
-    k = Math.max(low(Math.min(W / (big ? 430 : 300), H / 236)), Math.ceil(W / SW)) * (now.shot?.near ? 2 : 1); const w = W / k, h = H / k;
+    k = Math.max(low(Math.min(W / (big ? 430 : 300), H / 236)), Math.ceil(W / SW)); const w = W / k, h = H / k;
     // the camera drifts on the title, travels to whoever writes and walks through the whole city at the end
-    const s = calm.matches ? 0 : t / FPS, to = now.title ? 945 + Math.sin(s / 13) * 70 - w / 2 : now.shot ? glide(now.shot) - w / 2 : now.tour ? (SW - w) * (.5 - .5 * Math.cos(s / 44 + 1.4)) : (now.focus ?? 936) - w * (now.flip ? .72 : now.look || now.mid ? .5 : big ? .27 : .5), goal = w <= SW ? Math.max(0, Math.min(SW - w, to)) : SW / 2 - w / 2;
-    if (pan === null || calm.matches || now.shot) pan = goal; else { const m = goal - pan; pan += Math.abs(m) < 1 ? m : Math.sign(m) * Math.min(Math.abs(m), Math.max(1, Math.abs(m) / 7)); }
-    x = pan; y = now.shot ? 296 - h + bar(W, H, d) / k + (now.shot.rise ? slow(now.shot, ...now.shot.rise) : 0) : sill ? 298 - base / k : now.look ? 298 - h * .84 : 300 - h;
+    const s = calm.matches ? 0 : t / FPS, to = now.title && off ? 1012 - w / 2 : now.title ? 945 + Math.sin(s / 13) * 70 - w / 2 : now.tour ? (SW - w) * (.5 - .5 * Math.cos(s / 44 + 1.4)) : (now.focus ?? 936) - w * (now.flip ? .72 : now.look || now.mid ? .5 : big ? .27 : .5), goal = w <= SW ? Math.max(0, Math.min(SW - w, to)) : SW / 2 - w / 2;
+    if (pan === null || calm.matches) pan = goal; else { const m = goal - pan; pan += Math.abs(m) < 1 ? m : Math.sign(m) * Math.min(Math.abs(m), Math.max(1, Math.abs(m) / 7)); }
+    x = pan; y = sill ? 298 - base / k : now.look ? 298 - h * .84 : 300 - h;
   } else if (now.kind === 'room') {
-    k = big ? Math.max(1, Math.round(H / 176), Math.ceil(W / 400)) * (now.shot?.near ? 2 : 1) : low(Math.min(W / 150, H / 250)); const w = W / k;
-    x = big ? Math.max(0, Math.min(400 - w, now.shot?.from ? glide(now.shot) - w / 2 : now.look ? (now.mid ?? 200) - w / 2 : 186 - w * .42)) : 184 - w / 2; y = now.shot?.rise ? slow(now.shot, ...now.shot.rise) : now.shot?.up ?? (big ? 2 : -10);
+    k = big ? Math.max(1, Math.round(H / 176), Math.ceil(W / 400)) : low(Math.min(W / 150, H / 250)); const w = W / k;
+    x = big ? Math.max(0, Math.min(400 - w, now.look ? (now.mid ?? 200) - w / 2 : 186 - w * .42)) : 184 - w / 2; y = big ? 2 : -10;
   } else { k = Math.max(1, Math.ceil(W / 320), low(H / 200)); x = 160 - W / k / 2; y = 0; }
   const was = `${cam.x},${cam.y},${cam.k}`; cam = { k, x: Math.round(x), y: Math.round(y), w: Math.ceil(W / k) + 1, h: Math.ceil(H / k) + 1 };
   if (buf.width !== cam.w || buf.height !== cam.h) { buf.width = cam.w; buf.height = cam.h; }
   return was !== `${cam.x},${cam.y},${cam.k}`;
 }
-/** A copy that has been through many projectors: grain, a scratch, a hair, light that isn't steady, and the round mark before the last reel ends. */
-function print(q) {
-  const W = el.width, H = el.height, k = cam.k, dab = (x, y, w, h, c, a) => { out.globalAlpha = a; out.fillStyle = c; out.fillRect(x * k, y * k, w * k, h * k); }; if (q.black) dab(0, 0, W, H, '#000', 1);
-  if (!calm.matches) {
-    for (let i = cam.w * cam.h / 260; i > 0; i--) dab(rnd(cam.w) | 0, rnd(cam.h) | 0, 1, 1, rnd() < .4 ? G[4] : G[0], .22);
-    if (t % 83 < 14) { const x = (Math.floor(t / 83) * 197) % cam.w + (t % 3 === 0); for (let y = 0; y < cam.h; y += 3 + rnd(6) | 0) dab(x, y, 1, 3, G[4], .16); }
-    if (rnd() < .05) { const x = rnd(cam.w) | 0, y = rnd(cam.h) | 0; for (let i = 0; i < 5; i++) dab(x + i, y + (i * i >> 2), 1, 1, G[0], .8); }
-    if (rnd() < .3) dab(0, 0, W, H, G[0], .07);
-    const left = q.secs * FPS - since, b = bar(W, H, devicePixelRatio || 1) / k | 0; if (q.last && !q.black && left > 13 && left < 18) for (const [x, y, w, h] of [[1, 0, 4, 6], [0, 1, 6, 4]]) dab(cam.w - 18 + x, b + 6 + y, w, h, G[4], .9);
-    const a = Math.max(q.first || q.card ? 1 - since / 11 : since < 1 ? 1 : 0, q.last || q.card ? 1 - (left - 3) / 11 : 0); if (a > 0) dab(0, 0, W, H, G[0], Math.min(1, a));
-  }
-  out.globalAlpha = 1;
-}
 function frame() {
   const moved = aim(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; box(0, 0, cam.w, cam.h, G[0]); g.setTransform(1, 0, 0, 1, -cam.x, -cam.y);
-  (now.kind === 'room' && now.place in SET ? set : { street, room, desk }[now.kind])();
-  out.imageSmoothingEnabled = false; out.drawImage(buf, 0, 0, cam.w * cam.k, cam.h * cam.k); if (now.shot) print(now.shot); if (moved) on.move();
+  ({ street, room, desk })[now.kind]();
+  out.imageSmoothingEnabled = false; out.drawImage(buf, 0, 0, cam.w * cam.k, cam.h * cam.k); if (moved) on.move();
 }
-function loop() { timer = setTimeout(() => { if (!document.hidden && !calm.matches && now) { t++; since++; frame(); } else if (now && calm.matches) { since = 140; now.talk = false; } loop(); }, 1000 / FPS); }
+function loop() { timer = setTimeout(() => { if (!document.hidden && !calm.matches && now && !asleep) { t++; since++; frame(); } else if (now && calm.matches) { since = 140; now.talk = false; } loop(); }, 1000 / FPS); }
 addEventListener('resize', () => { if (now) { drops = []; pan = null; frame(); } });
 
 /* ---- weather ---- */
@@ -151,9 +138,7 @@ function third(x, y, f = 1, o = {}) {
   x = Math.round(x); y = Math.round(y); const s = o.walk ? [0, 1, 2, 1][(t >> 1) % 4] : 1, b = y - 3 + (o.sit || 0); box(x + 1, y - 4, 2, s === 0 ? 3 : 4, G[1]); box(x + 5, y - 4, 2, s === 2 ? 3 : 4, G[1]); box(x - 1, y, 10, 1, G[0]);
   box(x + 1, b - 13, 6, 13 - (o.sit || 0), G[3]); box(x, b - 12, 8, 7, G[3]); box(x + (f > 0 ? 6 : 0), b - 12, 2, 11 - (o.sit || 0), G[2]); box(x + 1, b - 1 - (o.sit || 0), 6, 1, G[2]);
   box(x + 2, b - 17, 4, 4, G[1]); box(x + 1, b - 19, 6, 2, G[2]); box(x + (f > 0 ? 5 : 0), b - 18, 3, 1, G[2]); if (o.up) { box(x + 1, b - 22, 2, 10, G[3]); box(x + 5, b - 22, 2, 10, G[3]); }
-  spot2 = [x + 4, y - 12];
 }
-let spot2 = null;
 const HOME = { iris: [913, 267, 6], theo: [834, 219, 9], rufus: [846, 267, 6], dario: [560, 267, 14], milo: [662, 213, 0], abel: [438, 273, 16], magnus: [1440, 273, 5], nora: [752, 273, 9], vera: [1634, 273, 6], otis: [92, 273, 4] };
 /** Where somebody is right now, for the name tag above them. */
 export const whereabouts = (who) => { if (!HOME[who]) return null; const [x, y, r] = HOME[who]; return { x: x + 4 + (calm.matches ? 0 : Math.round(Math.sin(t / 34 + x) * r)), y: y - 24 }; };
@@ -225,28 +210,14 @@ function city() {
 let ghost = false;
 /** Who walks through a cutscene. */
 const CAST = {
-  silas: () => { const x = 986 - Math.min(since, 400) * .42, f = -1; man(x, 273, { coat: G[1], hair: G[4], f, walk: true }); box(x - 5, 266, 7, 6, G[3]); box(x - 5, 268, 7, 1, G[0]); box(x - 3, 265, 3, 1, G[0]); },
-  vans: () => { for (const d of [0, 74]) van(1470 - since * 2.3 + d, 289, -1, RED, tower); },
-  torches: () => { for (const [x, d] of [[868, 0], [880, 5]]) { man(x, 273, { coat: G[0], hair: G[0], f: -1, band: RED, arm: 4 }); const a = Math.sin(t / 9 + d) * 10; for (let i = 0; i < 46; i++) for (let j = -i / 5 | 0; j < i / 5; j++) if ((i + j + t) % 2) box(x - 8 - i, 261 + j + a * i / 46 - i * .5, 1, 1, i < 20 ? G[4] : G[3]); } },
   queue: () => { for (let i = 0; i < 12; i++) { const x = 978 - i * 13; man(x, 273, { coat: G[1 + (i * 7) % 4], hair: G[(i * 3) % 3], f: 1, arm: 0, hat: i % 5 === 2 }); if (now.rain > .3 && i % 3) umbrella(x, 252); } },
   boxes: () => { van(1010, 290, -1, RED, tower); const u = (t / 60) % 2, x = u < 1 ? 1006 - u * 24 : 982 + (u - 1) * 24; man(x, 273, { coat: G[1], hair: G[0], f: u < 1 ? -1 : 1, walk: true, band: RED }); if (u < 1) { box(x - 7, 259, 9, 7, G[3]); box(x - 4, 261, 3, 3, RED); } for (let i = 0; i < 5; i++) { box(966 - (i % 3) * 10, 266 - (i / 3 | 0) * 8, 9, 7, G[3]); box(969 - (i % 3) * 10, 268 - (i / 3 | 0) * 8, 3, 3, RED); } },
   suitcase: () => { man(972, 274, { coat: G[2], hair: G[1], f: -1, sit: 3 }); box(960, 267, 9, 7, G[3]); box(960, 269, 9, 1, G[0]); box(963, 266, 3, 1, G[0]); if (now.rain > .3) umbrella(972, 255); },
   nobody: () => { const w = (t >> 3) % 2; box(978, 269, 6, 4, G[0]); box(983, 266, 4, 4, G[0]); box(983, 265, 1, 1, G[0]); box(986, 265, 1, 1, G[0]); box(977, 266 + w, 1, 4, G[0]); box(985, 267, 1, 1, G[4]); },
   halves: () => { for (let i = 0; i < 4; i++) { man(948 - i * 12, 273, { coat: G[4 - i % 2], hair: G[i % 3], f: 1, arm: i === (t >> 4) % 4 ? 5 : 0 }); man(1012 + i * 12, 273, { coat: G[i % 2], hair: G[1 + i % 2], f: 1 }); } },
   // before Christmas everybody carries something
-  crates: () => { for (let i = 0; i < 7; i++) { const x = 520 + i * 31 + since * (.5 + (i % 3) * .08), c = G[1 + (i * 5) % 3]; man(x, 273, { coat: c, hair: G[(i * 2) % 3], f: 1, walk: true, hat: i % 3 === 1 }); if (i % 3 === 0) { box(x + 6, 258, 11, 9, G[3]); box(x + 6, 262, 11, 1, G[0]); } else if (i % 3 === 1) { box(x + 7, 260, 8, 7, G[4]); box(x + 10, 260, 2, 7, i === 4 ? RED : G[2]); } else { box(x - 6, 249, 22, 3, G[3]); box(x - 4, 252, 1, 5, G[3]); box(x + 13, 252, 1, 5, G[3]); } if (now.rain > .3 && i % 3 === 1) umbrella(x, 252); } },
   // Abel with a rope and nobody at the end of it
-  leash: () => { const x = 236 - Math.min(since, 260) * .62; man(x, 273, { ...LOOK.abel, f: -1, walk: since < 260 }); for (let i = 0; i < 22; i++) box(x + 7 + i, 262 + Math.min(11, i * .8 + (i > 12 ? 1 : 0)) + (since < 260 && i > 14 ? (t + i) % 2 : 0), 1, 1, G[4]); },
-  stickers: () => { const x = 1074 + Math.min(since, 230), doors = [1088, 1140, 1190, 1262, 1290], near = doors.some((d) => Math.abs(d - x) < 5); man(x, 273, { coat: G[1], hair: G[0], f: 1, band: RED, walk: since < 230 && !near, arm: near ? 5 : 0 }); box(x - 2, 262, 4, 4, G[4]); for (const d of doors) if (d < x) { box(d + 6, 250, 7, 7, G[4]); box(d + 7, 251, 5, 5, RED); box(d + 8, 251, 1, 1, G[4]); box(d + 10, 251, 1, 1, G[4]); } },
-  stairs: () => { for (const [i, [x, y]] of [[962, 273], [974, 273], [987, 270], [994, 252], [988, 234]].entries()) man(x, y, { coat: G[1 + (i * 3) % 4], hair: G[i % 3], f: i === 3 ? -1 : 1, hat: i === 1, arm: 0 }); if (now.rain > .3) for (const x of [962, 974]) umbrella(x, 252); },
-  // one person walks through and has somewhere to be
-  lone: () => { const q = now.shot, d = Math.sign(q.to - q.from); const x = q.from + d * (18 + since * 1.1); if (q.look === 'third') { if (x < 846) third(x, 273, d, { walk: true }); else if (x < 856) third(846, 273, d); } else man(x, 273, { ...LOOK[q.look], f: d, walk: true }); },
-  sawdust: () => { for (let i = 0; i < 46; i++) { const u = (since * (1.6 + (i % 5) * .3) + i * 71) % 420; box(1100 - u, 268 - Math.abs(Math.sin(u / 23 + i)) * (6 + (i % 7) * 5), 1 + i % 2, 1, G[3 + i % 2]); } },
-  papers: () => { for (const [i, d] of [0, 34, 71].entries()) { const x = 1638 + since * .62 + d - 40; if (x < 1634) continue; man(x, 273, { coat: G[1 + i], hair: G[i % 3], f: 1, walk: true, arm: 0 }); box(x + 5, 260, 12, 7, G[3]); box(x + 5, 260, 12, 1, G[4]); box(x + 10, 263, 2, 1, G[0]); if (i !== 1) for (let j = 0; j < 4; j++) box(x + 6 + j * 3, 258 - j % 2, 2, 2, G[4]); } if (since > 40) { const u = since - 40; box(1662 + u * .5 + Math.sin(u / 5) * 4, Math.min(275, 262 + u * .2), 4, 2, G[4]); } },
-  // the third, seen from far away and never pointed at
-  mend: () => { const x = 878; for (let y = 214; y < 274; y++) { box(x - 2 + (274 - y) * .16, y, 1, 1, G[3]); box(x + 5 + (274 - y) * .16, y, 1, 1, G[3]); if (y % 6 === 0) box(x - 1 + (274 - y) * .16, y, 7, 1, G[2]); } third(x + 2, 250, 1, { up: true }); if ((t >> 1) % 9 === 0) box(892, 218, 1, 1, G[4]); },
   glass: () => { const x = 1000 - since * .85; third(x, 273, -1, { walk: true }); for (let y = -7; y <= 7; y++) for (let i = -6; i <= 6; i++) { const d = i * i * 1.3 + y * y; if (d < 50) box(x - 6 + i, 259 + y, 1, 1, d > 34 ? G[4] : (i + y) % 2 ? G[3] : G[2]); } box(x - 9, 250, 6, 2, G[2]); },
-  greet: () => { for (const [x, f, o] of [[398, 1, 0], [414, -1, 3], [456, 1, 6], [472, -1, 9], [500, -1, 12]]) man(x, 273, { coat: G[1 + (x % 3)], hair: G[x % 2], f, arm: ((t >> 2) + o) % 14 < 4 ? 6 : 0, hat: x === 456 }); const x = 372 + since * .95; third(x, 275, 1, { walk: true }); box(x + 6, 260, 11, 9, G[3]); box(x + 6, 263, 11, 1, G[0]); box(x + 6, 266, 11, 1, G[0]); },
   waits: () => third(1002, 274, -1),
   // a year later: the agencies
   tax: () => { for (let i = 0; i < 6; i++) man(1474 + i * 15 + (i ? 14 : 0), 273, i ? { coat: G[1 + (i * 5) % 4], hair: G[i % 3], f: -1, arm: i === 1 && (t >> 3) % 3 ? 4 : 0, hat: i === 4 } : { coat: G[1], hair: G[0], f: 1, band: RED }); man(1458, 273, { coat: G[1], hair: G[0], f: 1, band: RED }); box(1484, 265, 12, 8, RED); box(1484, 265, 12, 1, RED2); box(1488, 266, 4, 1, G[0]); const p = t % 36; if (p < 9) { box(1489, 250 + p * 1.7, 2, 2, G[4]); } },
@@ -267,15 +238,10 @@ const CAST = {
 function heaven(px) { for (let i = 0; i < 90; i++) { const x = px + (i * 331) % 1900, y = (i * 47) % 30; if ((t + i * 17) % 71 > 3) box(x, y, 1, 1, G[i % 5 ? 2 : 4]); } for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const d = x * x + y * y; if (d < 34) box(px + 560 + x, 15 + y, 1, 1, G[(x - 2) ** 2 + (y + 1) ** 2 < 3 ? 3 : 4]); else if (d < 66 && (x + y) % 2) box(px + 560 + x, 15 + y, 1, 1, G[1]); } }
 /** The fourteen lamps of Third Street. One goes out every night, from both ends towards the one under your window. now.lit says how many still burn. */
 const LAMPS = [116, 218, 340, 470, 620, 716, 892, 1008, 1200, 1312, 1434, 1530, 1664, 1768], OUT = [0, 13, 1, 12, 2, 11, 3, 10, 4, 9, 5, 8, 6, 7];
-/** Whether lamp i burns right now. In some shots one of them goes out, or the last one comes on. */
-function burns(i, order = OUT) {
-  if (now.day) return false; const n = now.lit ?? 14, k = 14 - order.indexOf(i), q = now.shot, at = q ? q.secs * FPS * .5 : 0;
-  if (q?.act === 'on' && i === 7) return since > at + 9 || (since > at && since % 4 < 2);
-  if (q?.off && k === n + 1) return since < at || (since < at + 16 && [1, 0, 0, 1, 1, 0, 1, 0][(since - at) >> 1]); return k <= n;
-}
+/** Whether lamp i burns right now. */
+const burns = (i) => !now.day && 14 - OUT.indexOf(i) <= (now.lit ?? 14);
 const glows = (x, y) => !now.day && LAMPS.some((l, i) => Math.abs(x - l) < 3 + (y - 216) * .34 && y > 216 && burns(i));
 function lamps() {
-  if (now.shot?.off || now.shot?.act === 'on') if (since === (now.shot.secs * FPS * .5 | 0) && !calm.matches) on.event(now.shot.off ? 'lampout' : 'lampon');
   LAMPS.forEach((x, i) => {
     if (x < cam.x - 40 || x > cam.x + cam.w + 40) return; const on2 = burns(i); box(x, 220, 1, 53, G[2]); box(x + 1, 220, 1, 53, G[1]); box(x - 1, 262, 4, 11, G[2]); box(x - 2, 273, 6, 1, G[0]); box(x - 2, 219, 6, 1, G[2]); box(x - 3, 210, 8, 1, G[2]); box(x - 1, 207, 4, 3, G[2]); box(x - 2, 211, 6, 8, on2 ? G[4] : G[0]); box(x - 3, 211, 1, 8, G[2]); box(x + 4, 211, 1, 8, G[2]);
     if (!on2) return; for (let y = 200; y < 292; y++) { const w = y < 219 ? Math.sqrt(Math.max(0, 260 - (y - 215) ** 2)) : 4 + (y - 219) * .42; for (let j = -w | 0; j <= w; j++) { const a = y < 219 ? 1 - Math.hypot(j, y - 215) / 17 : (1 - Math.abs(j) / (w + 1)) * (y > 272 ? .8 : .62 - (y - 219) / 190); if (a > .05 && (j + 200) * 7 % 11 / 11 * .5 + ((y * 5) % 7) / 7 * .5 < a * .62) box(x + 1 + j, y, 1, 1, a > .5 ? G[3] : G[2]); } } box(x - 2, 211, 6, 8, G[4]);
@@ -284,12 +250,6 @@ function lamps() {
 /** Where no lamp burns, the front of the street sinks into the dark. */
 function gloom() {
   g.save(); g.beginPath(); LAMPS.forEach((x, i) => { if (!burns(i)) { const a = i ? (LAMPS[i - 1] + x) >> 1 : 0, b = i < 13 ? (LAMPS[i + 1] + x) >> 1 : SW; g.rect(a, (now.lit ?? 14) < 3 ? 96 : 176, b - a, 124 + 96); } }); g.clip(); g.beginPath(); g.rect(0, 0, SW, SH); for (const [x0, y0, x1, y1] of ROOMS) g.rect(x0, y0, x1 - x0, y1 - y0); g.fillStyle = net(); g.fill('evenodd'); g.restore();
-}
-/** Only one place stays light. */
-function spotlight(x, y) { for (const r of [30, 62]) { g.beginPath(); g.rect(cam.x, cam.y, cam.w, cam.h); g.arc(x, y, r + Math.sin(t / 9), 0, 7); g.fillStyle = net(r > 40); g.fill('evenodd'); } }
-/** Close shots look past something that stands nearer: a post, a wire, somebody's shoulder. It moves faster than the street. */
-function foreground() {
-  const o = cam.x * 1.9; for (let i = 0; i < 9; i++) { const x = cam.x + ((i * 431 + 190 - o) % 3900 + 3900) % 3900 - 60; if (x > cam.x + cam.w + 30 || x < cam.x - 40) continue; if (i % 3 === 1) { for (let y = 0; y < 46; y++) { const w = y < 13 ? 7 * Math.sqrt(1 - ((y - 6.5) / 7) ** 2) : Math.min(17, 5 + (y - 13) * 1.5); box(x - w, cam.y + cam.h - 58 + y + (t >> 4) % 2, w * 2, 1, G[0]); } } else { box(x, cam.y, i % 3 ? 7 : 4, cam.h, G[0]); box(x + (i % 3 ? 7 : 4), cam.y, 1, cam.h, G[1]); } }
 }
 function street() {
   const [far, near, front, wreck] = pic, W = SW, px = Math.round(cam.x * .8);
@@ -314,17 +274,17 @@ function street() {
   // life in the windows
   shift(() => {
     if (now.cafe === 'lit') { if (now.title) { const x = 193 + Math.round((Math.sin(t / 26) + 1) * 6); man(x, 207, { coat: G[2], hair: G[0], f: Math.cos(t / 26) > 0 ? 1 : -1 }); g.drawImage(front, 908, 250, 31, 18, 188, 190, 31, 18); } man(238, 207, { coat: G[2], hair: G[1], f: -1, sit: 2 }); }
-    if (now.cast === 'silas' || now.cast === 'locked') { for (let y = 118; y < 160; y++) for (let x = 186 + (y % 2); x < 257; x += 2) box(x, y, 1, 1, G[0]); } else { man(198, 159, { coat: G[1], hair: G[0], f: 1, sit: 2, arm: now.title && calling() ? 2 : 0 }); box(215, 145, 2, 3, RED); box(214, 148, 4, 1, RED2); box(215, 143 + (t >> 1) % 2, 2, 2 - (t >> 1) % 2, G[4]); }
+    man(198, 159, { coat: G[1], hair: G[0], f: 1, sit: 2, arm: now.title && calling() ? 2 : 0 }); box(215, 145, 2, 3, RED); box(214, 148, 4, 1, RED2); box(215, 143 + (t >> 1) % 2, 2, 2 - (t >> 1) % 2, G[4]);
     if (now.theo !== 'dark') { box(143, 142, 8, 7, [G[2], G[3], G[2], G[4], G[3]][(t >> 1) * 7 % 5]); box(144 + (t >> 2) % 5, 144, 2, 3, G[1]); }
     man(341, 207, { coat: G[1], hair: G[0], f: -1, band: RED }); man(328 + Math.round(Math.sin(t / 50) * 4), 207, { coat: G[1], hair: G[2], f: 1, band: RED });
     if (t % 97 < 4 || t % 61 === 0) box(394, 172, 25, 21, G[0]);   // the bar's neon gives out now and then
   });
   if (now.title) for (const who of ['milo', 'dario', 'abel']) { const [x, y, r] = HOME[who]; man(x + Math.round(Math.sin(t / 34 + x) * r), y, { ...LOOK[who], f: Math.cos(t / 34 + x) > 0 ? 1 : -1, walk: r > 0, sit: r ? 0 : 2 }); }
   else neighbours();
-  man(1400 + Math.round(Math.sin(t / 60) * 9), 273, { coat: G[1], hair: G[0], f: Math.cos(t / 60) > 0 ? 1 : -1, band: RED, walk: true }); man(1230, 273, { coat: G[2], hair: G[4], f: 1, arm: t % 90 < 14 ? 5 : 0 }); spot2 = null; if (now.watch) third(now.watch, 274, 1); if (now.cast) CAST[now.cast](); for (const k of now.casts || []) CAST[k]();
+  man(1400 + Math.round(Math.sin(t / 60) * 9), 273, { coat: G[1], hair: G[0], f: Math.cos(t / 60) > 0 ? 1 : -1, band: RED, walk: true }); man(1230, 273, { coat: G[2], hair: G[4], f: 1, arm: t % 90 < 14 ? 5 : 0 }); if (now.watch) third(now.watch, 274, 1); for (const k of now.casts || []) CAST[k]();
   // the wet road moves
   if (!calm.matches) for (let y = 274; y < 299; y += 1) { const s = Math.round(Math.sin(t / 5 + y * .9) * (.6 + (y - ROAD) / 22)); if (s) g.drawImage(buf, 0, y - cam.y, cam.w, 1, cam.x + s, y, cam.w, 1); }
-  if (!now.cast) walkers(); if (!now.title && !now.look && !now.cast) roll(); if (now.cars) g.drawImage(wreck, 812, 272);
+  walkers(); if (!now.title && !now.look) roll(); if (now.cars) g.drawImage(wreck, 812, 272);
   shift(() => {
     if (now.guards) { for (const x of [150, 160]) man(x, 212, { coat: G[1], hair: G[0], f: -1, band: RED, arm: x === 150 && (t >> 4) % 5 === 0 ? 4 : 0 }); van(14, 238, 1, RED, tower); }
     if (now.title) { argument(); if (calling()) ring(); }
@@ -333,7 +293,6 @@ function street() {
   if (now.sky === 'fog') fog(2);
   if (!calm.matches && !now.title && now.sky === 'fog' && rnd() < 1 / (FPS * 30)) on.event('horn');
   if (now.rain > .05) fall(cam.w * .8, cam.x, cam.y, cam.w + 20, SH - cam.y, outside, ROAD);
-  if (now.shot?.spot && spot2) spotlight(...spot2); if (now.shot?.near) foreground();
 }
 /* ---- across the desk ---- */
 const PHONE = [279];
@@ -359,57 +318,6 @@ const HUM = {
 };
 /* ---- the sets: pictures that only the films use ---- */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], bayer = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16;
-const man2 = (i, x, y) => g.drawImage(pic[1], i * 96, 0, 96, 128, Math.round(x) - 48, Math.round(y) - 122, 96, 128), once = (n) => since === n && !calm.matches;
-const VIEW = [[26, 150, 1.75], [374, 150, 1.75], [77, 134, 1.2], [323, 134, 1.2], [111, 123, .86], [289, 123, .86], [134, 115.5, .62], [266, 115.5, .62], [150, 110, .45], [250, 110, .45], [161.5, 106, .33], [238.5, 106, .33], [170, 103, .25], [230, 103, .25]], OUT2 = [13, 12, 1, 11, 10, 0, 9, 8, 3, 7, 6, 2, 5, 4];
-function post(x, y, k, lit) {
-  const top = y - 78 * k, w = Math.max(1, Math.round(2 * k)); box(x - w / 2, top, w, 78 * k, lit ? G[2] : G[1]); box(x - 5 * k, top - 9 * k, 10 * k, 9 * k, lit ? G[4] : G[1]); box(x - 6 * k, top - 10 * k, 12 * k, Math.max(1, k), G[2]); if (!lit) return;
-  const R2 = 30 * k; for (let b = -R2 | 0; b < R2; b++) for (let a = -R2 | 0; a < R2; a++) { const d = Math.hypot(a, b) / R2; if (d < 1 && ((a * 3 + b * 7 + 700) % 13) / 13 < (1 - d) ** 2 * .75) box(x + a, top - 5 * k + b, 1, 1, d < .4 ? G[3] : G[2]); }
-  for (let b = 0; b < 13 * k; b++) { const q = 1 - Math.abs(b / (6.5 * k) - 1), h = 44 * k * Math.sqrt(q); for (let a = -h | 0; a < h; a++) if (((a * 5 + b * 3 + 700) % 11) / 11 < .7 - Math.abs(a) / h * .5) box(x + a, y - 5 * k + b, 1, 1, Math.abs(a) < h * .45 ? G[3] : G[2]); }
-  const m = x < 200 ? 1 : -1; for (let i = 0; i < 26 * k; i++) if ((i + (t >> 1)) % 3) box(x + m * i * .9 + Math.sin(i / 2 + t / 4) * 1.5, y + 7 * k + i, Math.max(1, 5 * k * (1 - i / (30 * k))), 1, G[2]);
-}
-const SET = {
-  avenue: (q) => {
-    const lit = (i) => { const k = 14 - OUT2.indexOf(i); switch (q.act) { case 'lighting': return since > 14 + ((i >> 1) * 13); case 'candles': case 'none': case 'own': return false; case 'all': return true; case 'some': return k <= 5; case 'iron': return [1, 2, 5, 9, 10].includes(i); case 'wind': return burns(i, OUT2) && !(i === 4 && (t >> 1) % 13 === 0); default: return burns(i, OUT2); } };
-    if (q.off && since === (q.secs * FPS * .5 | 0) && !calm.matches) on.event('lampout');
-    for (let i = 13; i >= 0; i--) { post(...VIEW[i], lit(i)); if (q.act === 'lighting' && i % 2 === 0 && once(15 + (i >> 1) * 13)) on.event('clink'); }
-    if (q.act === 'iron') for (const i of [1, 2, 5, 9]) { const [x, y, k] = VIEW[i]; box(x - 3 * k, y - 50 * k, 7 * k, 8 * k, RED); }
-    const flame = (x, y, k) => { box(x - k, y, 2 * k + 1, 2 * k, RED); const r = 7 * k; for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { const d = Math.hypot(i, j) / r; if (d < 1 && bayer(x + i & 3, y + j & 3) < (1 - d) * .9) box(x + i, y - k + j, 1, 1, d < .35 ? G[4] : d < .65 ? G[3] : G[2]); } box(x - k, y, 2 * k + 1, 2 * k + 1, RED); box(x, y - 2 * k - (t + x >> 1) % 2, Math.max(1, k), 2 * k, G[4]); };
-    if (q.act === 'candles') for (let i = 0; i < 34; i++) if (since > 12 + i * 3.4) { const s = i % 2 ? 1 : -1, d = [.95, .8, .68, .58, .5, .43, .37, .32, .27][(i * 5) % 9], r = [-72, -52, -30, -9][(i * 7) % 4]; flame(200 + s * d * 200, 97 + d * r, d > .6 ? 2 : 1); }
-    if (q.act === 'own') for (const [x, y, k] of VIEW) { const w = 20 * k, s = x < 200 ? -1 : 1; for (let i = 0; i < 9 * k; i++) for (let j = 0; j < w; j++) if (bayer(j | 0, i | 0) < 1.1 - j / w * .8) box(x + s * j, y - 3 * k + i, 1, 1, G[j < w / 2 ? 3 : 2]); box(x + s * 14 * k, y - 26 * k, 4 * k, 3 * k, G[4]); }
-    if (q.act === 'lighting') { const u = Math.min(6.99, since / 17), i = u | 0, Y = 176 - (1 - .72 ** u) * 76; man2(2 + i * 2 + ((t >> 2) % 2), 206 - u, Y); }
-    if (q.act === 'wind') for (let i = 0; i < 40; i++) { const p = (since * (3 + i % 4) + i * 53) % 460; box(p - 30, 60 + (i * 29) % 110 + Math.sin(p / 17 + i) * 9, 2, 1, G[2 + i % 2]); }
-  },
-  stairs: (q) => {
-    if (q.act === 'dark') { dusk(); const n = Math.floor((since - 6) / 9); if ((since - 6) % 9 < 5 && n >= 0 && n < 13) { let y = 62, h = 5.2; const a = 12 - n; for (let i = 0; i < a; i++) { y += h; h *= 1.085; } const w = 30 + 102 * (y - 62) / 114; g.fillStyle = net(true); g.fillRect(200 - w, y | 0, w * 2, h | 0); box(200 - 12, y, 24, Math.max(1, h / 2), G[0]); } }
-    if (q.act === 'wet') for (let i = 0; i < 30; i++) { const x = 206 + Math.sin(i * 2.1) * (i * .5), y = 154 + (i % 4); box(x, y, 3, 1, G[(i + (t >> 3)) % 7 ? 1 : 4]); }
-    if (q.act === 'climb') { const u = Math.min(1, since / (q.secs * FPS * .95)), top = 172 - 100 * u, sway = Math.round(Math.sin(since / 5) * 2); g.fillStyle = net(); g.beginPath(); g.rect(200 - 30, top + 22, 60, 180 - top); g.rect(200 - 8 + sway, top + 6, 17, 16); g.rect(200 - 17 + sway, top + 3, 35, 4); g.rect(200 - 10 + sway, top - 7, 21, 10); g.rect(200 + 30, 150 - 60 * u, 18, 90); g.fill(); g.fillStyle = net(true); g.fill(); }
-    if (t % 97 < 3) { g.fillStyle = net(); g.fillRect(180, 14, 40, 50); }
-  },
-  corridor: (q) => {
-    const open = () => { box(84, 16, 69, 122, G[0]); box(84, 16, 1, 122, G[3]); box(152, 16, 1, 122, G[2]); }, slit = () => { box(85, 137, 67, 1, G[4]); for (let i = 0; i < 90; i++) box(84 + (i * 37) % 68, 138 + (i * 7) % 5, 1, 1, G[3]); };
-    if (['shut', 'drip'].includes(q.act)) { if (q.act === 'drip') slit(); }
-    if (q.act === 'drip') for (const [x, o] of [[166, 0], [201, 11]]) { const p = (t + o) % 26, y = 8 + p * p * .22; if (y < 150) box(x, y, 1, 3, G[4]); else box(x - 2, 150, 5, 1, G[3]); for (let i = 0; i < 24; i++) box(x - 9 + (i * 7) % 20, 150 + i % 3, 2, 1, G[2]); if (p === 25) on.event('drop'); }
-    if (q.act === 'papers') for (let i = 0; i < 3; i++) { box(96 + i * 7, 140 - i * 3, 34, 3, G[4]); box(96 + i * 7, 142 - i * 3, 34, 1, G[1]); box(100 + i * 7, 141 - i * 3, 12, 1, G[2]); }
-    if (['broken', 'open', 'lit'].includes(q.act)) { open(); if (q.act === 'lit') { for (let y = 17; y < 138; y++) for (let x = 85; x < 152; x++) { const a = 1.15 - Math.hypot(x - 118, y - 60) / 90; if (bayer(x, y) < a) box(x, y, 1, 1, a > .6 ? G[4] : G[3]); } box(98, 106, 40, 3, G[1]); box(101, 109, 2, 28, G[1]); box(133, 109, 2, 28, G[1]); for (const x of [90, 114, 140]) { box(x, 92, 9, 2, G[1]); box(x, 92, 1, 45, G[1]); box(x + 8, 92, 1, 45, G[1]); } box(113, 100, 10, 6, G[4]); box(113, 103, 10, 1, G[2]); } else { box(134, 20, 17, 116, G[1]); box(134, 20, 1, 116, G[3]); for (const [x, y, w] of [[88, 134, 14], [106, 139, 9], [122, 143, 17], [98, 147, 7]]) { box(x, y, w, 2, G[2]); box(x, y, w, 1, G[3]); } } }
-    if (q.act === 'broken') { const a = Math.sin(t / 11) * 34; for (let i = 0; i < 46; i++) for (let j = -i * .3 | 0; j < i * .3; j++) if ((i + j + t) % 3 === 0) box(96 + a * i / 46 + j + i * .3, 128 - i * 1.9, 1, 1, G[3]); }
-    if (q.act === 'nailed') for (const [y, d] of [[34, 1], [66, -1], [100, 1]]) for (let x = 78; x < 160; x++) { box(x, y + d * ((x - 118) / 11 | 0), 1, 9, G[3]); box(x, y + 9 + d * ((x - 118) / 11 | 0), 1, 1, G[0]); if (x === 82 || x === 154) box(x, y + 4 + d * ((x - 118) / 11 | 0), 2, 2, G[0]); }
-  },
-  booth: (q) => {
-    if (q.act === 'left' || q.act === 'call') { const a = q.act === 'left' ? Math.sin(t / 7) * 5 * Math.max(.2, 1 - since / 110) : 0; if (a) { box(158, 82, 14, 56, G[3]); for (let k = 0; k < 40; k++) box(165 + a * k / 40 + Math.sin(k * .9) * 1.5, 82 + k, 2, 1, G[0]); box(161 + a, 121, 7, 13, G[0]); box(159 + a, 119, 11, 4, G[0]); box(159 + a, 131, 11, 4, G[0]); } }
-    if (t % 71 < 3) { g.fillStyle = net(); g.fillRect(150, 22, 100, 128); } for (let i = 0; i < 14; i++) { const p = (t * 1.3 + i * 19) % 124; box(156 + (i * 31) % 90, 24 + p, 1, 2 + i % 3, G[4]); }
-  },
-  pencils: () => { for (let i = 0; i < 12; i++) { const p = (t * .3 + i * 17) % 90; box(70 + i * 21 + Math.sin(p / 9 + i) * 5, 150 - p, 1, 1, G[3]); } if (now.shot && since > 30 && since < 60) box(96 + 3 * 30 + 4, 30 + (since - 30), 2, 1, G[4]); },
-  lamp: (q) => {
-    const at = q.act === 'kindle' ? 26 : -1; if (since < at || (since < at + 10 && since % 5 < 2)) return; if (since === at) on.event('clink');
-    for (let y = 0; y < 180; y++) for (let x = 90; x < 380; x++) { const d = Math.hypot(x - 234, (y - 56) * 1.1); if (d > 16 && d < 128 && bayer(x, y) < (1 - d / 128) ** 2.2 * .8) box(x, y, 1, 1, d < 40 ? G[4] : d < 74 ? G[3] : G[2]); }
-    for (let y = 36; y < 92; y++) { const w = 27 - (y - 36) * .12; for (let x = 236 - w | 0; x < 236 + w - 4; x++) box(x, y, 1, 1, bayer(x, y) < 1.75 - Math.hypot(x - 236, y - 62) / (24 + Math.sin(t / 3)) ? G[4] : G[3]); }
-    for (let i = 0; i < 3; i++) { const u = t / 9 + i * 2.1; box(236 + Math.cos(u) * (34 + i * 7), 58 + Math.sin(u * 1.7) * 26, 2, 1, G[i % 2 ? 0 : 1]); }
-  },
-};
-function set() {
-  const q = now.shot || {}; g.drawImage(pic[0], 0, 0); SET[now.place](q); if (q.fig) { man2(q.fig.pose, q.fig.x, q.fig.y + (t / 20 | 0) % 2 * (q.fig.pose ? 1 : 0)); if (q.spot) spotlight(q.fig.x, q.fig.y - 20); }
-  if (['avenue', 'booth'].includes(now.place) && now.rain > .05) fall(cam.w * .7, cam.x, cam.y, cam.w + 20, cam.h, now.place === 'booth' ? (x) => x < 148 || x > 254 : null);
-}
 let blink = 0;
 function room() {
   const [back, front, stub, fire, sheet] = pic, place = now.place || 'office', panes = PANES[place];
@@ -427,7 +335,7 @@ function room() {
   HUM[place]?.();
   // the person: comes in from the door, breathes, looks around, blinks, speaks
   if (blink > 0) blink--; else if (rnd() < 1 / (FPS * 3.4)) blink = 2;
-  const IN = 13, e = calm.matches || now.shot ? 1 : Math.min(1, since / IN), x = 116 + Math.round((1 - e) * (1 - e) * 190), y = e < 1 ? [0, 1, 2, 1][since % 4] : (t / 18 | 0) % 2;
+  const IN = 13, e = calm.matches ? 1 : Math.min(1, since / IN), x = 116 + Math.round((1 - e) * (1 - e) * 190), y = e < 1 ? [0, 1, 2, 1][since % 4] : (t / 18 | 0) % 2;
   const col = calm.matches ? 1 : SWAY[(t / 7 | 0) % 6], row = blink ? 3 : now.talk && e === 1 ? [1, 2, 1, 0, 2, 1, 0][(t * 5 + (t >> 2)) % 7] : 0;
   if (sheet) g.drawImage(sheet, col * 140, row * 132, 140, 132, x, y, 140, 132);
   g.drawImage(front, 0, 0); if (cam.x < 0) g.drawImage(front, 0, 130, 40, 50, -40, 130, 40, 50);

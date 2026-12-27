@@ -2,7 +2,7 @@
 import random
 import numpy as np
 from PIL import Image, ImageDraw
-from lib import PA,RE,BR,hx,ink,cap
+from lib import PA,RE,BR,hx,ink,cap,clear
 from things import shoot,phone,lamp,mug,turn,stamp
 W,H=400,180
 yy,xx=np.mgrid[0:H,0:W]
@@ -120,8 +120,8 @@ def back(how=''):
     r.box(48,y1-6,58,y1+1,.45,14);r.box(47,y1-7,59,y1-5,.55,15)
     for a in(-1.1,-.75,-.4,-.05,.3,.7,1.05):
         for k in range(3,17):X=int(53+np.sin(a)*k*1.05);Y=int(y1-7-np.cos(a)*k+(k/9.)**3);r.box(X,Y,X+(k<11),Y,.42 if k<9 else .6,13,0);r.nx[Y,X]=-.4
-    main=r.light(power=1.05);side=r.light(212,30,120,.62,120,0)   # the lamp, and what comes back from the ceiling
-    return Image.fromarray(ink(np.clip(main+side*(1-r.e.clip(0,1)),0,1)**.92,r.zn))
+    main=r.light(power=1.05);side=r.light(262,30,120,.85,150,0)   # the lamp, and what comes back from the ceiling
+    return Image.fromarray(ink(clear(main+side*(1-r.e.clip(0,1))),r.zn))
 def front(hook=True):
     dv=np.clip(.86-np.hypot((xx-112)/2.6,(yy-140)*.9)/100,.10,.62)+.04*np.sin(xx*.09+2*np.sin(yy*.35));dv[(yy-132)%11==0]*=.6
     rgb=ink(dv,np.zeros((H,W),int));a=np.zeros((H,W,4),np.uint8);a[132:,:,:3]=rgb[132:];a[131:,:,3]=255;a[131,:,:3]=G[3];a[132,:,:3]=G[1]
@@ -141,7 +141,7 @@ def desk(case='coat'):
     for cx,cy in(((226,150),(64,96)) if len(case)%2 else ((70,72),(250,64))):q=np.abs(np.hypot(X-cx,Y-cy)-9);g[q<.9]*=.6           # rings left by mugs
     # a writing pad in the middle
     m=(X>84)&(X<236)&(Y>44);g[m]=.30+rng.uniform(-.015,.015,(h,w))[m];g[(m)&((X<87)|(X>233)|(Y<47))]=.42;g[((X==84)|(X==236)|(Y==44))&(X>=84)&(X<=236)&(Y>=44)]=.08
-    im=Image.fromarray(ink(np.clip(g*pool*1.05,0,1),np.zeros((h,w),int))).convert("RGBA");p=1.02;L=(1.6,4.2,1.2);put=lambda t,x,y:im.alpha_composite(t,(x,y))
+    im=Image.fromarray(ink(clear(g*pool*1.05,.95),np.zeros((h,w),int))).convert("RGBA");p=1.02;L=(1.6,4.2,1.2);put=lambda t,x,y:im.alpha_composite(t,(x,y))
     put(shoot(lambda q:phone(turn(q,.55)),74,60,38,38,27,p,light=(4.,4.2,.6)),16,2)
     from things import CASES
     A,B2,C2,D2=CASES[case];put(shoot(A,64,44,40,22,17,p,light=(4.,5.4,.6)),72,2)

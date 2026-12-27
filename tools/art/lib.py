@@ -31,3 +31,11 @@ def ink(v,zone):
         m=zone==z
         if m.any():o[m]=dither(v,pal)[m]
     return o
+
+def blur(v,r):
+    k=np.exp(-(np.arange(-3*r,3*r+1)/r)**2/2);k/=k.sum()
+    for a in(0,1):v=np.apply_along_axis(lambda q:np.convolve(np.pad(q,3*r,mode="edge"),k,"valid"),a,v)
+    return v
+def clear(v,gamma=.74):
+    """A picture in which every thing can be told apart: dark corners are lifted, edges stand out and flat areas carry fewer dots."""
+    v=np.clip(v,0,1)**gamma;w=np.clip(v+.75*(v-blur(v,2))+.45*(v-blur(v,9)),0,1);x=w*4;lo=np.floor(x);u=np.clip((x-lo-.5)*1.75+.5,0,1);return(lo+u)/4

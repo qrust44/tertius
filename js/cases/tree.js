@@ -3,7 +3,7 @@ const t = (en, cs) => ({ en, cs });
 export default {
   id: 'tree', day: 11, place: 'yard', maxQuestions: 3, fee: 1000, echo: 'parking', title: t('The cherry tree', 'Třešeň'), seats: ['theo', 'iris'],
   about: t('Behind the café stands an old cherry tree. Theo wants it cut down, because its roots lift his paving and its branches take his light. Iris won’t let anybody touch it.', 'Za kavárnou stojí stará třešeň. Theo ji chce pokácet, protože mu kořeny zvedají dlažbu a větve berou světlo. Iris na ni nedá sáhnout.'),
-  wants: { theo: t('the tree cut and 6,000 marks for the paving', 'pokácet strom a 6 000 marek za dlažbu'), iris: t('the tree to stay as it is', 'aby strom zůstal, jak je') },
+  wants: { theo: t('the tree cut and 6,000 nokts for the paving', 'pokácet strom a 6 000 noktů za dlažbu'), iris: t('the tree to stay as it is', 'aby strom zůstal, jak je') },
   arrival: [
     { who: 'theo', mood: 'calm', puts: 'branch', say: t('This hit my window at four in the morning. I thought somebody was breaking in.', 'Tohle mi ve čtyři ráno bouchlo do okna. Myslel jsem, že se ke mně někdo dobývá.') },
     { who: 'iris', mood: 'angry', say: t('It’s a tree. There’s a storm. Trees move in a storm.', 'Je to strom. Je bouřka. V bouřce se stromy hýbou.') },
@@ -26,7 +26,7 @@ export default {
       t('“In fifty years [[never|it has never dropped as much as a twig on anybody]].”', '„Za padesát let [[never|z něj na nikoho nespadla ani větvička]].“')] },
     { id: 'repair', by: 'theo', title: t('Bill from the glazier', 'Účet od sklenáře'), rows: [
       t('Theo’s window, [[branch|broken by a branch, two years ago]]: 700.', 'Theovo okno, [[branch|rozbila ho větev, před dvěma lety]]: 700.')] },
-    { id: 'gardener', paid: 500, sale: t('A gardener from the park will come and knock on the trunk. 500 marks.', 'Zahradník z parku přijde a poklepe na kmen. 500 marek.'), title: t('What the gardener says', 'Co říká zahradník'), rows: [
+    { id: 'gardener', paid: 500, sale: t('A gardener from the park will come and knock on the trunk. 500 nokts.', 'Zahradník z parku přijde a poklepe na kmen. 500 noktů.'), title: t('What the gardener says', 'Co říká zahradník'), rows: [
       t('[[sound|Sound to the core]]. If two big branches come off, it will stand for another thirty years.', '[[sound|Zdravý až do dřeně]]. Když se uříznou dvě velké větve, vydrží dalších třicet let.')] },
   ],
   links: [
@@ -78,7 +78,7 @@ export default {
     if (v.pays === 6000) { if (k.has('drain')) { k.ev('drain-known'); k.move('people', -6); } else k.ev('paver'); }
     if (v.pays === 0 && k.has('fell')) k.ev('window-unpaid');
     if (v.pays === 700) k.ev('jar');
-    if (v.rules === 'new') { k.ev(k.roll('rules') < .6 ? 'new-rules' : 'new-quarrel'); k.move('people', k.roll('rules') < .6 ? 4 : -2); }
+    if (v.rules === 'new') { k.ev(k.roll('rules') < (k.has('talk-tree') ? .85 : .5) ? 'new-rules' : 'new-quarrel'); k.move('people', k.roll('rules') < (k.has('talk-tree') ? .85 : .5) ? 4 : -2); }
     if (v.rules === 'old') { k.ev('carpets'); k.move('people', -3); }
     k.ev(v.tree === 'cut' ? (k.roll('truth') < .5 ? 'truth-heart' : 'truth-light') : k.roll('truth') < .5 ? 'truth-letters' : 'truth-light2');
   },

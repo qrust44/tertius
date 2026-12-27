@@ -1,6 +1,6 @@
 // Walks every reachable state of every case and every verdict in it, then plays thousands of whole games. Run: npm test
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import cases from '../js/cases/index.js';
 import * as story from '../js/story.js';
 import * as paper from '../js/paper.js';
@@ -16,11 +16,11 @@ cases.forEach((c) => walk(c, c.id)); walk(story, 'story'); walk(paper, 'paper');
 
 const ONLY = process.argv[2], SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const total = { states: 0, ends: 0 };
-const CONTEXT = { tables: [{}, { rufusBroke: true }], kitchen: [{}, { theoParts: true, theoPaid: true }], television: [{ coatDario: true }, { coatMilo: true }, { coatCafe: true }], nose: [{}, { rufusBroke: true }, { rufusFixed: true }], courts: [{ darioListed: true, raid: true }, {}], candor: [{ bound: true, courtCandor: true }, { courtsOpen: true, abelAlone: true }], tax: [{ racket: true, bound: true }, { boycott: true, archiveOpen: true, irisWeb: true, otisCame: true }], dog: [{ abelPaid: true }], jaw: [{}, { darioListed: true, courtLibra: true }], tree: [{ theoPaid: true, irisShut: true }], door: [{ treeCut: true, courtLibra: true, abelPaid: true }, { courtCandor: true, courtsOpen: true }, { courtNew: true }], third: [{ ada12a: true, ada14b: true, habit_none: true }, { ada12c: true, habit_rule: true, treeStays: true }] };
-const RULES = /^(ada1[24][abc]|habit_)/;   // raised by the rules, not by a verdict
+const CONTEXT = { tables: [{}, { rufusBroke: true }], kitchen: [{}, { theoParts: true, theoPaid: true }], television: [{ coatDario: true }, { coatMilo: true }, { coatCafe: true }], nose: [{}, { rufusBroke: true }, { rufusFixed: true }], courts: [{ darioListed: true, raid: true }, {}], candor: [{ bound: true, courtCandor: true }, { courtsOpen: true, abelAlone: true }], tax: [{ racket: true, bound: true }, { boycott: true, archiveOpen: true, irisWeb: true, otisCame: true }], dog: [{ abelPaid: true }], jaw: [{}, { darioListed: true, courtLibra: true }], tree: [{ theoPaid: true, irisShut: true }], door: [{ treeCut: true, courtLibra: true, abelPaid: true }, { courtCandor: true, courtsOpen: true }, { courtNew: true }], third: [{ ada12a: true, ada14b: true, habit_none: true, listens: true, pressed: true }, { ada12c: true, habit_rule: true, treeStays: true }] };
+const RULES = /^(ada1[24][abc]|habit_|listens$|joins$|pressed$|wrote$)/;   // raised by the rules, not by a verdict
 // Memory: every flag somebody asks about is raised by an earlier case, and every line that waits for one is heard in some game (heard is filled below).
 const source = cases.map((c) => `${c.settle}${c.refuse}`), shots = new Set(), waits = new Map(), heard = new Set();
-for (const [n, c] of cases.entries()) for (const x of [...c.arrival, ...c.questions, ...c.documents, ...c.documents.flatMap((d) => d.rows)]) if (x.when) { waits.set(x, `${c.id}: ${[x.when].flat()}`); for (const w of [x.when].flat()) { const f = w.replace('!', ''); assert.ok(RULES.test(f) || source.slice(0, n).some((s) => s.includes(`'${f}'`)), `${c.id}: nobody raises ${f} before`); } }
+for (const [n, c] of cases.entries()) for (const x of [...c.arrival, ...c.questions, ...c.questions.flatMap((q) => q.more || []), ...c.documents, ...c.documents.flatMap((d) => d.rows)]) if (x.when) { waits.set(x, `${c.id}: ${[x.when].flat()}`); for (const w of [x.when].flat()) { const f = w.replace('!', ''); assert.ok(RULES.test(f) || source.slice(0, n).some((s) => s.includes(`'${f}'`)), `${c.id}: nobody raises ${f} before`); } }
 for (const [d, l] of Object.entries(story.FILMS)) if (+d) for (const q of l) if (q.when) for (const w of [q.when].flat()) assert.ok(source.slice(0, d - 1).some((s) => s.includes(`'${w.replace('!', '')}'`)), `film ${d}: nobody raises ${w}`);
 assert.deepEqual(cases.map((c) => c.day), Array.from({ length: 15 }, (_, i) => i + 1)); assert.deepEqual(Object.keys(story.DAYS).map(Number), cases.map((c) => c.day));
 for (const [n, cs] of cases.entries()) {
@@ -28,10 +28,11 @@ for (const [n, cs] of cases.entries()) {
   const all = new Set(cs.documents.flatMap((d) => d.rows.flatMap((r) => [...r.en.matchAll(/\[\[(\w+)\|/g)].map((m) => m[1]))));
   for (const l of cs.links) { assert.ok(all.has(l.a) && all.has(l.b), `${cs.id}: link ${l.id} has no place`); assert.ok(l.against === null || cs.wants[l.against], l.id); }
   for (const m of all) assert.ok(cs.links.some((l) => l.a === m || l.b === m), `${cs.id}: place ${m} leads nowhere`);
-  const ids = new Set([...cs.questions, ...cs.links, ...cs.documents].map((x) => x.id)), used = [...cs.reasons.flatMap((r) => r.proof), ...cs.questions.flatMap((q) => q.needs || []), ...cs.parts.flatMap((p) => [p.needs || [], ...p.options.map((o) => o.needs || [])].flat())];
+  const ids = new Set([...cs.questions, ...cs.links, ...cs.documents, ...cs.questions.flatMap((q) => q.more || [])].map((x) => x.id)), used = [...cs.reasons.flatMap((r) => r.proof), ...cs.questions.flatMap((q) => q.needs || []), ...cs.parts.flatMap((p) => [p.needs || [], ...p.options.map((o) => o.needs || [])].flat())];
   for (const p of used) assert.ok(ids.has(p), `${cs.id}: unknown ${p}`);
   for (const d of cs.documents) assert.ok(!d.by || cs.wants[d.by], `${cs.id}: ${d.id}`);
   assert.ok(cs.echo === undefined || cases.findIndex((c) => c.id === cs.echo) < n);
+  const opens = new Set(used.filter((x) => /^(heard|talk|ask)-/.test(x))); for (const q of cs.questions) for (const r of q.more || []) assert.ok(/^(heard|talk|ask)-/.test(r.id) && r.id.endsWith(`-${cs.id}`) && people[r.who], r.id);
   const chosen = new Set(), pairs = new Set(), events = new Set(), sound = new Map(), seen = new Set(), LETTERS = { ...story.COMMON, ...cs.events };
   const done = (s) => {
     total.ends++; assert.equal(s.phase, 'after'); assert.ok(Number.isFinite(s.money)); for (const t of Object.values(s.trust)) assert.ok(t >= 0 && t <= 100);
@@ -39,13 +40,13 @@ for (const [n, cs] of cases.entries()) {
   };
   const stack = (CONTEXT[cs.id] || [{}]).map((flags) => ({ ...R.newGame(1), n, money: 5000, flags }));
   while (stack.length) {
-    const s = stack.pop(), k = JSON.stringify([s.phase, [...s.found].sort(), [...s.asked].sort(), [...s.bought].sort(), s.offer, s.flags, s.money]); if (seen.has(k)) continue; seen.add(k);
+    const s = stack.pop(), k = JSON.stringify([s.phase, [...s.found].sort(), [...s.asked].sort(), [...s.bought].sort(), s.said.filter((x) => opens.has(x)).sort(), R.replies(s, cs).some((x) => opens.has(x.id)) && s.talk, s.offer, s.flags, s.money]); if (seen.has(k)) continue; seen.add(k);
     if (s.phase === 'verdict') {
       let i = seen.size % 7; for (const v of R.verdicts(s, cs)) { i++; if (seen.size > 400 && i % 7) continue;   // later states: a seventh of the verdicts, always a different one
         const seed = SEEDS[(i + seen.size) % 12], _ = Object.entries(v).forEach(([k, x]) => { chosen.add(`${k}:${x}`); if (R.reasoning({ ...s, verdict: v }, cs).fits) pairs.add(`${k}:${x}`); }), trust = i % 2 ? s.trust : { sureguard: 60, ironhold: 35, pennywatch: 40, people: cs.third ? 30 : 70 }, e = R.act({ ...s, seed, trust }, { t: 'verdict', ...v }, cases); done(e);
         if (e.result.why.points === 3) { const id = JSON.stringify(v); (sound.get(id) || sound.set(id, new Set()).get(id)).add(e.result.events.join()); } } continue; }
     if (s.phase === 'arrival') for (const seed of SEEDS) done(R.act({ ...s, seed }, { t: 'decline' }, cases));
-    const as = R.actions(s, cases); assert.ok(as.length, `stuck in ${k}`); for (const a of as) if (a.t !== 'decline') stack.push(R.act(s, a, cases));
+    const as = R.actions(s, cases); assert.ok(as.length, `stuck in ${k}`); for (const a of as) if (a.t !== 'decline' && a.t !== 'phone' && (a.t !== 'reply' || opens.has(a.r))) stack.push(R.act(s, a, cases));
   }
   for (const e in cs.events) assert.ok(events.has(e), `${cs.id}: event never happens: ${e}`);
   for (const p of cs.parts) { assert.ok(p.options.length >= 2, `${cs.id}: ${p.id} is no choice`); for (const o of p.options) assert.ok(chosen.has(`${p.id}:${o.id}`) && pairs.has(`${p.id}:${o.id}`), `${cs.id}: nobody can choose ${p.id} ${o.id} with a reason that fits`); }
@@ -62,17 +63,16 @@ if (!ONLY || ONLY === 'games') for (let g = 0; g < 3600; g++) {
   for (let step = 0; s.phase !== 'end'; step++) {
     assert.ok(step < 900, 'endless'); const cs = cases[s.n]; let a;
     if (s.phase === 'arrival') { const l = story.FILMS[cs.day].filter((q) => R.on(s, q)), secs = l.reduce((a, q) => a + q.secs, 0); assert.ok(secs >= 30 && (s.n === 0 || secs < length[0]), `the film of day ${cs.day} takes ${secs} s`); if (!s.n) length[0] = secs; l.forEach((q) => shots.add(q)); }
-    if (s.phase === 'arrival' && R.quoted(s) && paper.QUOTED[cs.id]) { const q = paper.QUOTED[cs.id]; assert.ok(cs.arrival.some((x) => x.who === q.who && R.on(s, x))); said.add(cs.id); }
     if (s.phase === 'arrival') { const who = cs.arrival.filter((x) => R.on(s, x)); assert.ok(who.length >= 3 && who.length <= 7, `${cs.id}: ${who.length} lines`); for (const x of waits.keys()) if (R.on(s, x)) heard.add(x); R.office(s).things.forEach((x) => things.add(x)); assert.ok(R.questions(s, cs).length >= cs.seats.length - 1, `${cs.id}: nothing to ask`); }
-    if (s.phase === 'verdict') { const l = paper.AIR[cs.id].find(([f]) => !f || R.on(s, { when: f })); assert.ok(l, cs.id); aired.add(l); const vs = [...R.verdicts(s, cs)], pick = () => vs[rnd(vs.length)]; let best = pick(); if (style < 4) for (let i = 0; i < 30; i++) { const v = pick(); if (R.reasoning({ ...s, verdict: v }, cs).points > R.reasoning({ ...s, verdict: best }, cs).points) best = v; } a = { t: 'verdict', ...best, ...(g % 3 ? { words: `case ${s.n}` } : {}) }; }
-    else { let as = R.actions(s, cases); if (!(style === 5 && s.phase === 'arrival' && rnd(2))) as = as.filter((x) => x.t !== 'decline'); if (style === 3) as = as.filter((x) => x.t !== 'offer' || x.o === 'later'); if (style === 2) as = as.filter((x) => x.t !== 'offer' || x.o === 'tell'); const links = as.filter((x) => ['link', 'look', 'ask'].includes(x.t)); a = style < 4 && links.length && rnd(4) ? links[rnd(links.length)] : as[rnd(as.length)]; }
+    if (s.phase === 'verdict') { const l = paper.AIR[cs.id].find(([f]) => !f || R.on(s, { when: f })); assert.ok(l, cs.id); aired.add(l); const vs = [...R.verdicts(s, cs)], pick = () => vs[rnd(vs.length)]; let best = pick(); if (style < 4) for (let i = 0; i < 30; i++) { const v = pick(); if (R.reasoning({ ...s, verdict: v }, cs).points > R.reasoning({ ...s, verdict: best }, cs).points) best = v; } a = { t: 'verdict', ...best, ...(g % 3 && !s.n ? { words: 'case 0' } : {}) }; }
+    else { let as = R.actions(s, cases); if (!(style === 5 && s.phase === 'arrival' && rnd(2))) as = as.filter((x) => x.t !== 'decline'); if (style === 3) as = as.filter((x) => x.t !== 'offer' || x.o === 'later'); if (style === 2) as = as.filter((x) => x.t !== 'offer' || x.o === 'tell'); const more = as.filter((x) => x.t === 'reply' || x.t === 'phone'), kind = ['heard', 'talk', 'ask'][g % 3], links = as.filter((x) => ['link', 'look', 'ask'].includes(x.t)); a = more.length && rnd(5) ? more.find((x) => x.r?.startsWith(kind)) || more[rnd(more.length)] : style < 4 && links.length && rnd(4) ? links[rnd(links.length)] : as[rnd(as.length)]; }
     if (s.phase === 'arrival' && rnd(2)) s.notes = { ...s.notes, [cs.id]: `line of ${cs.id}\nab` };
     const b = R.comeback(s, cases), v = R.visitor(s, cases); if (b) { assert.ok(as_only(R.actions(s, cases), 'back')); assert.ok(b.i < s.n && s.log[b.i].verdict && cs.day >= 7 && cs.day <= 11); const id = `${cases[b.i].id}${b.k}`; came.set(id, (came.get(id) || new Set()).add(b.real)); }
     if (v !== null) { assert.ok(v.day === cs.day && (v.i === null ? visits.TALKS[v.day] : visits.TRIFLES[v.i] && visits.ADDS[v.day])); guests++; a = { t: 'guest', o: rnd(3) }; }
     s = R.act(s, a, cases); if (g % 4 === 0) assert.ok(R.valid(JSON.parse(JSON.stringify(s)), cases), `game ${g}: a save that would not load, ${s.phase} ${s.n}`); if (s.phase === 'explain') turned++; if (s.result) s.result.events.forEach((e) => story.COMMON[e] && commons.add(e));
   }
   assert.equal(s.guests.length, 5, 'Ada comes in every game'); assert.equal(new Set(s.guests.map((x) => x.i)).size, 4); for (const l of [story.LAST.lamps, story.LAST.flat]) assert.equal(l.filter((q) => R.on(s, q)).length, 1); for (const q of [...story.LAST.lamps, ...story.LAST.flat]) if (R.on(s, q)) shots.add(q); if (s.log.every((l) => l.verdict && !l.overturned)) assert.ok(s.back, 'somebody comes back');
-  for (let n = 0; n < cases.length; n++) { const x = R.stray(s, n); assert.equal(!!x, [2, 4, 6, 8, 10, 12, 14].includes(n)); if (x?.text && s.notes[cases[n]?.id]) assert.ok(/^(line of|case) /.test(x.text)); } { const a = R.stray(s, 6), b = R.stray(s, 10); if (a.text) assert.equal(a.text, b.text); }
+  assert.equal(!!s.flags.wrote, !!s.log[0].verdict?.words); { const n = (k) => s.log.reduce((a, l) => a + l.at.said.filter((x) => x.startsWith(k)).length, 0); for (const [k, f, m] of [['heard-', 'listens', 5], ['talk-', 'joins', 5], ['phone-', 'pressed', 3]]) assert.equal(!!s.flags[f], n(k) >= m, `${f}: ${n(k)}`); }
   const f = R.fate(s); for (const k in f) parts[k][f[k]] = (parts[k][f[k]] || 0) + 1; whole.add(Object.values(f).join());
   assert.equal(s.log.length, cases.length); for (const l of s.log) { assert.ok(l.events.length); assert.equal(!l.verdict, l.declined); } const e = R.ending(s); ends[e] = (ends[e] || 0) + 1; if (s.money < 0) broke++;
   for (const l of s.log) { const h = paper.HEADS[l.case].find(([e]) => l.events.includes(e)); assert.ok(h, `no headline: ${l.case} ${l.events}`); printed.add(h); }
@@ -86,11 +86,13 @@ if (!ONLY || ONLY === 'games') { for (const e in story.ENDINGS) assert.ok(ends[e
   for (const [k, l] of Object.entries(paper.HEADS)) for (const h of l) assert.ok(printed.has(h), `never printed: ${k} ${h[0]}`);
   for (const [k, l] of Object.entries(paper.AIR)) for (const x of l) assert.ok(aired.has(x), `never on the air: ${k} ${x[0]}`);
   assert.equal(guests, 18000); for (const [k, l] of Object.entries(visits.BACK)) l.forEach((_, i) => assert.equal(came.get(`${k}${i}`)?.size, 2, `${k}${i} never comes back both ways`)); assert.equal(visits.TRIFLES.length, R.TRIFLES); for (const x of visits.TRIFLES) assert.equal(x.options.length, R.ANSWERS);
-  assert.equal(said.size, Object.keys(paper.QUOTED).length); assert.ok(looked > 800 && otherwise > looked * .5, `${otherwise} of ${looked}`);
+  assert.ok(looked > 800 && otherwise > looked * .5, `${otherwise} of ${looked}`);
   for (const [x, name] of waits) assert.ok(name.includes('habit_none') || heard.has(x), `never heard: ${name}`);
-  for (const [k, all] of [['street', story.STREETS], ['power', story.POWERS]]) for (const e in all) { assert.ok(parts[k][e] > 12, `${k} ${e}: ${JSON.stringify(parts[k])}`); assert.ok(story.FILMS[e] && story.LATER[e]); }
-  for (const l of [...Object.entries(story.FILMS).filter(([d]) => +d).map(([, l]) => l), story.LAST.lamps, story.LAST.flat]) for (const q of l) assert.ok(shots.has(q), `never shown: ${q.when} ${q.text?.en}`);
+  for (const [k, all] of [['street', story.STREETS], ['power', story.POWERS]]) for (const e in all) { assert.ok(parts[k][e] > 12, `${k} ${e}: ${JSON.stringify(parts[k])}`); assert.ok(story.FILMS[e]  ); }
+  for (const l of [...Object.entries(story.FILMS).filter(([d]) => +d).map(([, l]) => l), story.LAST.lamps, story.LAST.flat]) for (const q of l) assert.ok(shots.has(q), `never shown: ${q.when} ${q.film}`);
   for (const x of Object.keys(story.MORNING)) assert.ok(things.has(x), `${x} never stands in the office`); assert.ok(whole.size > 60, `only ${whole.size} different endings`); }
+{ const keys = [...readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8').matchAll(/(?:^|[ ,{])'?([\w-]+)'?: \['/gm)].map((m) => m[1]); assert.deepEqual(keys.filter((k, i) => keys.indexOf(k) !== i), [], 'the same word twice in ui.js'); }
+for (let n = 0; n < cases.length; n++) { const x = R.stray(n); assert.equal(x !== null, [2, 4, 6, 8, 10, 12, 14].includes(n)); if (x !== null) assert.ok(visits.STRAY[x]); } for (const l of Object.values(paper.HEADS)) for (const h of l) assert.ok(existsSync(new URL(`../img/press/${h[3]}.png`, import.meta.url)), `no photograph ${h[3]}`);
 assert.equal(R.words('  a\n b '), 'a b.'); assert.equal(R.words('Why?'), 'Why?'); assert.equal(R.words(null), ''); assert.ok(R.words('ř'.repeat(300)).length <= R.WORDS + 1); assert.deepEqual(Object.keys(paper.SMALL).map(Number), cases.map((c) => c.day));
 { const src = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'), map = src.slice(src.indexOf('mood(name ==='), src.indexOf("'end' ? 'end' : 'street')")), moods = readFileSync(new URL('../js/sound.js', import.meta.url), 'utf8').match(/const MOODS = \{(.*)\};/)[1];
   const used = [...map.matchAll(/(?:\? |: |\()'(\w+)'/g)].map((m) => m[1]); assert.ok(used.length > 12); for (const m of used) assert.ok(new RegExp(`\\b${m}: `).test(moods), `no music for the mood ${m}`); }
@@ -101,7 +103,9 @@ if (!ONLY || ONLY === 'saves') { let refused = 0, tried = 0; for (let g = 0; g <
   const paths = []; const dig = (o, p) => { for (const k in o) { paths.push([...p, k]); if (o[k] && typeof o[k] === 'object') dig(o[k], [...p, k]); } }; dig(s, []);
   for (let i = 0; i < 250; i++) { const x = JSON.parse(JSON.stringify(s)), p = paths[rnd(paths.length)]; let o = x; for (const k of p.slice(0, -1)) o = o[k]; const k = p.at(-1), junk = [undefined, null, 0, -1, 99, 1e9, '', 'x', '<b>', [], {}, true, [null], { en: 'x' }][rnd(14)]; if (junk === undefined) { if (Array.isArray(o)) o.splice(+k, 1); else delete o[k]; } else o[k] = junk;
     tried++; const save = JSON.parse(JSON.stringify(x)); let ok; assert.doesNotThrow(() => { ok = R.valid(save, cases); }, `valid itself falls over ${p}`); if (!ok) { refused++; continue; }
-    const y = { seen: {}, notes: {}, back: null, ...save }; assert.doesNotThrow(() => { R.office(y); R.fate(y); for (let n = 0; n < 15; n++) R.stray(y, n); R.quoted(y); if (y.phase !== 'end') for (const a of R.actions(y, cases)) R.act(y, a, cases); y.log.forEach((l, j) => l.at && R.rewind(y, j)); }, `game ${g}: ${p.join('.')} = ${JSON.stringify(junk)}`); } }
+    const y = { seen: {}, notes: {}, back: null, ...save }; assert.doesNotThrow(() => { R.office(y); R.fate(y); for (let n = 0; n < 15; n++) R.stray(n); if (y.phase !== 'end') for (const a of R.actions(y, cases)) R.act(y, a, cases); y.log.forEach((l, j) => l.at && R.rewind(y, j)); }, `game ${g}: ${p.join('.')} = ${JSON.stringify(junk)}`); } }
   assert.ok(refused > tried * .3, `${refused} of ${tried}`); for (const x of [null, 0, '', [], {}, 'x', { v: 5 }]) assert.equal(R.valid(x, cases), false); }
 assert.throws(() => R.act(R.newGame(1), { t: 'verdict', coat: 'milo', other: 'leave', reason: 'proof' }, cases));
 console.log(`ok: ${texts} texts in both languages, ${cases.length} cases, ${total.states} states, ${total.ends} verdicts, endings ${JSON.stringify(ends)}, in debt ${broke}, ${whole.size} whole endings, ${JSON.stringify(parts)}`);
+// today's newspaper lies somewhere on every day, on the street only where one looks around the street
+{ const S = await import('../js/story.js'), C = (await import('../js/cases/index.js')).default; for (let d = 1; d <= 15; d++) { const q = S.DAILY[d]; assert.ok(q && q.at.length === 2 && q.f >= 0 && q.f < 4, `paper of day ${d}`); assert.equal(!!q.look, C.find((x) => x.day === d).site === 'street', `paper of day ${d}`); } }

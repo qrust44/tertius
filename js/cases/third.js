@@ -18,12 +18,13 @@ export default {
     habit('cause', 'Whoever caused the damage puts it right.', 'Kdo škodu způsobil, ten ji napraví.'), habit('proof', 'Whoever wants something has to show it is theirs.', 'Kdo něco chce, musí doložit, že je to jeho.'), habit('deter', 'Whoever hits has to pay more than they broke.', 'Kdo bije, zaplatí víc, než kolik rozbil.'),
     habit('share', 'Everyone answers for their own part of the damage.', 'Každý odpovídá za svůj díl škody.'), habit('honest', 'Whoever hides something from the arbiter loses the benefit of the doubt.', 'Kdo rozhodci něco zatají, tomu se v pochybnostech nevěří.'), habit('rule', 'What was agreed counts.', 'Platí, co bylo dohodnuto.'),
     { who: 'ada', mood: 'calm', when: 'habit_none', say: t('I wanted to read your verdicts. There aren’t any. So this will be the first one.', 'Chtěla jsem si přečíst vaše verdikty. Žádné tam nejsou. Tak tenhle bude první.') },
+    { who: 'ada', mood: 'away', when: 'wrote', say: t('And this. It hung above his bed. He had copied it from the first verdict you ever wrote: ‘{words}’', 'A ještě tohle. Měl to nad postelí. Opsal si to z prvního verdiktu, který jste napsali: ‚{words}‘') },
   ],
-  terms: t('The third chair is his and it will stay empty. Ada pays you five marks, she hasn’t got more. This time don’t look for what doesn’t fit together. Look for what belongs together: most of these papers are sentences from your own files.', 'Třetí židle je jeho a zůstane prázdná. Ada ti zaplatí pět marek, víc nemá. Tentokrát nehledej, co si odporuje. Hledej, co patří k sobě: většina těch papírů jsou věty z tvých vlastních spisů.'),
+  terms: t('The third chair is his and it will stay empty. Ada pays you five nokts, she hasn’t got more. This time don’t look for what doesn’t fit together. Look for what belongs together: most of these papers are sentences from your own files.', 'Třetí židle je jeho a zůstane prázdná. Ada ti zaplatí pět noktů, víc nemá. Tentokrát nehledej, co si odporuje. Hledej, co patří k sobě: většina těch papírů jsou věty z tvých vlastních spisů.'),
   documents: [
     { id: 'shelf', at: [66, 62], spot: t('The shelf', 'Police'), title: t('The shelf above the bed', 'Police nad postelí'), rows: [
       t('Fourteen boxes from light bulbs, one for each lamp. Thirteen are empty. In the last one there’s a new bulb.', 'Čtrnáct krabiček od žárovek, pro každou lampu jedna. Třináct je prázdných. V poslední je nová žárovka.'),
-      t('A bundle of bills: [[bulbs|bulbs, 90 marks a month, every month for eleven years]].', 'Svazek účtů: [[bulbs|žárovky, 90 marek měsíčně, každý měsíc, jedenáct let]].')] },
+      t('A bundle of bills: [[bulbs|bulbs, 90 nokts a month, every month for eleven years]].', 'Svazek účtů: [[bulbs|žárovky, 90 noktů měsíčně, každý měsíc, jedenáct let]].')] },
     { id: 'map', at: [196, 50], spot: t('The map on the wall', 'Mapa na zdi'), title: t('A map of the lamps', 'Mapa lamp'), rows: [
       t('Third Street in pencil and fourteen circles.', 'Třetí ulice tužkou a čtrnáct koleček.'),
       t('By the café: [[glass|Wednesday, 3:10 at night, bringing the new glass]].', 'U kavárny: [[glass|středa, 3:10 v noci, nesu nové sklo]].'),
@@ -50,7 +51,7 @@ export default {
       t('[[slip|“One small cake, for one person, for Sunday 2 November. Icing: THANK YOU.”]]', '[[slip|„Jeden malý dort, pro jednu osobu, na neděli 2. listopadu. Nápis: DĚKUJEME.“]]')] },
     { id: 'old4', title: t('From your files: Two courts', 'Z tvých spisů: Dva soudy'), rows: [
       t('[[ladder|“A man on a ladder by the lamp may have seen it. Not questioned, nobody took his name.”]]', '[[ladder|„Muž na žebříku u lampy to možná viděl. Nevyslechnut, jméno nikdo nezapsal.“]]')] },
-    { id: 'rent', paid: 200, sale: t('The landlord won’t open his rent book for nothing. 200 marks.', 'Domácí zadarmo knihu nájmů neotevře. 200 marek.'), title: t('The landlord’s rent book', 'Kniha nájmů od domácího'), rows: [
+    { id: 'rent', paid: 200, sale: t('The landlord won’t open his rent book for nothing. 200 nokts.', 'Domácí zadarmo knihu nájmů neotevře. 200 noktů.'), title: t('The landlord’s rent book', 'Kniha nájmů od domácího'), rows: [
       t('Flat 3: paid every month, in coins. [[debt|Nothing since August]]. To be cleared by Thursday 23 October.', 'Byt 3: placeno každý měsíc, v drobných. [[debt|Od srpna nic]]. Vyklidit do čtvrtka 23. října.')] },
   ],
   links: [
@@ -88,8 +89,9 @@ export default {
     { id: 'who', name: t(`Who is to blame that ${THIRD} is gone`, `Kdo může za to, že je ${THIRD} pryč`), options: [
       { id: 'nobody', text: t('Nobody. No agreement was broken.', 'Nikdo. Žádná dohoda se neporušila.') }, { id: 'silas', text: t('Silas. He knew about it and said nothing.', 'Silas. Věděl o tom a mlčel.') }, { id: 'all', text: t('Everybody whom he lit the way. You too.', 'Všichni, kterým svítil na cestu. Ty taky.') }] },
     { id: 'lamps', name: t('The lamps on Third Street', 'Lampy na Třetí ulici'), options: [
-      { id: 'street', text: t('The street pays for them, every house a little.', 'Zaplatí je ulice, každý dům trochu.') }, { id: 'iron', text: t('Ironhold takes them over, for 200 marks a month.', 'Převezme je Ironhold, za 200 marek měsíčně.') }, { id: 'own', text: t('Everybody lights the place in front of their own door.', 'Každý si svítí před svými dveřmi.') }] },
+      { id: 'street', text: t('The street pays for them, every house a little.', 'Zaplatí je ulice, každý dům trochu.') }, { id: 'iron', text: t('Ironhold takes them over, for 200 nokts a month.', 'Převezme je Ironhold, za 200 noktů měsíčně.') }, { id: 'you', when: 'listens', text: t('You. You know by now where they are and who switched them on.', 'Ty. Už víš, kde jsou a kdo je rozsvěcel.') }, { id: 'own', text: t('Everybody lights the place in front of their own door.', 'Každý si svítí před svými dveřmi.') }] },
     { id: 'flat', name: t('Flat 3', 'Byt 3'), options: [{ id: 'wait', text: t('It stays as it is, in case he comes back.', 'Zůstane, jak je, kdyby se vrátil.') }, { id: 'let', text: t('The landlord may let it. He is owed for three months.', 'Domácí ho smí pronajmout. Nedostal tři měsíce zaplaceno.') }] },
+    { id: 'next', needs: 'ask-third', name: t('And when somebody comes alone', 'A když příště přijde někdo sám'), options: [{ id: 'open', text: t('They will be heard. Silas will open the door for them, every morning.', 'Vyslechne se. Každé ráno mu otevře Silas.') }, { id: 'no', text: t('It can’t be done without the other side.', 'Bez druhé strany to nejde.') }] },
   ],
   summary: (v) => ({ nobody: t(`Nobody is to blame that ${THIRD} is gone.`, `Za to, že je ${THIRD} pryč, nikdo nemůže.`), silas: t(`Silas is to blame that ${THIRD} is gone.`, `Za to, že je ${THIRD} pryč, může Silas.`), all: t(`Everybody is to blame that ${THIRD} is gone.`, `Za to, že je ${THIRD} pryč, můžou všichni.`) })[v.who],
   reasons: [
@@ -97,7 +99,7 @@ export default {
     { id: 'consent', p: 'consent', fits: (v) => v.who === 'nobody', proof: ['chose', 'a-chose', 'shelf'], text: t('Whoever hasn’t agreed on anything can’t want anything from anybody.', 'Kdo si nic nedomluvil, nemůže po nikom nic chtít.') },
     { id: 'share', p: 'share', fits: (v) => v.who === 'all', proof: ['cake', 'a-cake', 'witness', 'home'], text: t('Everyone answers for their own part. Also for what they took and never asked who from.', 'Každý odpovídá za svůj díl. I za to, co bral a nezeptal se od koho.') },
     { id: 'honest', p: 'honest', fits: (v) => v.who !== 'nobody', proof: ['turn', 's-turn', 's-glass', 'glass'], text: t('Whoever knew and said nothing answers for the silence.', 'Kdo věděl a mlčel, odpovídá za to ticho.') },
-    { id: 'hear', p: 'hear', fits: (v) => v.flat === 'wait', proof: ['turn', 'witness', 'a-window'], text: t('Whoever has never been heard must have somewhere to come back to.', 'Koho nikdy nikdo nevyslechl, ten musí mít kam se vrátit.') },
+    { id: 'hear', p: 'hear', fits: (v) => v.flat === 'wait' || v.next === 'open', proof: ['turn', 'witness', 'a-window'], text: t('Whoever has never been heard must have somewhere to come back to.', 'Koho nikdy nikdo nevyslechl, ten musí mít kam se vrátit.') },
   ],
   sound: (v, has) => (v.who === 'nobody' ? !has('turn') && !has('cake') : v.who === 'silas' ? has('turn') || has('s-why') || has('glass') : has('cake') || has('witness') || has('home')),
   settle(k) {
@@ -106,6 +108,8 @@ export default {
     if (v.lamps === 'street') { const good = k.trust.people >= 45 || k.roll('hat') < .4; k.ev(good ? 'hat-full' : 'hat-empty'); k.flag(good ? 'lampsStreet' : 'lampsFew'); k.move('people', good ? 5 : -2); }
     if (v.lamps === 'iron') { k.ev('iron-lamps'); k.flag('lampsIron'); k.move('ironhold', 8); k.move('people', -4); }
     if (v.lamps === 'own') { k.ev('own-lamps'); k.flag('lampsOwn'); k.move('people', 1); }
+    if (v.lamps === 'you') { k.ev('your-lamps'); k.flag('lampsYou'); k.move('people', 6); }
+    if (v.next === 'open') { k.ev('silas-opens'); k.flag('doorOpen'); k.move('people', 3); }
     k.ev(v.flat === 'wait' ? 'flat-waits' : 'flat-let'); k.flag(v.flat === 'wait' ? 'flatWaits' : 'flatLet');
     k.ev(k.roll('truth') < .5 ? 'truth-bulb' : 'truth-coat');
   },
@@ -116,7 +120,9 @@ export default {
     'who-all': { from: t('Street News', 'Pouliční noviny'), text: t('The whole street has lost its case and nobody appeals. One would have to say that it has nothing to do with them.', 'Celá ulice prohrála soud a nikdo se neodvolává. Musel by totiž říct, že se ho to netýká.') },
     'hat-full': { from: t('The market', 'Trh'), text: t('There’s a hat for bulbs on the counter. By the evening there was enough in it for all fourteen, and a button with red thread.', 'Na pultu stojí klobouk na žárovky. Do večera v něm bylo na všech čtrnáct a k tomu knoflík s červenou nití.') },
     'hat-empty': { from: t('The market', 'Trh'), text: t('There’s a hat for bulbs on the counter. Everybody looks first how much the one before them has put in.', 'Na pultu stojí klobouk na žárovky. Každý se napřed podívá, kolik tam dal ten před ním.') },
-    'iron-lamps': { from: 'Ironhold', text: t('We are taking over the lamps. 200 marks a month. Where nobody pays, there will be no light.', 'Lampy přebíráme. 200 marek měsíčně. Kde se neplatí, tam se nesvítí.') },
+    'iron-lamps': { from: 'Ironhold', text: t('We are taking over the lamps. 200 nokts a month. Where nobody pays, there will be no light.', 'Lampy přebíráme. 200 noktů měsíčně. Kde se neplatí, tam se nesvítí.') },
+    'your-lamps': { from: 'Ada', text: t('I saw you from the window. The ladder has to lean from the other side, he always put a brick under it. The brick is behind your door.', 'Viděla jsem vás z okna. Žebřík se dává z druhé strany, vždycky ho podkládal cihlou. Ta cihla je u vás za dveřmi.') },
+    'silas-opens': { from: 'Silas', text: t('I was there at seven. A girl was sitting on the stairs. She didn’t know who she was complaining about. I made her some tea.', 'Byl jsem tam v sedm. Na schodech seděla holka. Nevěděla, na koho si stěžuje. Uvařil jsem jí čaj.') },
     'own-lamps': { from: t('Street News', 'Pouliční noviny'), text: t('Everybody now lights the place in front of their own door. Between the houses it’s dark. That bit is nobody’s.', 'Každý si teď svítí před svými dveřmi. Mezi domy je tma. Ten kousek nepatří nikomu.') },
     'flat-waits': { from: t('The landlord', 'Domácí'), text: t('Flat 3 stays empty, then. The key is under the mat. I’m not saying what for.', 'Tak byt 3 zůstane prázdný. Klíč je pod rohožkou. Neříkám proč.') },
     'flat-let': { from: t('The landlord', 'Domácí'), text: t('Flat 3 is let from tomorrow. The new tenant asked what the map with the circles was for. I said nothing in particular.', 'Byt 3 je od zítřka pronajatý. Nový nájemník se ptal, k čemu je ta mapa s kolečky. Řekl jsem, že k ničemu.') },

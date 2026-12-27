@@ -24,8 +24,28 @@ Pictures are drawn by scripts in `tools/art`, music and sounds are synthesised i
 
 No framework, no build step, no tracking. The game is saved only in your browser. / Bez frameworku, sestavování a sledování. Hra se ukládá jen v prohlížeči.
 
+The films and the photographs in the paper are rendered in Blender (Cycles) by the scripts in `tools/film` and only the finished pictures are part of the game, on purpose in few and large pixels. To shoot them again: / Filmy a fotky v novinách kreslí Blender (Cycles) skripty v `tools/film`, ve hře jsou jen hotové obrázky, schválně z mála velkých bodů. Nové natočení:
+
+```bash
+python3 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy numpy pillow scikit-image
+```
+
+```bash
+mkdir -p /tmp/tertius-humans && curl -L https://registry.npmjs.org/ara3d-data/-/ara3d-data-1.4.0.tgz | tar xz -C /tmp/tertius-humans --strip-components=1
+```
+
+```bash
+/tmp/bl/bin/python tools/film/shoot.py judge
+```
+
+```bash
+/tmp/bl/bin/python tools/film/press.py cafe_dario
+```
+
+People in them are built from [MakeHuman](http://www.makehumancommunity.org) bodies, clothes and hair (CC0, public domain), as packed in the npm package `ara3d-data`. / Lidé v nich jsou z těl, šatů a vlasů projektu MakeHuman (CC0, volné dílo) z balíčku `ara3d-data`.
+
 ## Licence
 
-Code, texts and pictures: [MIT](LICENSE), © Hrot. Fonts: Newsreader, Jost, Courier Prime and Bebas Neue (in the logo; the spare one uses Special Elite, Apache 2.0), SIL Open Font License (`fonts/`).
+Code, texts and pictures: [MIT](LICENSE), © Hrot. Fonts: Newsreader, Courier Prime and Bebas Neue (in the logo; the spare one uses Special Elite, Apache 2.0), SIL Open Font License (`fonts/`).
 
-Kód, texty a obrázky: [MIT](LICENSE), © Hrot. Písma Newsreader, Jost, Courier Prime a Bebas Neue (v logu) mají licenci SIL OFL (`fonts/`).
+Kód, texty a obrázky: [MIT](LICENSE), © Hrot. Písma Newsreader, Courier Prime a Bebas Neue (v logu) mají licenci SIL OFL (`fonts/`).
