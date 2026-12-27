@@ -7,11 +7,15 @@ from room import back,front,desk,paper,photo,news,tape,folder
 from places import PLACES,table
 from things import candles,flames,button,CASES
 from cards import CARDS
+from gifts import ends,gifts,props,wall,clips
 from portraits import sheet
 from scenes import street,city,seal,cars,snow,boards
 from logo import wordmark
 OUT=Path(__file__).resolve().parents[2]/"img"
 SITTERS={"theo":("calm","nervous","angry"),"iris":("calm","nervous","caught","angry"),"magnus":("calm","angry"),"milo":("calm","nervous"),"dario":("calm","nervous","angry"),"rufus":("calm","nervous","angry"),"abel":("calm","nervous","angry"),"silas":("calm",)}
+for w in SITTERS:
+    if w!="silas":SITTERS[w]+=("smile","away")
+SITTERS["milo"]+=("angry",);SITTERS["magnus"]+=("nervous",)
 def save(im,name):
     im.quantize(32,method=Image.Quantize.FASTOCTREE if im.mode=="RGBA" else Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE).save(OUT/f"{name}.png",optimize=True)
 if __name__=="__main__":
@@ -29,6 +33,7 @@ if __name__=="__main__":
             for n,a in zip(PLACES,pool.map(table,PLACES)):save(a,f"{n}-table")
         for n,f in PLACES.items():save(f(),n)
         for n,f in CARDS.items():save(f(),n)
+        save(gifts(),"gifts");save(ends(),"ends");save(props(),"props");save(clips(),"clips");save(wall("poor"),"office-poor");save(wall("broken"),"office-broken")
         save(city(),"city-night");save(city(True),"city-day");save(city(near=True),"rail-night");save(city(True,True),"rail-day");save(boards(),"boards");save(back(),"room-back");save(front(),"room-front");save(front(False),"room-call");save(paper(),"paper");save(photo(),"photo");save(button(),"phone");save(candles(),"candle");save(candles(40,40,22,1.02,False),"candle-top");save(flames(11),"flame");save(flames(19),"flame-logo")
         save(wordmark(),"wordmark")
         s=seal();save(s,"seal")

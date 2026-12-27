@@ -5,8 +5,9 @@ export default {
   about: t('Rufus broke Abel’s nose in the bar. Abel carries crates for a living and has no agency. Nobody else wanted the case.', 'Rufus zlomil v baru Abelovi nos. Abel se živí nošením beden a nemá žádnou agenturu. Případ nikdo jiný nechtěl.'),
   wants: { abel: t('6,300 marks, three weeks’ wages', '6 300 marek, mzdu za tři týdny'), rufus: t('to pay the doctor and nothing more', 'zaplatit doktora a dost') },
   arrival: [
-    { who: 'abel', mood: 'angry', say: t('I don’t pay anybody, so nobody came with me. I’ll say it straight away, so that you don’t wait for them.', 'Nikomu neplatím, takže se mnou nikdo nepřišel. Říkám to rovnou, ať na ně nečekáte.') },
-    { who: 'rufus', mood: 'nervous', when: '!rufusBroke', say: t('I hit him. Once. I’m not proud of it. But he isn’t a saint either.', 'Praštil jsem ho. Jednou. Nejsem na to hrdý. Ale svatý není ani on.') },
+    { who: 'abel', mood: 'angry', puts: 'bill', say: t('I don’t pay anybody, so nobody came with me. I’ll say it straight away, so that you don’t wait for them.', 'Nikomu neplatím, takže se mnou nikdo nepřišel. Říkám to rovnou, ať na ně nečekáte.') },
+    { who: 'rufus', mood: 'nervous', when: ['!rufusBroke', '!rufusFixed'], puts: 'money', say: t('I hit him. Once. I’m not proud of it. But he isn’t a saint either.', 'Praštil jsem ho. Jednou. Nejsem na to hrdý. Ale svatý není ani on.') },
+    { who: 'rufus', mood: 'away', when: 'rufusFixed', puts: 'money', say: t('I hit him. Once. I’d made fourteen new doors, for nothing, as you said. I went for a beer and he laughed about the old ones.', 'Praštil jsem ho. Jednou. Udělal jsem čtrnáct nových dvířek, zadarmo, podle vašeho verdiktu. Šel jsem na pivo a on se smál těm starým.') },
     { who: 'rufus', mood: 'angry', when: 'rufusBroke', say: t('I hit him. Once. You know what kind of year I’ve had, you signed it.', 'Praštil jsem ho. Jednou. Jaký mám rok, to víte, je pod ním váš podpis.') },
     { who: 'abel', mood: 'calm', say: t('I work with my hands and my back. With this I can’t even breathe on the stairs.', 'Živím se rukama a zády. S tímhle se ani nenadechnu na schodech.') },
   ],
@@ -33,16 +34,19 @@ export default {
     { id: 'a-agency', who: 'abel', mood: 'angry', ask: t('Why don’t you have an agency?', 'Proč nemáte agenturu?'),
       say: t('Forty marks a month is forty marks. And Pennywatch asks who you owe. I don’t like that question.', 'Čtyřicet marek měsíčně je čtyřicet marek. A Pennywatch se ptá, komu dlužíte. Tu otázku nemám rád.'),
       then: { who: 'rufus', mood: 'calm', say: t('He isn’t missing much.', 'O moc nepřišel.') } },
-    { id: 'r-money', who: 'rufus', mood: 'nervous', ask: t('How much could you pay now?', 'Kolik byste dokázal zaplatit hned?'),
+    { id: 'r-broke', who: 'rufus', mood: 'away', when: 'rufusBroke', ask: t('How much could you pay now?', 'Kolik byste dokázal zaplatit hned?'),
+      say: t('Nothing. I sold the saw because of the kitchen. What I have are two hands, and one of them is the reason we’re here.', 'Nic. Pilu jsem prodal kvůli té kuchyni. Zbyly mi dvě ruce a kvůli jedné z nich tu jsme.'),
+      then: { who: 'abel', mood: 'away', say: t('I know what that’s like. It doesn’t mend my nose.', 'To znám. Nos mi to nespraví.') } },
+    { id: 'r-money', who: 'rufus', mood: 'nervous', when: '!rufusBroke', ask: t('How much could you pay now?', 'Kolik byste dokázal zaplatit hned?'),
       say: t('Two thousand. Anything above that, I’d have to make him a table.', 'Dva tisíce. Nad to už bych mu musel leda udělat stůl.'),
       then: { who: 'abel', mood: 'calm', say: t('I don’t have a room for a table.', 'Nemám místnost, kam bych ho dal.') } },
-    { id: 'r-walk', who: 'rufus', mood: 'nervous', needs: 'walk', ask: t('You crossed the whole room. Who shoved you?', 'Šel jste přes celou místnost. Kdo do vás strčil?'),
+    { id: 'r-walk', who: 'rufus', mood: 'away', needs: 'walk', ask: t('You crossed the whole room. Who shoved you?', 'Šel jste přes celou místnost. Kdo do vás strčil?'),
       say: t('Nobody. He laughed. The whole bar laughed. I wanted it to stop.', 'Nikdo. Smál se. Smál se celý bar. Chtěl jsem, aby přestali.'),
       then: { who: 'abel', mood: 'nervous', say: t('It stopped.', 'To přestali.') } },
-    { id: 'a-joke', who: 'abel', mood: 'nervous', needs: 'joke', ask: t('What did you say to him?', 'Co jste mu řekl?'),
+    { id: 'a-joke', who: 'abel', mood: 'smile', needs: 'joke', ask: t('What did you say to him?', 'Co jste mu řekl?'),
       say: t('About the doors. Everybody says it. I’m just the one with nobody behind him.', 'O těch dvířkách. To říkají všichni. Jen za mnou nikdo nestojí.'),
       then: { who: 'rufus', mood: 'nervous', say: t('That isn’t why. I didn’t know who you were.', 'Tím to nebylo. Nevěděl jsem, kdo jste.') } },
-    { id: 'a-weeks', who: 'abel', mood: 'nervous', needs: 'weeks', ask: t('The doctor says one week. Where do three come from?', 'Doktor píše týden. Kde se vzaly tři?'),
+    { id: 'a-weeks', who: 'abel', mood: 'away', needs: 'weeks', ask: t('The doctor says one week. Where do three come from?', 'Doktor píše týden. Kde se vzaly tři?'),
       say: t('From what I owe. If I say one week, somebody will make it three days. I’m used to being beaten down.', 'Z toho, co dlužím. Když řeknu týden, někdo z toho udělá tři dny. Jsem zvyklý, že se smlouvá dolů.'),
       then: { who: 'rufus', mood: 'calm', say: t('That I understand.', 'Tomu rozumím.') } },
   ],
@@ -64,7 +68,7 @@ export default {
   sound: (v, has) => (v.loss === 6300 ? !has('weeks') && !has('crates') : true),
   settle(k) {
     const v = k.v, n = Math.round(v.loss * v.share / 100), broke = k.flags.rufusBroke; k.earn(300);
-    const odds = .25 + .1 * k.why.points + (k.trust.people - 40) / 120 + (v.duty === 'pay' ? (broke ? -.5 : n > 3000 ? -.2 : .05) : v.duty === 'parts' ? .12 : .1);
+    const odds = .25 + .1 * k.why.points + (k.trust.people - 40) / 120 + (k.flags.rufusFixed ? .1 : 0) + (v.duty === 'pay' ? (broke ? -.5 : n > 3000 ? -.2 : .05) : v.duty === 'parts' ? .12 : .1);
     if (!n) { k.ev('abel-nothing'); k.move('people', -7); k.move('pennywatch', 4); k.flag('abelAlone'); }
     else if (k.roll('keeps') < odds) { k.ev(v.duty === 'work' ? 'rufus-carries' : v.duty === 'parts' ? 'rufus-weekly' : 'rufus-paid'); k.flag('abelPaid'); k.move('people', 9); k.move('pennywatch', 2); }
     else if (k.trust.people >= 56) { k.ev('rufus-late', 'street-turns'); k.flag('abelPaid'); k.move('people', 6); }

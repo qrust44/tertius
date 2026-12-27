@@ -17,6 +17,11 @@
 - **Billboardy** se střídají (`img/boards.png`, 14 obrázků) a občas nenápadně reagují na děj (`ADS` a `MARQUEE` v `js/story.js`). Nikdo na ně neupozorňuje.
 - **Každý případ má vlastní prostředí** (`tools/art/places.py`) **a vlastní věci na stole** (`CASES` v `tools/art/things.py`, `img/desk-*.png`).
 - **Filmové scény** (`FILMS` v `js/story.js`) otevírají každý den a každý konec: pár záběrů, jedna věta pod obrazem, žádný dabing. Jdou přeskočit a v jedné hře se neopakují. Neprozrazují, kdo má pravdu.
+- **Všechno má následky:** každý verdikt nastaví příznak (`k.flag`), na který se pozdější případy ptají přes `when` (`'x'`, `'!x'` nebo seznam, kde musí platit všechno). Test hlídá, že každý příznak někdo dřív nastaví a každá podmíněná věta v nějaké hře zazní.
+- **Konec se skládá ze tří částí** (`fate()` v `js/rules.js`): ty (`ENDINGS`), ulice (`STREETS`), agentury (`POWERS`). Každá má větu, záběr (`FILMS`, `LATER`, `CAST` v `js/scene.js`) a obrázek (`img/ends.png`, `ends()` v `tools/art/gifts.py`). Na úvodní obrazovce jsou pod „Konce“ obrázky těch, které už někdo měl, ostatní jen jako obrys: žádná čísla, žádný nejlepší konec. Ukládají se zvlášť (`tertius.ends`), „Začít znovu“ je nesmaže.
+- **Kancelář se mění** (`office()`): dárky, krabice od Ironholdu, rozbité okno, prázdné police, výstřižky za každý případ. Ráno ji ukáže první záběr dne (`MORNING`).
+- **Šanon „Tvoje verdikty“** (`archive` v `js/app.js`) drží verdikty, důvody i dopisy, je po ruce ráno, při hovoru, v nabídce a na konci.
+- **Výrazy a gesta:** každý má i úsměv a pohled stranou, `puts` v `arrival` položí věc na stůl (`props` v `tools/art/gifts.py`) a ta tam zůstane.
 - **Kartičky** nejsou nikdy jednobarevné obdélníky: každá má pixelovou předlohu v `tools/art/cards.py`.
 - **Tlačítka jsou věci:** štítky z ražené pásky, červený je hlavní krok; lístky přiletí, zvednou se pod myší a po kliknutí odjedou po stole, telefon se zvedne z vidlice, rozpor se napne červenou nití. Při omezeném pohybu v systému se nic nehýbe.
 - **Jen pro počítač.** Telefon a tablet bez myši dostane lístek „Tertius se hraje na počítači“ (`note4phones()` v `js/app.js`). Úzké okno na počítači hrát jde.

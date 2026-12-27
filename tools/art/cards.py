@@ -89,4 +89,9 @@ def panel():
     o,x,y,e=sheet(48,48,(17,17,20,255));specks(o,e,21,(23,23,27,255),.08,6);o[e==0]=SOOT;o[e==1]=STONE;o[e==2]=ASH;o[e==3]=SOOT;corners(o,1)
     for a,b in((3,3),(3,42),(42,3),(42,42)):o[a:a+3,b:b+3]=DUST;o[a+1,b:b+3]=STONE;o[a+2,b+2]=ASH
     return done(o)
-CARDS={"bubble":bubble,"slate":slate,"tip":tip,"leaf":leaf,"index":index,"tab":tab,"field":field,"field-on":lambda:field(True),"tick":tick,"frame":frame,"scrap":scrap,"tag":tag,"weave":weave,"post":post,"tail":tail,"panel":panel}
+def binder():
+    """An open binder: black board, two rings, a page with a punched edge."""
+    o,x,y,e=sheet(60,60,BONE);specks(o,e,16,PAPER,.03,3);o[:,:20]=(24,24,28,255);q=np.random.RandomState(4).uniform(0,1,(60,60))<.12;o[q&(x<11)]=ASH;o[(x==3)&(y>1)&(y<58)]=STONE;o[:,11:20]=PAPER;o[:,11]=DUST;o[(x==19)&(y%4<2)]=DUST;o[:3]=o[57:]=(24,24,28,255);o[:,57:]=(24,24,28,255);o[3,11:57]=DUST;o[56,11:57]=STONE;o[3:57,56]=DUST
+    for y0 in(10,44):o[y0:y0+5,13:17]=SOOT;o[y0+1:y0+4,6:16]=STONE;o[y0+1,6:16]=BONE;o[y0+2,6:16]=DUST
+    o[e==0]=SOOT;corners(o,1);return done(o)
+CARDS={"binder":binder,"bubble":bubble,"slate":slate,"tip":tip,"leaf":leaf,"index":index,"tab":tab,"field":field,"field-on":lambda:field(True),"tick":tick,"frame":frame,"scrap":scrap,"tag":tag,"weave":weave,"post":post,"tail":tail,"panel":panel}

@@ -19,8 +19,8 @@ export function roll(seed, name) {
 }
 export const newGame = (seed) => ({ v: SAVE_VERSION, seed: seed >>> 0, n: 0, money: 2000, trust: Object.fromEntries(WHO.map((w) => [w, 50])), flags: {}, log: [], world: { theo: 'lit', cafe: 'lit' }, seen: {}, ...fresh() });
 
-/** Texts, questions and papers can depend on what was decided before: when: 'flag' or '!flag'. */
-export const on = (s, x) => !x.when || (x.when[0] === '!' ? !s.flags[x.when.slice(1)] : !!s.flags[x.when]);
+/** Texts, questions and papers can depend on what was decided before: when: 'flag', '!flag' or a list where everything has to hold. */
+export const on = (s, x) => !x.when || [x.when].flat().every((w) => (w[0] === '!' ? !s.flags[w.slice(1)] : !!s.flags[w]));
 export const documents = (s, cs) => cs.documents.filter((d) => on(s, d) && ((!d.paid && !d.at) || s.bought.includes(d.id))).map((d) => ({ ...d, rows: d.rows.filter((r) => on(s, r)) }));
 export const marks = (s, cs) => documents(s, cs).flatMap((d) => d.rows.flatMap((r) => [...r.en.matchAll(/\[\[(\w+)\|/g)].map((m) => m[1])));
 export const forSale = (s, cs) => cs.documents.filter((d) => on(s, d) && d.paid && !s.bought.includes(d.id));
@@ -114,8 +114,28 @@ function finish(s, cases, how, explained) {
   cs[how](k); const late = res.events.filter((e) => cs.events[e]?.late); res.events = [...res.events.filter((e) => !late.includes(e)), ...late];
   if (lastOfDay(s, cases)) res.living = LIVING;
   s.money += res.income - res.living; res.before = before; res.why = k.why; s.result = res; s.phase = 'after';
-  s.log.push({ case: cs.id, declined: res.declined, p: s.verdict ? principle(cs, s.verdict) : null, reason: s.verdict?.reason || null, overturned: res.overturned });
+  s.log.push({ case: cs.id, declined: res.declined, p: s.verdict ? principle(cs, s.verdict) : null, reason: s.verdict?.reason || null, overturned: res.overturned,
+    verdict: s.verdict, events: res.events, vars: res.vars });   // the last three are for the binder in the office
 }
+
+/** What stands in the office because of earlier verdicts. clips is the number of cuttings on the wall. */
+export function office(s) {
+  const f = s.flags, things = { box: f.bound, threat: f.threat, plate: f.rufusFixed || f.rufusFree, apples: f.abelPaid, coffee: f.irisThanks, thread: f.coatDario, poor: s.money < 1200 && s.n > 0 };
+  return { things: Object.keys(things).filter((k) => things[k]), clips: s.log.length };
+}
+/** The reason that was used most often, or undefined. */
+export const habit = (s) => { const ps = s.log.filter((l) => l.p && !l.overturned).map((l) => l.p), n = (p) => ps.filter((x) => x === p).length, p = [...new Set(ps)].sort((a, b) => n(b) - n(a))[0]; return p && { p, times: n(p) }; };
+
+/** An ending has three parts that do not know about each other: the arbiter, the street and the agencies. */
+export const fate = (s) => ({ you: ending(s), street: streetEnd(s), power: powerEnd(s) });
+function streetEnd(s) {
+  const f = s.flags;
+  if ([f.rufusBroke, f.theoOut, f.abelAlone].filter(Boolean).length >= 2) return 'gone';
+  if (f.darioListed) return 'names';
+  if ((habit(s)?.times || 0) >= 3 && s.trust.people >= 45) return 'law';
+  return s.trust.people >= 62 ? 'tables' : 'quarrel';
+}
+function powerEnd(s) { const f = s.flags; return f.racket ? 'tax' : f.boycott ? 'boycott' : f.ruleSigned ? 'bell' : f.courtLibra ? 'libra' : f.ironPaid ? 'paid' : 'same'; }
 
 /** How the arbiter ends up. None of them is marked as winning. */
 export function ending(s) {

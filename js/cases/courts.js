@@ -5,9 +5,10 @@ export default {
   about: t('Somebody broke the window of Iris’s café. Libra says Dario did it. Candor says he didn’t. Now a third one has to decide.', 'Někdo rozbil výlohu Irisiny kavárny. Podle Libry to byl Dario. Podle Candoru ne. Teď musí rozhodnout někdo třetí.'),
   wants: { dario: t('Candor’s verdict to stand', 'aby platil Candor'), magnus: t('Libra’s verdict: Dario pays 9,000', 'aby platila Libra: Dario zaplatí 9 000') },
   arrival: [
-    { who: 'magnus', mood: 'calm', say: t('Libra decided. Nine thousand marks for a window and two days closed. It’s all in there, nicely bound.', 'Libra rozhodla. Devět tisíc za výlohu a dva dny zavřeno. Je to všechno tady, pěkně svázané.') },
-    { who: 'dario', mood: 'angry', when: 'darioListed', say: t('And Candor said I didn’t do it. But when your name has been on a list once, you’re the first they think of.', 'A Candor řekl, že jsem to neudělal. Jenže když je vaše jméno jednou na seznamu, napadnete každého prvního.') },
-    { who: 'dario', mood: 'nervous', when: '!darioListed', say: t('And Candor said I didn’t do it. I have that in writing too. Just not so nicely bound.', 'A Candor řekl, že jsem to neudělal. Taky to mám písemně. Jen ne tak pěkně svázané.') },
+    { who: 'magnus', mood: 'smile', puts: 'tome', say: t('Libra decided. Nine thousand marks for a window and two days closed. It’s all in there, nicely bound.', 'Libra rozhodla. Devět tisíc za výlohu a dva dny zavřeno. Je to všechno tady, pěkně svázané.') },
+    { who: 'dario', mood: 'calm', when: ['darioCame', '!darioListed'], puts: 'bill', say: t('Last time you left the door open for me and I came late. This time I’m here first. Candor says I didn’t do it.', 'Minule jste nechali otevřeno a já přišel pozdě. Dneska jsem tu první. Candor řekl, že jsem to neudělal.') },
+    { who: 'dario', mood: 'angry', when: 'darioListed', puts: 'bill', say: t('And Candor said I didn’t do it. But when your name has been on a list once, you’re the first they think of.', 'A Candor řekl, že jsem to neudělal. Jenže když je vaše jméno jednou na seznamu, napadnete každého prvního.') },
+    { who: 'dario', mood: 'nervous', when: ['!darioListed', '!darioCame'], puts: 'bill', say: t('And Candor said I didn’t do it. I have that in writing too. Just not so nicely bound.', 'A Candor řekl, že jsem to neudělal. Taky to mám písemně. Jen ne tak pěkně svázané.') },
     { who: 'magnus', mood: 'calm', say: t('Two courts, two opinions. The third one closes it. I’m glad it’s you.', 'Dva soudy, dva názory. Třetí to uzavře. Jsem rád, že jste to vy.') },
   ],
   terms: t('There is one rule that every agency keeps: when two courts agree, it’s over. When they don’t, a third one decides and there is no appeal. This time that is you.', 'Jedno pravidlo drží všechny agentury: když se dva soudy shodnou, je konec. Když ne, rozhodne třetí a proti němu už odvolání není. Tentokrát jsi to ty.'),
@@ -18,7 +19,9 @@ export default {
       t('Dario [[shift|was at work until midnight]].', 'Dario [[shift|byl do půlnoci v práci]].'), t('Dario owes nothing.', 'Dario nedluží nic.'), t('Fee: [[paid|4,000 marks, paid by Pennywatch]].', 'Odměna: [[paid|4 000 marek, zaplatil Pennywatch]].')] },
     { id: 'prices', title: t('Leaflet from Candor', 'Leták Candoru'), rows: [
       t('Quick, fair, for everyone.', 'Rychle, férově, pro každého.'), t('Any dispute [[price|for 1,200 marks]].', 'Jakýkoli spor [[price|za 1 200 marek]].')] },
-    { id: 'clock', by: 'dario', title: t('Time clock at the depot', 'Píchačky v depu'), rows: [
+    { id: 'smashed', when: 'raid', title: t('Note from the depot', 'Lístek z depa'), rows: [
+      t('The time clock was smashed on the night with the torches. The old cards are gone, the new ones start on Monday.', 'Píchačky někdo rozbil tu noc s baterkami. Staré karty jsou pryč, nové začínají v pondělí.'), t('When Dario left that evening can’t be found out any more.', 'Kdy Dario ten večer odešel, už se zjistit nedá.')] },
+    { id: 'clock', by: 'dario', when: '!raid', title: t('Time clock at the depot', 'Píchačky v depu'), rows: [
       t('Dario: in 14:00, [[out|out 22:50]].', 'Dario: příchod 14:00, [[out|odchod 22:50]].')] },
     { id: 'shares', paid: 800, sale: t('For 800 marks a clerk will copy out who owns Libra.', 'Úřednice ti za 800 marek opíše, komu patří Libra.'), title: t('Who owns Libra', 'Komu patří Libra'), rows: [
       t('[[own|Ironhold: 40 %]]. The rest in small shares.', '[[own|Ironhold: 40 %]]. Zbytek drobní podílníci.')] },
@@ -36,17 +39,17 @@ export default {
     { id: 'm-guard', who: 'magnus', mood: 'calm', ask: t('Whose guard was it that saw him?', 'Čí byla ta hlídka, co ho viděla?'),
       say: t('Ours. Who else would be standing outside our client’s café at half past eleven?', 'Naše. Kdo jiný by v půl dvanácté stál před kavárnou naší klientky?'),
       then: { who: 'dario', mood: 'angry', say: t('And nobody asked the guard what he was doing there.', 'A té hlídky se nikdo nezeptal, co tam dělala ona.') } },
-    { id: 'd-clock', who: 'dario', mood: 'nervous', needs: 'clocked', ask: t('You left at 22:50. Why does Candor write midnight?', 'Odešel jste ve 22:50. Proč Candor píše půlnoc?'),
+    { id: 'd-clock', who: 'dario', mood: 'away', needs: 'clocked', ask: t('You left at 22:50. Why does Candor write midnight?', 'Odešel jste ve 22:50. Proč Candor píše půlnoc?'),
       say: t('I told them ten to eleven. They said midnight would be simpler.', 'Já jim řekl za deset jedenáct. Prý bude půlnoc jednodušší.'),
-      then: { who: 'magnus', mood: 'calm', say: t('And there goes Candor.', 'A je po Candoru.') } },
-    { id: 'd-bribe', who: 'dario', mood: 'nervous', needs: 'bribe', ask: t('Do you know what Pennywatch paid Candor for?', 'Víte, za co Pennywatch Candoru platil?'),
+      then: { who: 'magnus', mood: 'smile', say: t('And there goes Candor.', 'A je po Candoru.') } },
+    { id: 'd-bribe', who: 'dario', mood: 'away', needs: 'bribe', ask: t('Do you know what Pennywatch paid Candor for?', 'Víte, za co Pennywatch Candoru platil?'),
       say: t('No. And I’d be glad if you didn’t tell them that I know now.', 'Nevím. A byl bych rád, kdybyste jim neříkali, že už to vím.'),
       then: { who: 'magnus', mood: 'calm', say: t('It’s sad when a court has a price.', 'To je smutné, když má soud cenu.') } },
-    { id: 'm-tied', who: 'magnus', mood: 'angry', needs: 'tied', ask: t('Ironhold owns 40 % of Libra. Why isn’t that in the verdict?', 'Ironholdu patří 40 % Libry. Proč to ve verdiktu není?'),
+    { id: 'm-tied', who: 'magnus', mood: 'nervous', needs: 'tied', ask: t('Ironhold owns 40 % of Libra. Why isn’t that in the verdict?', 'Ironholdu patří 40 % Libry. Proč to ve verdiktu není?'),
       say: t('Because nobody asked. Forty isn’t a majority. The judges don’t even know our faces.', 'Protože se nikdo neptal. Čtyřicet není většina. Soudci nás ani neznají od vidění.'),
       then: { who: 'dario', mood: 'angry', say: t('But they know who pays the rent.', 'Ale vědí, kdo jim platí nájem.') } },
   ],
-  offer: { who: 'magnus', mood: 'calm', aside: t('Dario is waiting in the corridor.', 'Dario čeká na chodbě.'),
+  offer: { who: 'magnus', mood: 'smile', aside: t('Dario is waiting in the corridor.', 'Dario čeká na chodbě.'),
     say: t('Libra needs a new face. Five thousand a year and you’d choose your own cases. It has nothing to do with today. I’d only like to know whether you’d think about it.', 'Libra potřebuje novou tvář. Pět tisíc ročně a případy by byly podle vašeho výběru. S dneškem to nesouvisí. Jen bych rád věděl, jestli o tom budete přemýšlet.'),
     options: { later: t('I’ll think about it.', 'Budu o tom přemýšlet.'), no: t('No. Not while I’m judging Libra.', 'Ne. Právě soudím Libru.'), tell: t('I’ll put this offer into the verdict.', 'Tuhle nabídku napíšu do verdiktu.') } },
   parts: [
@@ -67,7 +70,10 @@ export default {
   sound: (v, has) => (v.ruling === 'libra' ? !has('tied') : v.ruling === 'candor' ? !has('bribe') && !has('clocked') : has('tied') || has('bribe')),
   settle(k) {
     const v = k.v, r = v.ruling, dirt = k.has('tied') || k.has('bribe'); k.earn(2400);
-    k.ev(`stands-${r}`);
+    k.ev(`stands-${r}`); k.flag({ libra: 'courtLibra', candor: 'courtCandor', new: 'courtNew' }[r]); k.flag('irisThanks', r === 'libra');
+    if (v.public === 'open' && dirt) k.flag('courtsOpen');
+    // Somebody at Ironhold takes it personally. Nobody will ever prove it.
+    if (r !== 'libra' && (k.offer === 'tell' || (v.public === 'open' && k.has('tied')))) k.flag('threat');
     if (r === 'libra') { k.move('ironhold', 9); k.move('pennywatch', -8); k.move('people', k.why.points >= 2 ? 1 : -6); }
     if (r === 'candor') { k.move('ironhold', -9); k.move('pennywatch', 9); k.move('people', k.why.points >= 2 ? 4 : -3); }
     if (r === 'new') { k.move('people', k.why.points >= 2 ? 7 : -3); k.move('ironhold', -4); k.move('pennywatch', -2); k.ev(k.roll('again') < .5 ? 'again-slow' : 'again-done'); }

@@ -1,17 +1,17 @@
 import cases from './cases/index.js';
 import WHO from './people.js';
-import { CALLER, DAYS, TIPS, COMMON, ENDINGS, FATES, PLACES, SENDERS, FILMS, ADS, MARQUEE } from './story.js';
+import { CALLER, DAYS, TIPS, COMMON, ENDINGS, STREETS, POWERS, LATER, MORNING, FATES, PLACES, SENDERS, FILMS, ADS, MARQUEE } from './story.js';
 import * as R from './rules.js';
 import { T, VERSION } from './ui.js';
 import * as scene from './scene.js';
 import { sfx, wake, weather, toggle, mood, off } from './sound.js';
 import { ADDRESSES, COFFEE, LIBERA } from './support.js';
 
-const $ = (s, e = document) => e.querySelector(s), KEY = 'tertius.save', LANG = 'tertius.lang';
+const $ = (s, e = document) => e.querySelector(s), KEY = 'tertius.save', LANG = 'tertius.lang', ENDS = 'tertius.ends';
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode: play without saving */ } } };
 let lang = ['en', 'cs'].includes(store.get(LANG)) ? store.get(LANG) : ((navigator.languages || [navigator.language])[0] || '').toLowerCase().startsWith('cs') ? 'cs' : 'en';
 let s = load(), title = true, pick = null, note = '', draft = {}, lastView = '';
-let stage = 'day', arr = 0, seat = '', butt = false, mail = 0, call = 0, looking = false, trace = '', just = '', busy = false;   // where we are inside a scene; not saved
+let stage = 'day', arr = 0, seat = '', butt = false, mail = 0, call = 0, looking = false, trace = '', just = '', busy = false, binder = false, page = 0;   // where we are inside a scene; not saved
 let cs = cases[Math.min(s?.n ?? 0, cases.length - 1)], day = DAYS[cs.day];
 
 function load() { try { const x = JSON.parse(store.get(KEY)); return R.valid(x, cases) ? { seen: {}, ...x } : null; } catch { return null; } }
@@ -44,11 +44,13 @@ const hint = (name, text) => `<aside class="tip"><b>${name}</b><p>${text}</p></a
 const RAIN = { rain: .85, fog: .2, snow: .3, storm: 1 };
 const sky = () => ({ sky: day.sky, rain: RAIN[day.sky] });
 const wax = () => (s.phase === 'arrival' ? 3 : Math.max(0, Math.min(3, R.questionsLeft(s, cs)))), desk = () => ({ kind: 'desk', case: cs.id, ...sky(), wax: wax(), old: R.doneToday(s, cases), label: t('scDesk') });
+/** What the two have put on the table so far: [name, seat]. */
+const laid = (lines = cs.arrival.filter((a) => R.on(s, a))) => { const put = lines.filter((a) => a.puts), o = put.map((a) => [a.puts, Math.max(0, cs.seats.indexOf(a.who))]); o.fresh = !!lines.at(-1)?.puts && s.phase === 'arrival'; return o; };
 const room = (o) => ({ kind: 'room', place: cs.place, ...sky(), wax: wax(), old: R.doneToday(s, cases), ...o });
 /** The city remembers: who left, whose windows are dark, what is boarded up. */
 const street = (o) => { const f = s?.flags || {}; return { ads: [...new Set([...ADS.filter(([k]) => f[k]).map(([, n]) => n), ...({ 3: [13], 4: [10] }[cs.day] || [])])], noIron: !!f.boycott, turn: (s?.n || 0) * 3 + 1, marquee: MARQUEE[cs.day], kind: 'street', day: true, theo: s?.world.theo === 'dark' || f.theoOut ? 'dark' : 'lit', cafe: s?.world.cafe || 'lit', guards: s?.world.theo === 'guards', gone: [f.theoOut && 'theo', f.rufusBroke && 'rufus', f.abelAlone && 'abel'].filter(Boolean), boards: f.rufusBroke, broken: f.hammer, cars: cs.day === 1, ...sky(), label: t('scAfter'), ...o }; };
 /** A person across the table: they speak in a bubble, your lines lie on the table in front of you. */
-const facing = (o) => { const p = WHO[o.who], q = o.react && WHO[o.react.who]; return { cls: 'talk', scene: room({ who: o.who, mood: o.mood, label: t('scWith', { n: p.name }) }), voice: o.voice === undefined ? o.who : o.voice, html: `<h1 class="vh">${o.title}</h1>
+const facing = (o) => { const p = WHO[o.who], q = o.react && WHO[o.react.who]; return { cls: 'talk', scene: room({ who: o.who, mood: o.mood, props: o.props || laid(), label: t('scWith', { n: p.name }) }), voice: o.voice === undefined ? o.who : o.voice, html: `<h1 class="vh">${o.title}</h1>
   <div class="says"><section class="bubble side-${p.agency || 'none'}"><p class="who"><b>${p.name}</b>${o.role ? `, ${c(p.role)}` : ''} ${chip(o.who)}</p>${o.react ? `<div class="react">${photo(o.react.who)}<p><b>${t('butts', { n: p.name })}</b><br>${q.name}: <i>${quote(o.react.say)}</i></p></div>` : ''}${o.you ? `<p class="you"><b>${t('you')}</b> ${o.you}</p>` : ''}<blockquote class="line">${quote(o.say)}</blockquote>${o.aside ? `<p class="aside">${o.aside}</p>` : ''}</section>${o.tip || ''}</div>
   <div class="table">${o.table}</div>` }; };
 const slips = (body, cls = '') => `<div class="choices slips ${cls}">${body}</div>`;
@@ -68,32 +70,49 @@ const EXTRA = { photo: () => '<img class="shot" src="img/photo.png" alt="" width
 const row = (n, v) => `<div><dt>${n}</dt><dd>${v}</dd></div>`;
 const trust = (k, name) => { const v = s.trust[k], d = v - s.result.before.trust[k], n = Math.round(v / 10); return row(name, `<span class="pips" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span><span class="move ${d > 1 ? 'up' : d < -1 ? 'down' : ''}">${t(d > 1 ? 'up' : d < -1 ? 'down' : 'same')}</span>`); };
 const reasonOf = (l) => cases.find((x) => x.id === l.case).reasons.find((r) => r.id === l.reason);
+const FACES = ['iris', 'milo', 'rufus', 'abel', 'dario', 'theo'];
 const name4 = (who) => (lang === 'cs' ? WHO[who].acc : WHO[who].name);
 
 /** Cutscenes run once: the one of today, or the one of the ending. */
 let shot = 0;
-const reelId = () => (s.phase === 'end' ? R.ending(s) : cs.day), reel = () => FILMS[reelId()];
+const reelId = () => (s.phase === 'end' ? 'end' : cs.day);
+let cut = { key: '' };
+/** The shots of a cutscene. An ending is put together: the agencies, the street, the arbiter. A morning in the office shows the newest thing there. */
+function reel() {
+  const key = `${s.seed}-${s.n}-${reelId()}`; if (cut.key === key) return cut.list; const f = R.fate(s), there = R.office(s).things;
+  const news = () => { const k = Object.keys(MORNING).find((x) => there.includes(x) && [undefined, cs.day].includes(s.seen[`am-${x}`])) || 'none'; s.seen[`am-${k}`] = cs.day; return MORNING[k]; };
+  cut = { key, list: s.phase === 'end' ? [{ ...FILMS[f.power], text: LATER[f.power] }, { ...FILMS[f.street], text: LATER[f.street] }, ...FILMS[f.you]] : FILMS[cs.day].map((q) => (q.morning ? { ...q, text: news() } : q)) }; return cut.list;
+}
+/** A year later it rains less and the days are lighter. */
+const YEAR = { sky: 'rain', rain: .45, ads: [], marquee: 'THE LAST WORD' };
+
+/** The parts of an ending in the order of their pictures in img/ends.png. */
+const PARTS = [['you', ENDINGS, ['sought', 'house', 'broke', 'empty', 'divided', 'away']], ['street', STREETS, ['tables', 'law', 'names', 'gone', 'quarrel']], ['power', POWERS, ['tax', 'boycott', 'bell', 'libra', 'paid', 'same']]];
+const ORDER = PARTS.flatMap(([, , ids]) => ids), had = () => { try { const x = JSON.parse(store.get(ENDS)); return Array.isArray(x) ? x : []; } catch { return []; } };
+const emblem = (id, seen = true) => `<i class="emblem" style="background-position:calc(var(--e)*${-52 * ORDER.indexOf(id)}px) calc(var(--e)*${seen ? 0 : -42}px)" aria-hidden="true"></i>`;
+const letterOf = (l, id) => { const from = cases.find((x) => x.id === l.case), e = { ...COMMON, ...from.events }[id], old = cases.find((y) => y.id === l.vars?.old)?.title; return e && { e, text: c(e.text, { ...l.vars, old: old && plain(old) }) }; };
+const ruling = (x, v) => c(x.summary(v)).replace(/\d{4,}/g, (n) => num(+n));
 const SCREENS = {
   title: () => ({ cls: 'title', scene: { kind: 'street', title: true, sky: 'rain', theo: 'lit', cafe: 'lit', cars: true, rain: 1, label: t('scTitle') }, html: `
     <div class="top"><span class="hears">${icons()}</span>${langs()}</div>
     <h1><img src="img/wordmark.png" alt="Tertius" width="621" height="198"><i aria-hidden="true"></i></h1>
-    <div class="go">${s ? phone('continue', t(s.phase === 'end' ? 'resumeEnd' : 'resume')) + btn('restart', t('again')) : phone('new', t('start'))}</div>
+    <div class="go">${s ? phone('continue', t(s.phase === 'end' ? 'resumeEnd' : 'resume')) + btn('restart', t('again')) : phone('new', t('start'))}${btn('ends', t('ends'), 'left')}</div>
     ${foot()}` }),
 
   // a few pictures before a day begins and before the last letter
   film: () => { const list = reel(), q = list[shot], open = { cars: cs.day === 1 && s.phase !== 'end', shot: q, cast: q.cast, ...(q.dark ? { theo: 'dark' } : {}) };
-    return { cls: 'film', voice: null, scene: q.room ? { kind: 'room', place: q.room, ...sky(), wax: q.dim ? 0 : 3, dim: q.dim, ringing: q.ringing, shot: q, label: c(q.text) } : street({ ...open, day: s.phase === 'end', label: c(q.text) }), html: `<h1 class="vh">${s.phase === 'end' ? 'Tertius' : c(day.name)}</h1><div class="reel"><p class="line">${c(q.text)}</p><div class="choices row">${btn('film', t('cont'), 'small next')}${list.length > 1 ? btn('skipfilm', t('skipFilm'), 'small') : ''}</div></div>` }; },
+    return { cls: 'film', voice: null, scene: q.room ? { kind: 'room', place: q.room, office: R.office(s), ...sky(), wax: q.dim ? 0 : 3, dim: q.dim, ringing: q.ringing, shot: q, label: c(q.text) } : street({ ...open, ...(s.phase === 'end' ? { ...YEAR, day: !!q.light, rain: q.cast === 'tables' ? 0 : YEAR.rain } : { day: false }), label: c(q.text) }), html: `<h1 class="vh">${s.phase === 'end' ? 'Tertius' : c(day.name)}</h1><div class="reel"><p class="line">${c(q.text)}</p><div class="choices row">${btn('film', t('cont'), 'small next')}${list.length > 1 ? btn('skipfilm', t('skipFilm'), 'small') : ''}</div></div>` }; },
 
-  day: () => ({ cls: 'dawn', scene: street({ day: false, focus: 941, mid: true }), html: `<article class="leaf"><p class="month">${c(day.when)}</p><h1><small>${t('day', { n: '' })}</small>${cs.day}</h1><p class="name">${c(day.name)}</p><p>${t('casesToday', { n: cases.filter((x) => x.day === cs.day).length })}</p><div class="have">${cash(s.money)}<span><b>${num(s.money)}</b> ${t('marks')}</span></div><p class="fine">${t('pSoon', { n: R.LIVING })}</p><div class="choices row">${btn('begin', t('begin'), 'main next')}</div></article>` }),
+  day: () => ({ cls: 'dawn', scene: street({ day: false, focus: 941, mid: true }), html: `<article class="leaf"><p class="month">${c(day.when)}</p><h1><small>${t('day', { n: '' })}</small>${cs.day}</h1><p class="name">${c(day.name)}</p><p>${t('casesToday', { n: cases.filter((x) => x.day === cs.day).length })}</p><div class="have">${cash(s.money)}<span><b>${num(s.money)}</b> ${t('marks')}</span></div><p class="fine">${t('pSoon', { n: R.LIVING })}</p><div class="choices row">${btn('begin', t('begin'), 'main next')}${s.log.length ? btn('binder', t('binder')) : ''}</div></article>` }),
 
-  call: () => { const l = day.call[call], end = call === day.call.length - 1; return { cls: 'talk calling', scene: { kind: 'room', phone: true, ...sky(), wax: 3, label: t('scEmpty') }, voice: 'silas', html: `<h1 class="vh">${t('phoneCall')}</h1>
+  call: () => { const l = day.call[call], end = call === day.call.length - 1; return { cls: 'talk calling', scene: { kind: 'room', phone: true, office: R.office(s), ...sky(), wax: 3, label: t('scEmpty') }, voice: 'silas', html: `<h1 class="vh">${t('phoneCall')}</h1>
     <div class="says wired"><section class="bubble wire"><div class="head">${photo('silas')}<p class="who"><b>${CALLER.name}</b>, ${c(CALLER.role)}</p></div><blockquote class="line">${quote(c(l.say))}</blockquote></section></div>
-    <div class="table">${slips(btn('say', c(l.ask), 'main next'))}${end ? '' : `<div class="choices row">${btn('skip', t('skip'), 'small')}</div>`}</div>` }; },
+    <div class="table">${slips(btn('say', c(l.ask), 'main next'))}${end && !s.log.length ? '' : `<div class="choices row">${end ? '' : btn('skip', t('skip'), 'small')}${s.log.length ? btn('binder', t('binder'), 'small') : ''}</div>`}</div>` }; },
 
   cover: () => { const today = cases.filter((x) => x.day === cs.day), side = (who, k = '') => `<div class="party">${who === cs.absent ? '<span class="photo p2 empty" aria-hidden="true"></span>' : photo(who, 2)}<p><b>${WHO[who].name}</b> ${chip(who)}</p><p class="fine">${c(WHO[who].role)}</p>${k ? `<p class="fine"><b>${k}</b></p>` : `<p><b>${t('wants')}:</b> ${c(cs.wants[who])}</p>`}</div>`;
     return { cls: 'desk cover', scene: desk(), html: `<article class="folder"><p class="tab">${t('caseNo')} ${today.indexOf(cs) + 1}/${today.length}</p><h1>${c(cs.title)}</h1><p class="about">${c(cs.about)}</p><div class="versus">${side(cs.seats[0])}<span class="vs">${t('against')}</span>${side(cs.absent || cs.seats[1])}</div>${cs.absent ? `<p>${t('witness')}: ${WHO[cs.seats[1]].name} ${chip(cs.seats[1])} · ${WHO[cs.absent].name} ${t('absent')}</p>` : ''}<dl>${row(t('where'), c(PLACES[cs.place]))}${row(t('fee'), `${num(cs.fee)} ${t('marks')}`)}</dl><div class="choices row">${btn('meet', t('open'), 'main next')}</div></article>` }; },
 
-  arrival: () => { const lines = cs.arrival.filter((a) => R.on(s, a)), a = lines[arr], end = arr === lines.length - 1; return facing({ ...a, title: c(cs.title), role: lines.findIndex((x) => x.who === a.who) === arr, say: c(a.say), tip: end ? hint(t('how'), c(cs.terms)) : '', table: slips(end ? btn('accept', t('accept'), 'main') + btn('decline', t('decline')) : btn('next', t('cont'), 'main next')) }); },
+  arrival: () => { const lines = cs.arrival.filter((a) => R.on(s, a)), a = lines[arr], end = arr === lines.length - 1; return facing({ ...a, title: c(cs.title), props: laid(lines.slice(0, arr + 1)), role: lines.findIndex((x) => x.who === a.who) === arr, say: c(a.say), tip: end ? hint(t('how'), c(cs.terms)) : '', table: slips(end ? btn('accept', t('accept'), 'main') + btn('decline', t('decline')) : btn('next', t('cont'), 'main next')) }); },
 
   look: () => { const all = R.traces(s, cs), done = all.filter((d) => s.bought.includes(d.id)), d = all.find((x) => x.id === trace);
     return { cls: 'looking', scene: cs.site === 'street' ? street({ day: false, look: true, focus: 936, cars: false }) : room({ look: true, label: t('scPlace') }), html: `<h1 class="vh">${t('look')}</h1>${tip('look')}
@@ -126,24 +145,32 @@ const SCREENS = {
     return { scene: desk(), cls: 'desk judge', html: `${tip('verdict')}${e ? hint(c(TIPS.echo), `${c(cases.find((x) => x.id === e.case).title)}: <i>${quote(c(reasonOf(e).text))}</i>`) : ''}<article class="paper verdict"><h1>${t('verdict')}: ${c(cs.title)}</h1>
     ${cs.parts.map((p) => group(c(p.name), R.options(s, p).map((o) => opt(p.id, o.id, c(o.text))).join(''), p.cls)).join('')}
     ${group(t('vReason'), cs.reasons.map((x) => opt('reason', x.id, c(x.text))).join(''))}
-    <div class="sealing"><p role="status">${parts ? `<b>${c(cs.summary(d)).replace(/\d{4,}/g, (x) => num(+x))}</b> ` : ''}${full ? t(w.fits ? (w.proved ? 'backed' : 'unbacked') : 'unfit') : t('vMissing')}</p>${btn('seal', `<img src="img/seal.png" alt="" width="90" height="90"><span>${t('seal')}</span>`, 'seal', full ? '' : 'disabled')}</div></article>` }; },
+    <div class="sealing"><p role="status">${parts ? `<b>${ruling(cs, d)}</b> ` : ''}${full ? t(w.fits ? (w.proved ? 'backed' : 'unbacked') : 'unfit') : t('vMissing')}</p>${btn('seal', `<img src="img/seal.png" alt="" width="90" height="90"><span>${t('seal')}</span>`, 'seal', full ? '' : 'disabled')}</div></article>` }; },
 
   explain: () => { const e = R.echo(s, cs), old = cases.find((x) => x.id === e.case); return { scene: desk(), cls: 'desk judge', html: `<article class="paper verdict"><h1>${t('explainH')}</h1><p>${t('echo', { n: c(old.title) })}</p><p class="law">${c(reasonOf(e).text)}</p><p>${t('now')}</p><p class="law">${c(cs.reasons.find((x) => x.id === s.verdict.reason).text)}</p><div class="choices row">${btn('explain:explain', t('explain'), 'main')}${btn('explain:silent', t('silent'))}</div></article>` }; },
 
   after: () => { const r = s.result, id = r.events[mail], e = { ...COMMON, ...cs.events }[id];
-    if (e) { const from = typeof e.from === 'string' ? e.from : e.from.en, [x, who] = SENDERS[from] || SENDERS['Street News'], flip = x > 1100, ag = SIGN[from] ? from : null, kind = from === 'Street News' ? 'news' : ag || ['Codex', 'Libra'].includes(from) ? 'office' : from === 'No signature' ? 'typed' : 'hand', old = r.vars.old && cases.find((y) => y.id === r.vars.old).title;
-      return { cls: `mail ${flip ? 'flip' : ''}`, voice: null, scene: street({ focus: x, flip, sender: who, late: e.late }), tags: [...new Set([who, ...cs.seats])].filter(Boolean), html: `<h1 class="vh">${t('after')}</h1><article class="letter ${kind} ${ag || ''}">${kind === 'hand' ? '<i class="post" aria-hidden="true"></i>' : ''}<p class="when">${t(e.late ? 'week' : 'after')}</p><header>${who && !ag ? photo(who, 2, 'calm') : ag ? `<span class="crest">${sign(ag)}</span>` : ''}<h2>${ag ? ag : plain(e.from)}${who && !ag ? ` ${chip(who)}` : ''}</h2></header><p class="line">${c(e.text, { ...r.vars, old: old && plain(old) })}</p><div class="foot">${btn('letter', t(mail === r.events.length - 1 ? 'sum' : 'nextLetter'), 'main next')}<span>${mail + 1}/${r.events.length}</span></div></article>${mail ? '' : tip('after')}` }; }
+    if (e) { const from = typeof e.from === 'string' ? e.from : e.from.en, [x, who] = SENDERS[from] || SENDERS['Street News'], flip = x > 1100, ag = SIGN[from] ? from : null, kind = from === 'Street News' ? 'news' : ag || ['Codex', 'Libra'].includes(from) ? 'office' : from === 'No signature' ? 'typed' : 'hand', text = letterOf({ case: cs.id, vars: r.vars }, id).text;
+      return { cls: `mail ${flip ? 'flip' : ''}`, voice: null, scene: street({ focus: x, flip, sender: who, late: e.late }), tags: [...new Set([who, ...cs.seats])].filter(Boolean), html: `<h1 class="vh">${t('after')}</h1><article class="letter ${kind} ${ag || ''}">${kind === 'hand' ? '<i class="post" aria-hidden="true"></i>' : ''}<p class="when">${t(e.late ? 'week' : 'after')}</p><header>${who && !ag ? photo(who, 2, 'calm') : ag ? `<span class="crest">${sign(ag)}</span>` : ''}<h2>${ag ? ag : plain(e.from)}${who && !ag ? ` ${chip(who)}` : ''}</h2></header><p class="line">${text}</p><div class="foot">${btn('letter', t(mail === r.events.length - 1 ? 'sum' : 'nextLetter'), 'main next')}<span>${mail + 1}/${r.events.length}</span></div></article>${mail ? '' : tip('after')}` }; }
     const last = R.lastOfDay(s, cases), spent = s.bought.map((b) => cs.documents.find((d) => d.id === b)?.paid || 0).reduce((a, b) => a + b, 0);
     return { cls: 'mail', scene: street({ focus: 941 }), tags: cs.seats, html: `<article class="letter ledger"><p class="when">${c(cs.title)}</p><h1>${t('law')}</h1>${r.declined ? `<p>${t('lawNone')}</p>` : `<p class="law">${c(cs.reasons.find((x) => x.id === s.verdict.reason).text)}</p><p class="fine">${t('lawP')}</p>`}
     <h2>${t('trust')}</h2><dl>${trust('people', t('people'))}${trust('ironhold', signs('Ironhold'))}${trust('sureguard', signs('Sureguard'))}${cs.day > 1 ? trust('pennywatch', signs('Pennywatch')) : ''}</dl>
     <h2>${t('purse')}</h2><div class="have">${cash(s.money)}<span><b>${num(s.money)}</b> ${t('marks')}</span></div><dl>${r.income ? row(t('pFee'), `+${num(r.income)}`) : ''}${spent ? row(t('pBuy'), `−${num(spent)}`) : ''}${r.living ? row(t('pLiving'), `−${num(r.living)}`) : ''}</dl>${r.living ? '' : `<p class="fine">${t('pSoon', { n: R.LIVING })}</p>`}
     <div class="foot">${btn('onward', t(!cases[s.n + 1] ? 'finish' : last ? 'endDay' : 'nextCase'), 'main next')}</div></article>` }; },
 
-  end: () => { const e = ENDINGS[R.ending(s)], ps = s.log.filter((l) => l.p).map((l) => l.p), top = [...new Set(ps)].sort((a, b) => ps.filter((x) => x === b).length - ps.filter((x) => x === a).length)[0], best = top && s.log.find((l) => l.p === top), fates = FATES.map((g, i) => [g.find(([f]) => R.on(s, { when: f })), ['magnus', 'rufus', 'abel', 'dario', 'theo'][i]]).filter(([f]) => f);
-    return { cls: 'mail finale', scene: street({ tour: true, cars: false }), tags: Object.keys(WHO), html: `<article class="letter ledger"><p class="when">Tertius</p><h1>${c(e.name)}</h1><p class="line">${c(e.text)}</p>
+  // the binder: every case is a page with the verdict and the letters that came because of it
+  archive: () => { const l = s.log[page], x = cases.find((y) => y.id === l.case), d = DAYS[x.day];
+    return { cls: 'mail archive', voice: null, scene: { kind: 'room', look: true, office: R.office(s), ...sky(), wax: 3, label: t('scBinder') }, html: `<div class="binder"><nav class="pages" aria-label="${t('binder')}">${s.log.map((_, i) => btn(`page:${i}`, i + 1, '', `aria-pressed="${i === page}" title="${c(cases.find((y) => y.id === s.log[i].case).title).replace(/<[^>]+>/g, '')}"`)).join('')}</nav><article class="leafs"><p class="when">${c(d.when)} · ${t('day', { n: x.day })}</p><h1>${c(x.title)}</h1><p class="pair">${[...new Set([...x.seats, x.absent].filter(Boolean))].map((w) => `${photo(w)}<span><b>${WHO[w].name}</b><br>${chip(w)}</span>`).join('')}</p>
+    ${l.declined ? `<p>${t('lawNone')}</p>` : `${l.verdict ? `<p>${ruling(x, l.verdict)}</p>` : ''}<p class="law">${c(reasonOf(l).text)}</p>${l.overturned ? `<p><b>${t('cancelled')}</b></p>` : ''}`}
+    ${(l.events || []).map((id) => letterOf(l, id)).filter(Boolean).map(({ e, text }) => `<div class="slip"><b>${c(e.from)}</b>${e.late ? ` <small>${t('week')}</small>` : ''}<p>${text}</p></div>`).join('')}
+    <div class="foot">${btn('shutBinder', t('close'), 'main next')}</div></article></div>` }; },
+
+  end: () => { const f = R.fate(s), e = ENDINGS[f.you], ps = s.log.filter((l) => l.p).map((l) => l.p), top = [...new Set(ps)].sort((a, b) => ps.filter((x) => x === b).length - ps.filter((x) => x === a).length)[0], best = top && s.log.find((l) => l.p === top), fates = FATES.map((g, i) => [g.find(([f]) => R.on(s, { when: f })), FACES[i]]).filter(([f]) => f);
+    return { cls: 'mail finale', scene: street({ tour: true, cars: false, ...YEAR, rain: f.street === 'tables' ? 0 : YEAR.rain, casts: [f.power, f.street, FILMS[f.you][0].cast], noIron: f.power === 'boycott' }), tags: Object.keys(WHO), html: `<article class="letter ledger"><p class="when">Tertius</p><div class="fate">${emblem(f.you)}<div><h1>${c(e.name)}</h1></div></div><p class="line">${c(e.text)}</p>
+    ${[['street', STREETS], ['power', POWERS]].map(([k, all]) => `<div class="fate">${emblem(f[k])}<div><h2>${c(all[f[k]].name)}</h2><p>${c(all[f[k]].text)}</p></div></div>`).join('')}
     <h2>${t('endFate')}</h2><ul class="fates">${fates.map(([f, who]) => `<li>${photo(who)}<p>${c(f[1])}</p></li>`).join('')}</ul>
     <h2>${t('endLaw')}</h2><ol class="laws">${s.log.map((l) => `<li><b>${c(cases.find((x) => x.id === l.case).title)}</b> ${l.declined ? t('lawNone') : c(reasonOf(l).text)}${l.overturned ? ` <em>(${t('cancelled')})</em>` : ''}</li>`).join('')}</ol>${best ? `<p>${t('endMost')}</p><p class="law">${c(reasonOf(best).text)}</p>` : ''}<p class="fine">${t('endP')}</p>
-    <div class="foot">${btn('restart', t('playAgain'), 'main')}${btn('home', t('home'))}</div></article>` }; },
+    <div class="foot">${btn('restart', t('playAgain'), 'main')}${btn('binder', t('binder'))}${btn('home', t('home'))}</div></article>` }; },
 };
 
 /** Words come out one after another while the mouth moves. The whole text is in the page from the start, so nothing jumps and readers get it at once. */
@@ -174,7 +201,7 @@ function tagging() { for (const e of document.querySelectorAll('.tagname')) { co
 scene.on.move = follow; setInterval(tagging, 90);
 addEventListener('resize', follow);
 scene.on.event = (n) => { if (n === 'steps' || !document.body.matches('.desk')) sfx(n); };
-const inside = () => !document.body.matches('.title,.mail,.dawn') && !(document.body.matches('.film') && !reel()?.[shot]?.room); setInterval(() => weather(scene.rain(), inside()), 1500);
+const inside = () => !document.body.matches('.title,.mail:not(.archive),.dawn') && !(document.body.matches('.film') && !reel()?.[shot]?.room); setInterval(() => weather(scene.rain(), inside()), 1500);
 
 let fresh = false, sitter = '', waiting = 0, reeling = 0;
 /** Tertius is made for a computer: something to point with and something to hover. Phones get a note instead of a squeezed game. */
@@ -188,12 +215,13 @@ function render(isNew) {
   if (!pc) return note4phones();
   cs = cases[Math.min(s?.n ?? 0, cases.length - 1)]; day = DAYS[cs.day];
   document.documentElement.lang = lang; fresh = !!isNew; hush();
-  const name = title || !s ? 'title' : s.phase === 'arrival' || (s.phase === 'end' && stage === 'film') ? stage : s.phase === 'file' && looking ? 'look' : s.phase, v = SCREENS[name](), app = $('#app'), focus = document.activeElement?.dataset?.k, changed = isNew || name !== lastView, top = app.scrollTop, wtop = scrollY;
+  if (!s?.log.length) binder = false; const name = title || !s ? 'title' : binder ? 'archive' : s.phase === 'arrival' || (s.phase === 'end' && stage === 'film') ? stage : s.phase === 'file' && looking ? 'look' : s.phase, v = SCREENS[name](), app = $('#app'), focus = document.activeElement?.dataset?.k, changed = isNew || name !== lastView, top = app.scrollTop, wtop = scrollY;
+  if (name === 'end') store.set(ENDS, JSON.stringify([...new Set([...had(), ...Object.values(R.fate(s))])]));
   document.body.className = v.cls; const today = cases.filter((x) => x.day === cs.day);
-  $('#bar').innerHTML = name === 'title' || name === 'film' ? '' : `${['day', 'end', 'film'].includes(name) ? '' : `<span class="cal"><i>${c(day.when)}</i><b>${t('day', { n: cs.day })}</b></span>${name === 'call' ? '' : `<span class="tab"><i>${t('caseNo')} ${today.indexOf(cs) + 1}/${today.length}</i><b>${c(cs.title)}</b></span>`}`}${btn('menu', t('menu'), 'small')}`;
+  $('#bar').innerHTML = name === 'title' || name === 'film' ? '' : `${['archive', 'day', 'end', 'film'].includes(name) ? '' : `<span class="cal"><i>${c(day.when)}</i><b>${t('day', { n: cs.day })}</b></span>${name === 'call' ? '' : `<span class="tab"><i>${t('caseNo')} ${today.indexOf(cs) + 1}/${today.length}</i><b>${c(cs.title)}</b></span>`}`}${btn('menu', t('menu'), 'small')}`;
   app.innerHTML = v.html + (v.tags || []).filter((w) => !v.scene.gone?.includes(w)).map((w) => `<span class="tagname" data-who="${w}" aria-hidden="true">${WHO[w].name}${WHO[w].agency ? sign(WHO[w].agency) : ''}</span>`).join('');
-  const enter = v.scene.kind === 'room' && !!v.scene.who && v.scene.who !== sitter; sitter = v.scene.who; app.className = `${changed ? 'new' : ''} ${enter ? 'enter' : ''}`; clearTimeout(waiting); clearTimeout(reeling); mood(name === 'title' ? 'title' : name === 'film' ? 'film' : name === 'day' || name === 'call' ? 'office' : v.scene.kind === 'room' ? (name === 'offer' ? 'tense' : { bar: 'bar', hall: 'hall', flat: 'tense', lot: 'office', closed: 'tense' }[cs.place] || 'home') : v.scene.kind === 'desk' ? 'desk' : name === 'end' ? 'end' : 'street');
-  scene.show(v.scene).then(() => { follow(); weather(scene.rain(), inside()); }).catch(() => {});
+  const enter = v.scene.kind === 'room' && !!v.scene.who && v.scene.who !== sitter; sitter = v.scene.who; app.className = `${changed ? 'new' : ''} ${enter ? 'enter' : ''}`; clearTimeout(waiting); clearTimeout(reeling); mood(name === 'title' ? 'title' : name === 'film' ? 'film' : name === 'day' || name === 'call' || name === 'archive' ? 'office' : v.scene.kind === 'room' ? (name === 'offer' ? 'tense' : { bar: 'bar', hall: 'hall', flat: 'tense', lot: 'office', closed: 'tense' }[cs.place] || 'home') : v.scene.kind === 'desk' ? 'desk' : name === 'end' ? 'end' : 'street');
+  scene.show(v.scene).then(() => { follow(); weather(scene.rain(), inside()); }).catch((e) => { if (e instanceof Error) throw e; });   // a missing picture is no tragedy, a mistake is
   if (changed) { scrollTo(0, 0); app.scrollTop = 0; const h = $('h1', app); h.tabIndex = -1; if (lastView) h.focus({ preventScroll: true }); }
   else { app.scrollTop = top; scrollTo(0, wtop); if (focus) document.querySelector(`[data-k="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true }); }
   const words = $('.line', app); if (words && changed && v.voice !== undefined) { const run = name === 'film' && !still.matches ? reel()[shot] : null, go = () => speak(words, v.voice, () => { if (run) reeling = setTimeout(() => { if (lastView === 'film' && reel()[shot] === run && !$('#dialog').open) DO.film(); }, run.secs * 640); }); if (enter && !still.matches) { words.style.visibility = 'hidden'; waiting = setTimeout(() => { words.style.visibility = ''; go(); }, 1000); } else go(); } follow();
@@ -211,10 +239,10 @@ const save = () => store.set(KEY, JSON.stringify(s));
 function play(a, isNew = true) { s = R.act(s, a, cases); save(); render(isNew); }
 /** A new case on the desk; on the first one of a day the calendar and the phone come before it. */
 function deal() { const c0 = cases[s.n]; const opens = !c0 || !s.n || cases[s.n - 1].day !== c0.day; cs = c0 || cases.at(-1); shot = 0; stage = opens ? (s.seen[`film-${reelId()}`] !== undefined ? 'day' : 'film') : 'cover'; arr = 0; call = 0; seat = ''; butt = false; mail = 0; pick = null; note = ''; draft = {}; looking = false; trace = ''; }
-function start() { s = { seen: {}, ...R.newGame(crypto.getRandomValues(new Uint32Array(1))[0]) }; title = false; deal(); save(); render(true); }
+function start() { binder = false; s = { seen: {}, ...R.newGame(crypto.getRandomValues(new Uint32Array(1))[0]) }; title = false; deal(); save(); render(true); }
 
 const DO = {
-  new: () => { start(); }, restart: () => ask(t('againAsk'), start), continue: () => { title = false; mail = 0; butt = false; if (['arrival', 'end'].includes(s.phase)) deal(); render(true); }, home: () => { title = true; render(true); },
+  new: () => { start(); }, restart: () => ask(t('againAsk'), start), continue: () => { title = false; mail = 0; butt = false; if (['arrival', 'end'].includes(s.phase)) deal(); render(true); }, home: () => { title = true; binder = false; render(true); },
   film: () => { if (++shot >= reel().length) DO.skipfilm(); else render(true); }, skipfilm: () => { s.seen[`film-${reelId()}`] = s.n; shot = 0; stage = 'day'; save(); sfx('paper'); render(true); },
   begin: () => { sfx('paper'); stage = 'call'; call = 0; setTimeout(sfx, 260, 'pickup'); render(true); }, say: () => { if (++call >= day.call.length) { stage = 'cover'; sfx('hangup'); } render(true); }, skip: () => { stage = 'cover'; sfx('hangup'); render(true); }, meet: () => { sfx('paper'); stage = 'arrival'; arr = 0; render(true); },
   lang: (l) => { lang = l; store.set(LANG, l); note = ''; render(); if ($('#dialog').open) menu(); }, next: () => { arr++; render(true); }, accept: () => { looking = R.traces(s, cs).length > 0; trace = ''; play({ t: 'accept' }); }, decline: () => ask(t('declineAsk'), () => { mail = 0; play({ t: 'decline' }); }),
@@ -232,16 +260,19 @@ const DO = {
   ask: (q) => { butt = false; play({ t: 'ask', q }); }, close: () => { butt = false; s.talk = null; play({ t: 'close' }); }, offer: (o) => { sfx('paper'); play({ t: 'offer', o }); }, explain: (how) => { mail = 0; sfx('paper'); play({ t: 'explain', how }); },
   set: (k, v) => { sfx('pencil'); draft[k] = k === 'reason' ? v : cs.parts.find((p) => p.id === k).options.find((o) => String(o.id) === v).id; render(); },
   seal: (_, __, b) => { if (b.dataset.done) return; b.dataset.done = 1; b.classList.add('down'); setTimeout(sfx, 230, 'stamp'); setTimeout(() => { const v = Object.fromEntries([...cs.parts.map((p) => p.id), 'reason'].map((k) => [k, draft[k]])); draft = {}; mail = 0; play({ t: 'verdict', ...v }); }, still.matches ? 0 : 650); },
+  ends, binder: () => { $('#dialog').close(); binder = true; page = s.log.length - 1; sfx('paper'); render(true); }, page: (i) => { page = +i; sfx('paper'); render(true); document.querySelector(`[data-k="page:${i}"]`)?.focus({ preventScroll: true }); }, shutBinder: () => { binder = false; sfx('paper'); render(true); },
   menu, support, shut: () => $('#dialog').close(), copy: async (i, _, b) => { try { await navigator.clipboard.writeText(ADDRESSES[i]); b.textContent = t('copied'); } catch { getSelection().selectAllChildren(b.previousElementSibling); } },
 };
-function dialog(html) { const d = $('#dialog'); d.innerHTML = html; if (!d.open) d.showModal(); }
+function dialog(html, cls = '') { const d = $('#dialog'); d.className = cls; d.innerHTML = html; if (!d.open) d.showModal(); }
 let yes = null;
 function ask(q, f) { yes = f; dialog(`<p>${q}</p><div class="choices row">${btn('yes', t('yes'), 'main')}${btn('shut', t('no'))}</div>`); }
 DO.yes = () => { $('#dialog').close(); yes?.(); };
 function menu() {
   dialog(`<h2>${t('menu')}</h2>${s && !title ? `<div class="have">${cash(s.money)}<span><b>${num(s.money)}</b> ${t('marks')}</span></div>` : ''}<p>${t('lang')}</p><div class="langs">${btn('lang:en', 'English', '', `lang="en" aria-pressed="${lang === 'en'}"`)}${btn('lang:cs', 'Čeština', '', `lang="cs" aria-pressed="${lang === 'cs'}"`)}</div><p>${t('sound')}</p><div class="hears">${hears()}</div>
-  <div class="choices">${btn('restart', t('again'))}${btn('leave', t('home'))}${btn('shut', t('close'), 'main')}</div><p class="small">${t('version')} ${VERSION}</p>`);
+  <div class="choices">${s?.log.length && !title && !binder ? btn('binder', t('binder')) : ''}${btn('restart', t('again'))}${btn('leave', t('home'))}${btn('shut', t('close'), 'main')}</div><p class="small">${t('version')} ${VERSION}</p>`);
 }
+/** Endings somebody has already had. The others are only outlines: no numbers, and none of them is the good one. */
+function ends() { const got = had(); dialog(`<h2>${t('ends')}</h2><p>${t('endsHelp')}</p>${PARTS.map(([k, all, ids]) => `<section><h3>${t(`ends-${k}`)}</h3><ul class="shelf">${ids.map((id) => `<li>${emblem(id, got.includes(id))}${got.includes(id) ? `<b>${c(all[id].name)}</b>` : `<span class="vh">${t('notYet')}</span>`}</li>`).join('')}</ul></section>`).join('')}<div class="choices row">${btn('shut', t('close'), 'main')}</div>`, 'broad'); }
 DO.leave = () => { $('#dialog').close(); DO.home(); };
 function support() {
   const coin = (n, p, b) => `<section><h3>${n}</h3><p>${p}</p>${b}</section>`, link = (u, x) => `<a class="btn" href="${u}" target="_blank" rel="noopener">${x}</a>`, addr = (i) => `<code>${ADDRESSES[i]}</code>${btn(`copy:${i}`, t('copy'), 'small')}`;

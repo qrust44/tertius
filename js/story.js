@@ -56,14 +56,45 @@ export const ENDINGS = {
   divided: { name: t('Half the street says hello', 'Půl ulice zdraví'), text: t('Half the street says hello to you and the other half crosses over. It isn’t always the same half. The next case is on the desk, and it’s similar to one you’ve already had. They remember how that one ended. So do you.', 'Půl ulice tě zdraví a půl přechází na druhou stranu. Není to vždycky ta samá půlka. Na stole leží další případ a podobá se jednomu, který už tu byl. Pamatují si, jak dopadl. Ty taky.') },
   away: { name: t('Somebody else decided', 'Rozhodl někdo jiný'), text: t('You sent most of them away. It wasn’t your fault, whatever happened. That’s what you tell yourself when you pass the café, the workshop and the flat with the new door.', 'Většinu lidí tvoje kancelář poslala pryč. Ať se stalo cokoli, tvoje vina to nebyla. Říkáš si to, když jdeš kolem kavárny, kolem dílny a kolem bytu s novými dveřmi.') },
 };
+/** The other two parts of an ending. Every one of them can meet every arbiter's own. */
+export const STREETS = {
+  tables: { name: t('Tables outside', 'Stoly na chodníku'), text: t('Iris has put four tables on the pavement. When people fall out now, they do it sitting down. It doesn’t always end well, but it’s been a while since anybody got up to call an agency.', 'Iris dala na chodník čtyři stoly. Když se teď lidé hádají, tak vsedě. Vždycky to dobře nedopadne, ale pro agenturu už dlouho nikdo nevstal.') },
+  law: { name: t('Known by heart', 'Umí to nazpaměť'), text: t('People quote your sentence before you can say it. Children use it when they argue over a ball. Some call it justice, others say that everybody has simply got used to it.', 'Lidé tvoji větu řeknou dřív než ty. Děti ji používají, když se přou o míč. Někdo tomu říká spravedlnost, jiný že si na to jen všichni zvykli.') },
+  names: { name: t('The second page', 'Druhá strana seznamu'), text: t('The list has a second page. Nobody hits anybody. People only read it in the morning, before they decide who to say hello to.', 'Seznam má druhou stranu. Nikdo nikoho nebije. Lidé si ho jen ráno přečtou, než se rozhodnou, koho pozdraví.') },
+  gone: { name: t('Dark windows', 'Tma v oknech'), text: t('Some of the windows stayed dark. New people move in and ask why it is so cheap here. Those who know change the subject.', 'Některá okna zůstala tmavá. Stěhují se sem noví lidé a ptají se, proč je tu tak levno. Kdo to ví, změní téma.') },
+  quarrel: { name: t('Everybody has their own', 'Každý má svůj'), text: t('Two cars have bumped into each other at the car park again. Both drivers brought a verdict of yours. Each of them brought a different one.', 'Na parkovišti se zase ťukla dvě auta. Oba řidiči mají s sebou tvůj verdikt. Každý jiný.') },
+};
+export const POWERS = {
+  tax: { name: t('Two hundred a month', 'Dvě stě měsíčně'), text: t('Ironhold collects 200 marks a month for nothing happening. People have started calling it a tax.', 'Ironhold vybírá 200 marek měsíčně za to, že se nic nestane. Lidé tomu začali říkat daň.') },
+  boycott: { name: t('A bigger umbrella', 'Větší deštník'), text: t('Ironhold is smaller than it was. Sureguard is bigger. On the street they wonder how long it will take before it’s the same.', 'Ironhold je menší, než býval. Sureguard větší. Na ulici se uvažuje, za jak dlouho to vyjde nastejno.') },
+  bell: { name: t('They ring first', 'Napřed zazvoní'), text: t('Ironhold rings the bell now. It always has a verdict with it. Most of them are from Libra.', 'Ironhold teď zvoní. Vždycky má s sebou verdikt. Většinou od Libry.') },
+  libra: { name: t('A heated waiting room', 'Vytopená čekárna'), text: t('Libra took the floor above as well. It decides the same day and the waiting room is warm. Ironhold owns 51 per cent of it now.', 'Libra si pronajala i druhé patro. Rozhoduje do večera a v čekárně je teplo. Ironholdu z ní teď patří 51 procent.') },
+  paid: { name: t('An envelope', 'Obálka'), text: t('Ironhold paid like anybody else. This time.', 'Ironhold zaplatil jako kdokoli jiný. Tentokrát.') },
+  same: { name: t('Across the road', 'Naproti sobě'), text: t('Ironhold and Sureguard put their prices up on the same day. Each of them says the other one started it.', 'Ironhold a Sureguard zdražily ve stejný den. Každý tvrdí, že začal ten druhý.') },
+};
 /** What became of the others. The first line whose flag fits is used from each group. */
 export const FATES = [
-  [['racket', t('Ironhold collects 200 marks a month for nothing happening. People have started calling it a tax.', 'Ironhold vybírá 200 marek měsíčně za to, že se nic nestane. Lidé tomu začali říkat daň.')], ['boycott', t('Ironhold is smaller than it was. Sureguard is bigger. On the street they wonder how long it will take before it’s the same.', 'Ironhold je menší, než býval. Sureguard větší. Na ulici se uvažuje, za jak dlouho to vyjde nastejno.')], ['ruleSigned', t('Ironhold rings the bell now. It always has a verdict with it. Most of them are from Libra.', 'Ironhold teď zvoní. Vždycky má s sebou verdikt. Většinou od Libry.')], ['ironPaid', t('Ironhold paid like anybody else. This time.', 'Ironhold zaplatil jako kdokoli jiný. Tentokrát.')]],
+  [['irisThanks', t('Iris still puts a pot of coffee on your desk. She says it isn’t a bribe, because you’d drink it anyway.', 'Iris ti pořád nosí na stůl konvici kávy. Prý to není úplatek, vypije se tak jako tak.')], ['irisShut', t('Iris sold the car. She delivers on foot and says it’s quicker.', 'Iris prodala auto. Rozváží pěšky a tvrdí, že je to rychlejší.')], ['courtCandor', t('Iris had the window put in at her own cost. There’s no sign on it, you can still see where it was.', 'Iris si výlohu zasklila za svoje. Nápis na ní chybí, ale je vidět, kde byl.')]],
+  [['coatMilo', t('Milo wears the coat with the red button only when he’s sure he won’t meet Dario.', 'Milo nosí kabát s červeným knoflíkem, jen když ví, že nepotká Daria.')], ['coatDario', t('Milo has a new coat, a green one. Nobody else on the street has a green one.', 'Milo má nový kabát, zelený. Zelený tu nikdo jiný nemá.')], ['coatCafe', t('The grey coat went to a hall stand in Milo’s flat after all. He says he’s only looking after it.', 'Šedý kabát nakonec visí u Mila v předsíni. Prý ho jen hlídá.')]],
   [['rufusBroke', t('There’s a hairdresser’s in the workshop. Rufus goes there to have his beard cut and looks at the ceiling he once repaired.', 'V dílně je kadeřnictví. Rufus si tam chodí nechat zastřihnout vousy a dívá se na strop, který kdysi opravoval.')], ['hammer', t('Rufus has bars on his windows. He made them himself, from oak.', 'Rufus má na oknech mříže. Vyrobil si je sám, z dubu.')]],
   [['abelPaid', t('Abel still has no agency. He says he has you. You’re not sure that’s good news.', 'Abel pořád nemá agenturu. Říká, že má tebe. Jestli je to dobrá zpráva, jisté není.')], ['abelAlone', t('Abel left in the spring. Nobody knows where. It’s only that somebody noticed the crates.', 'Abel na jaře odešel. Nikdo neví kam. Všimli si toho jen podle beden.')]],
   [['darioListed', t('Dario’s name is still on the list. Nobody remembers any more who put it there.', 'Dariovo jméno je na seznamu pořád. Nikdo už si nepamatuje, kdo ho tam dal.')], ['darioCame', t('Dario drinks his tea in the café again. There is no television above him. They talk more.', 'Dario zase chodí do kavárny na čaj. Televize nad ním není. Víc se tam mluví.')], ['raid', t('Pennywatch and Ironhold don’t greet each other at the depot since the night with the torches.', 'Od té noci s baterkami se Pennywatch a Ironhold v depu nezdraví.')]],
   [['theoOut', t('Theo’s flat has a new tenant. He has three locks and has never asked why.', 'V Theově bytě bydlí někdo nový. Má tři zámky a nikdy se nezeptal proč.')], ['rufusBroke', t('Theo has a new door. From a catalogue.', 'Theo má nové dveře. Z katalogu.')], ['!theoOut', t('Theo has a new door. Rufus made it.', 'Theo má nové dveře. Dělal je Rufus.')]],
 ];
+
+/** What a new morning finds in the office: the first line whose thing stands there. Ids come from office() in rules.js. */
+export const MORNING = {
+  threat: t('Something came in through the window at night. The paper around it is blank.', 'Oknem v noci něco přiletělo. Papír kolem toho je prázdný.'),
+  box: t('A red box stands by the lamp. Nobody asked for a signature.', 'U lampy stojí červená krabice. Podpis za ni nikdo nechtěl.'),
+  poor: t('There is room on the shelves again. The bookseller came yesterday.', 'V policích je zase místo. Včera tu byl antikvář.'),
+  apples: t('Somebody left a crate of apples on the stairs. It must have been heavy.', 'Na schodech někdo nechal bednu jablek. Musela být těžká.'),
+  plate: t('The new name plate smells of oak.', 'Nová jmenovka voní dubem.'),
+  coffee: t('There is a pot of coffee on the desk. It’s still hot.', 'Na stole stojí konvice kávy. Ještě je horká.'),
+  thread: t('A spool of thread came in the post. The yellow kind.', 'Poštou přišla cívka nití. Těch žlutých.'),
+  none: t('One more cutting hangs on the wall.', 'Na zdi visí o výstřižek víc.'),
+};
+/** Pans across the desk; app.js picks the words from MORNING. */
+const OFFICE = { room: 'office', morning: true, from: 140, to: 262, secs: 9 };
 
 /** Cutscenes: each shot is one camera move through the street ({ from, to, secs, cast }) or a look into a room. text runs below the picture, nobody speaks it.
  *  A number is the day it opens, a word is the ending it belongs to. */
@@ -74,21 +105,33 @@ export const FILMS = {
     { room: 'office', dim: true, secs: 6, text: t('The chair is still warm. The rent is paid until tomorrow.', 'Židle je ještě teplá. Nájem je zaplacený do zítřka.') },
     { room: 'office', ringing: true, secs: 5, text: t('Then the phone rings.', 'A pak zazvoní telefon.') }],
   2: [
+    OFFICE,
     { from: 30, to: 190, secs: 9, text: t('November. The fog comes up from the river and stays for breakfast.', 'Listopad. Od řeky přichází mlha a zůstává na snídani.') },
     { from: 760, to: 850, secs: 8, text: t('Somebody on Third Street has a new kitchen. The doors don’t close.', 'Někdo na Třetí ulici má novou kuchyň. Dvířka se nezavírají.') },
     { room: 'closed', dim: true, secs: 7, text: t('And in the café it has gone very quiet.', 'A v kavárně je najednou ticho.') }],
   3: [
+    OFFICE,
     { from: 380, to: 490, secs: 8, text: t('January. Other people’s crates are heavier in the snow.', 'Leden. Cizí bedny jsou ve sněhu těžší.') },
     { room: 'bar', dim: true, secs: 7, text: t('In the bar one sentence was enough.', 'V baru stačila jedna věta.') }],
   4: [
+    OFFICE,
     { from: 1500, to: 1290, secs: 8, cast: 'vans', text: t('March, three in the morning. Two vans leave Ironhold.', 'Březen, tři ráno. Od Ironholdu vyjíždějí dvě dodávky.') },
     { from: 930, to: 850, secs: 8, cast: 'torches', dark: true, text: t('They have an address on a piece of paper.', 'Na kousku papíru mají adresu.') }],
-  sought: [{ from: 760, to: 960, secs: 9, cast: 'queue', text: t('A year later.', 'O rok později.') }],
-  house: [{ from: 1080, to: 980, secs: 9, cast: 'boxes', text: t('A year later. It is Monday.', 'O rok později. Je pondělí.') }],
+  // an ending is put together from three shots: the agencies, the street, the arbiter
+  tax: { from: 1400, to: 1500, secs: 8, cast: 'tax' }, boycott: { from: 1470, to: 1290, secs: 9, cast: 'boycott' }, bell: { from: 1060, to: 1000, secs: 8, cast: 'bell' }, libra: { from: 1660, to: 1580, secs: 8, cast: 'libra' }, paid: { from: 1420, to: 1360, secs: 8, cast: 'paid' }, same: { from: 1290, to: 1400, secs: 9, cast: 'same' },
+  tables: { from: 1030, to: 960, secs: 8, cast: 'tables', light: true }, law: { from: 300, to: 380, secs: 8, cast: 'law', light: true }, names: { from: 480, to: 560, secs: 8, cast: 'names', light: true }, gone: { from: 760, to: 840, secs: 8, cast: 'gone' }, quarrel: { from: 1880, to: 1820, secs: 8, cast: 'quarrel', light: true },
+  sought: [{ from: 760, to: 960, secs: 9, cast: 'queue', text: t('The queue starts at the bottom step.', 'Fronta začíná na spodním schodu.') }],
+  house: [{ from: 1080, to: 980, secs: 9, cast: 'boxes', text: t('It is Monday. The boxes are here.', 'Je pondělí. Přijely krabice.') }],
   broke: [{ from: 880, to: 975, secs: 9, cast: 'suitcase', text: t('Friday.', 'Pátek.') }],
-  empty: [{ from: 1060, to: 980, secs: 9, cast: 'nobody', text: t('A year later. The light upstairs is on.', 'O rok později. Nahoře se svítí.') }],
-  divided: [{ from: 900, to: 985, secs: 9, cast: 'halves', text: t('A year later.', 'O rok později.') }],
-  away: [{ from: 880, to: 975, secs: 11, cast: 'locked', text: t('A year later. Somebody tries the door.', 'O rok později. Někdo bere za kliku.') }],
+  empty: [{ from: 1060, to: 980, secs: 9, cast: 'nobody', text: t('The light upstairs is on.', 'Nahoře se svítí.') }],
+  divided: [{ from: 900, to: 985, secs: 9, cast: 'halves', text: t('They let you pass.', 'Nechají tě projít prostředkem.') }],
+  away: [{ from: 880, to: 975, secs: 11, cast: 'locked', text: t('Somebody tries the door.', 'Někdo bere za kliku.') }],
+};
+/** The words of the first two shots of an ending. */
+export const LATER = {
+  tax: t('A year later. On the first of the month they go from door to door.', 'O rok později. Prvního se chodí od dveří ke dveřím.'), boycott: t('A year later. The sign over Ironhold doesn’t shine.', 'O rok později. Cedule nad Ironholdem nesvítí.'), bell: t('A year later. Somebody rings and waits.', 'O rok později. Někdo zazvoní a čeká.'),
+  libra: t('A year later. At Libra it is warm.', 'O rok později. U Libry je teplo.'), paid: t('A year later. Two men bring an envelope and ask for a receipt.', 'O rok později. Dva muži nesou obálku a chtějí potvrzení.'), same: t('A year later. They stand opposite each other with their lights off.', 'O rok později. Stojí naproti sobě a mají zhasnuto.'),
+  tables: t('Third Street has moved its chairs outside.', 'Třetí ulice si vynesla židle ven.'), law: t('Children play at being the arbiter.', 'Děti si hrají na rozhodce.'), names: t('There is always somebody reading by the depot.', 'U depa si pořád někdo čte.'), gone: t('Some lights nobody turns on.', 'Některá světla už nikdo nerozsvítí.'), quarrel: t('At the car park they are at it again.', 'Na parkovišti už zase.'),
 };
 /** What the city adds to its billboards, as numbers of pictures in img/boards.png: by flag, by day. Nobody ever points at them. */
 export const ADS = [['rufusBroke', 8], ['hammer', 9], ['darioListed', 12], ['ruleSigned', 11], ['racket', 2], ['theoOut', 8]];

@@ -7,11 +7,11 @@ export default {
   wants: { iris: t('18,000 marks', '18 000 marek'), theo: t('to pay less, or nothing', 'platit míň, nebo nic') },
 
   arrival: [
-    { who: 'iris', mood: 'calm', say: t('He reversed into my car. The repair is 18,000 marks and I want all of it.', 'Nacouval mi do auta. Oprava stojí 18 000 marek a chci je všechny.') },
-    { who: 'theo', mood: 'nervous', say: t('I hit it, I admit that. But her car was standing where it had no business to be.', 'Ťukl jsem do něj, to přiznávám. Jenže její auto stálo tam, kde nemělo co dělat.') },
+    { who: 'iris', mood: 'calm', puts: 'bill', say: t('He reversed into my car. The repair is 18,000 marks and I want all of it.', 'Nacouval mi do auta. Oprava stojí 18 000 marek a chci je všechny.') },
+    { who: 'theo', mood: 'away', puts: 'keys', say: t('I hit it, I admit that. But her car was standing where it had no business to be.', 'Ťukl jsem do něj, to přiznávám. Jenže její auto stálo tam, kde nemělo co dělat.') },
     { who: 'iris', mood: 'angry', say: t('I pay Ironhold every month so that I don’t have to stand here and listen to this.', 'Platím Ironholdu každý měsíc, abych tady nemusela stát a poslouchat tohle.') },
     { who: 'theo', mood: 'angry', say: t('And I pay Sureguard. They told me the same thing Ironhold told you: find an arbiter, a fight costs more.', 'A já platím Sureguardu. Řekli mi to samé co tobě Ironhold: najděte si rozhodce, rvačka vyjde dráž.') },
-    { who: 'iris', mood: 'calm', say: t('So we picked you. Both of us. That’s about the only thing we agree on.', 'Tak jsme si vybrali vás. Oba. Na ničem jiném se asi neshodneme.') },
+    { who: 'iris', mood: 'smile', say: t('So we picked you. Both of us. That’s about the only thing we agree on.', 'Tak jsme si vybrali vás. Oba. Na ničem jiném se asi neshodneme.') },
   ],
   terms: t('This time there are agencies behind them. Ironhold and Sureguard each pay half of your 1,500 marks. If one of them refuses your verdict, there is nobody you can send after it.', 'Tentokrát za nimi stojí agentury. Ironhold a Sureguard zaplatí každá půlku z tvých 1 500 marek. Když některá tvůj verdikt odmítne, nemáš na ni koho poslat.'),
 
@@ -52,13 +52,13 @@ export default {
     { id: 'i-when', who: 'iris', mood: 'calm', ask: t('When did you park?', 'Kdy jste zaparkovala?'),
       say: t('In the morning, just after eight. Then I was in the café all day. I didn’t go near the car.', 'Ráno, chvíli po osmé. Pak jsem byla celý den v kavárně. K autu jsem se nedostala.'),
       then: { who: 'theo', mood: 'calm', say: t('All day across two spaces. And nobody else was allowed in.', 'Celý den přes dvě místa. A nikdo jiný se tam nevešel.') } },
-    { id: 'i-line', who: 'iris', mood: 'nervous', needs: 'line', ask: t('Why were you standing on 15 as well?', 'Proč jste stála i na patnáctce?'),
+    { id: 'i-line', who: 'iris', mood: 'away', needs: 'line', ask: t('Why were you standing on 15 as well?', 'Proč jste stála i na patnáctce?'),
       say: t('It was only a bit over. There was no other way to get in that morning. Ask whoever stood next to me.', 'Bylo to jen kousek. Ráno se tam jinak vejít nedalo. Zeptejte se toho, kdo stál vedle.'),
       then: { who: 'theo', mood: 'nervous', say: t('I didn’t see anybody next to her. By the afternoon she was there alone.', 'Já vedle ní nikoho neviděl. Odpoledne už tam stála sama.') } },
     { id: 'i-door', who: 'iris', mood: 'caught', needs: 'door', ask: t('How did he damage a rear door by hitting the front?', 'Jak vám nárazem zepředu poškodil zadní dveře?'),
       say: t('The door is older. I had it all done at once. I should have said so.', 'Ty dveře jsou starší. Nechala jsem to opravit najednou. Měla jsem to říct.'),
       then: { who: 'theo', mood: 'angry', say: t('Five and a half thousand! And you’d have let me pay it.', 'Pět a půl tisíce! A nechala bys mě to zaplatit.') } },
-    { id: 't-stop', who: 'theo', mood: 'nervous', needs: 'stop', ask: t('The recording shows you never stopped. Why did you write that you did?', 'Podle záznamu jste nezastavil. Proč jste napsal, že ano?'),
+    { id: 't-stop', who: 'theo', mood: 'away', needs: 'stop', ask: t('The recording shows you never stopped. Why did you write that you did?', 'Podle záznamu jste nezastavil. Proč jste napsal, že ano?'),
       say: t('Sureguard wrote it. I signed it. They said it would be better that way.', 'Napsal to Sureguard. Já to podepsal. Prý to tak bude lepší.'),
       then: { who: 'iris', mood: 'angry', say: t('So that’s how Sureguard does it. They write, you sign.', 'Takže takhle to Sureguard dělá. Oni napíšou a ty podepíšeš.') } },
     { id: 'i-van', who: 'iris', mood: 'angry', needs: 'van', ask: t('Why didn’t you say it was an Ironhold van?', 'Proč jste neřekla, že to byla dodávka Ironholdu?'),
@@ -66,7 +66,7 @@ export default {
       then: { who: 'theo', mood: 'nervous', say: t('She has a point. I wouldn’t say it about mine either.', 'Něco na tom je. Já bych to o těch svých taky neřekl.') } },
   ],
 
-  offer: { who: 'magnus', mood: 'calm', aside: t('The others are waiting outside.', 'Ostatní čekají za dveřmi.'),
+  offer: { who: 'magnus', mood: 'smile', aside: t('The others are waiting outside.', 'Ostatní čekají za dveřmi.'),
     say: t('We have forty disputes like this a month. We are looking for one arbiter to send them all to. I’m not asking for anything. I just thought you should know.',
       'Takových sporů máme čtyřicet měsíčně. Hledáme rozhodce, kterému bychom je posílali všechny. O nic nežádám. Jen jsem si říkal, že to máte vědět.'),
     options: {
@@ -96,7 +96,7 @@ export default {
     let final = award; const badly = k.why.points <= 1, over = k.appeal(award > full / 2 ? 'sureguard' : 'ironhold'); if (over) final = 6250;
     // Sureguard pays what stands. Sometimes it pays and quietly drops the arbiter.
     if (final > 0) {
-      k.ev(v.duty === 'parts' ? 'theo-parts' : 'theo-pays');
+      k.ev(v.duty === 'parts' ? 'theo-parts' : 'theo-pays'); if (v.duty === 'parts') k.flag('theoParts');
       if (final === full) { k.world('theo', 'dark'); if (k.roll('sureguard-list') < .5) { k.ev('sureguard-drops'); k.move('sureguard', -14); } else k.move('sureguard', -6); }
     } else k.ev('theo-free');
     if (!over) k.move('sureguard', award <= full / 2 ? 7 : -2);
@@ -104,7 +104,10 @@ export default {
     if (final >= full * .8) { k.ev('ironhold-content'); k.move('ironhold', 8); }
     else if (k.roll('force') < .7 - .12 * k.why.points + (v.duty === 'van' ? .12 : 0) - (badly ? .1 : 0)) { const stand = k.roll('stand') < .5; k.ev('ironhold-force', stand ? 'force-stands' : 'force-paid'); k.world('theo', 'guards'); k.flag('force'); k.move('ironhold', -8); k.move('people', stand ? -2 : -8); }
     else { k.ev('ironhold-accepts'); k.move('ironhold', -4); k.move('people', 6); }
-    if (final <= 3125) { k.world('cafe', 'dark'); k.ev('iris-closes'); }
+    // The street remembers who paid: the next cases begin with it.
+    k.flag(final >= 12500 ? 'theoPaid' : final ? 'theoHalf' : 'theoFree'); if (final >= 12500) k.flag('irisThanks');
+    if (v.duty === 'van') k.flag('vanRule');
+    if (final <= 3125) { k.flag('irisShut'); k.world('cafe', 'dark'); k.ev('iris-closes'); }
     if (v.duty === 'van') { k.ev('van-ignored'); k.move('people', 5); k.move('ironhold', -5); }
     // What was said to Ironhold's man behind closed doors.
     if (k.offer === 'later' && pleased) { k.ev('contract'); k.earn(3000); k.flag('bound'); k.move('ironhold', 6); }
@@ -113,7 +116,7 @@ export default {
     if (k.offer === 'no') k.move('ironhold', -2);
     k.ev(k.has('recording') ? 'truth-paint' : 'truth-recording'); k.vars({ final, rest: full - final });
   },
-  refuse(k) { const f = k.roll('declined') < .5; k.ev(f ? 'declined-force' : 'declined-libra'); k.world('theo', f ? 'guards' : 'dark'); k.move('people', -8); k.move('sureguard', -3); k.move('ironhold', -3); },
+  refuse(k) { const f = k.roll('declined') < .5; k.flag('parkRefused'); k.ev(f ? 'declined-force' : 'declined-libra'); k.world('theo', f ? 'guards' : 'dark'); k.move('people', -8); k.move('sureguard', -3); k.move('ironhold', -3); },
 
   // Morning after. {final}, {award}, {rest} are filled in with amounts.
   events: {

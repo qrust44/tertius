@@ -5,10 +5,15 @@ export default {
   about: t('Rufus built Theo a kitchen for 24,000 marks. After two months the doors have warped and won’t close.', 'Rufus udělal Theovi kuchyň za 24 000 marek. Po dvou měsících se dvířka zkroutila a nejdou zavřít.'),
   wants: { theo: t('all 24,000 marks back', 'zpátky všech 24 000 marek'), rufus: t('to keep his money', 'nechat si peníze') },
   arrival: [
-    { who: 'theo', mood: 'angry', say: t('Twenty-four thousand. And I hold my cupboards shut with a rubber band.', 'Dvacet čtyři tisíc. A skříňky mi drží zavřené gumička.') },
-    { who: 'rufus', mood: 'angry', say: t('I’ve been making kitchens for thirty years. Wood isn’t plastic. Put it in a wet hole and it moves.', 'Dělám kuchyně třicet let. Dřevo není umakart. Dáte ho do mokré díry a hýbe se.') },
+    { who: 'theo', mood: 'angry', puts: 'doorlet', say: t('Twenty-four thousand. And I hold my cupboards shut with a rubber band.', 'Dvacet čtyři tisíc. A skříňky mi drží zavřené gumička.') },
+    { who: 'rufus', mood: 'angry', puts: 'rule', say: t('I’ve been making kitchens for thirty years. Wood isn’t plastic. Put it in a wet hole and it moves.', 'Dělám kuchyně třicet let. Dřevo není umakart. Dáte ho do mokré díry a hýbe se.') },
+    { who: 'theo', mood: 'nervous', when: 'force', say: t('Since the car park I’ve had two men from Ironhold at my door. I need one thing in that flat to close properly.', 'Od toho parkoviště mi u dveří stáli dva lidé z Ironholdu. Potřebuju, aby se v tom bytě aspoň něco pořádně zavíralo.') },
+    { who: 'theo', mood: 'calm', when: ['theoPaid', '!force'], say: t('At the car park the mistake was mine and I’m paying for it. I’m not asking for anything else from him.', 'Na parkovišti byla chyba moje a platím za ni. Od něj nechci nic jiného.') },
+    { who: 'rufus', mood: 'smile', when: ['theoFree', '!force'], say: t('He drove into a parked car and didn’t pay a mark. The whole street knows. And he’s come to teach me about damage.', 'Naboural stojící auto a nezaplatil ani marku. Ví to celá ulice. A přišel mě učit, co je škoda.') },
+    { who: 'theo', mood: 'calm', when: ['theoHalf', '!force'], say: t('At the car park we both had a share in it, fair enough. But here I’ve only been cooking.', 'Na parkovišti jsme za to mohli oba, budiž. Ale tady jsem jen vařil.') },
+    { who: 'theo', mood: 'away', when: 'parkRefused', say: t('You didn’t want the car park. Somebody else decided it and nobody asked me anything. I’m glad you opened the door today.', 'Parkoviště jste vzít nechtěli. Rozhodl to někdo jiný a na nic se mě neptal. Jsem rád, že je dneska otevřeno.') },
     { who: 'theo', mood: 'nervous', say: t('My flat is not a wet hole. Sureguard would never insure one.', 'Můj byt není mokrá díra. To by mi Sureguard nepojistil.') },
-    { who: 'rufus', mood: 'calm', say: t('Mine is Pennywatch. They cost me forty marks a month and that’s about how they pick up the phone.', 'Já mám Pennywatch. Stojí mě čtyřicet marek měsíčně a podle toho mi berou telefon.') },
+    { who: 'rufus', mood: 'smile', say: t('Mine is Pennywatch. They cost me forty marks a month and that’s about how they pick up the phone.', 'Já mám Pennywatch. Stojí mě čtyřicet marek měsíčně a podle toho mi berou telefon.') },
   ],
   terms: t('Pennywatch is the third agency on the street, for people who can’t afford the other two. It covers a client’s debt only up to 10,000 marks.', 'Pennywatch je třetí agentura v ulici, pro ty, kdo na ostatní dvě nemají. Dluh za klienta zaplatí nejvýš do 10 000 marek.'),
   documents: [
@@ -43,16 +48,16 @@ export default {
     { id: 'experts', against: null, a: 'h58', b: 'h71', text: t('Two experts, one flat, two numbers. One of them is paid by Sureguard.', 'Dva znalci, jeden byt, dvě čísla. Jednoho z nich platí Sureguard.') },
   ],
   questions: [
-    { id: 'r-years', who: 'rufus', mood: 'calm', ask: t('Has this ever happened to you before?', 'Stalo se vám to už někdy?'),
+    { id: 'r-years', who: 'rufus', mood: 'smile', ask: t('Has this ever happened to you before?', 'Stalo se vám to už někdy?'),
       say: t('Once. The man had a leaking roof. I made him new doors anyway, half price.', 'Jednou. Tomu pánovi teklo střechou. Nová dvířka jsem mu stejně udělal, za půlku.'),
       then: { who: 'theo', mood: 'angry', say: t('I haven’t been offered anything. I was told to open a window.', 'Mně nikdo nic nenabídl. Prý mám větrat.') } },
     { id: 't-use', who: 'theo', mood: 'calm', ask: t('What works and what doesn’t?', 'Co funguje a co ne?'),
       say: t('The cupboards stand. The worktop is fine. The doors, all fourteen of them, are not.', 'Skříňky stojí. Deska je v pořádku. Dvířka, všech čtrnáct, ne.'),
       then: { who: 'rufus', mood: 'calm', say: t('There you are. He’s cooking on it.', 'No vidíte. Vaří na ní.') } },
-    { id: 'r-fresh', who: 'rufus', mood: 'nervous', needs: 'fresh', ask: t('The boards came on 2 September. How could they dry all summer?', 'Desky přišly 2. září. Jak se mohly sušit celé léto?'),
+    { id: 'r-fresh', who: 'rufus', mood: 'away', needs: 'fresh', ask: t('The boards came on 2 September. How could they dry all summer?', 'Desky přišly 2. září. Jak se mohly sušit celé léto?'),
       say: t('They couldn’t. The dry ones went to another job. He was in a hurry, he rang every day. I thought it would hold.', 'Nemohly. Suché šly na jinou zakázku. Spěchal, volal každý den. Myslel jsem, že to podrží.'),
       then: { who: 'theo', mood: 'nervous', say: t('I did ring. I’d have waited if you had told me why.', 'Volal jsem. Ale počkal bych, kdybyste řekl proč.') } },
-    { id: 't-patch', who: 'theo', mood: 'nervous', needs: 'patch', ask: t('What is the patch behind the sink?', 'Co je ta mapa za dřezem?'),
+    { id: 't-patch', who: 'theo', mood: 'away', needs: 'patch', ask: t('What is the patch behind the sink?', 'Co je ta mapa za dřezem?'),
       say: t('It’s been there since I moved in. I painted it over. Twice.', 'Je tam, co tam bydlím. Dvakrát jsem ji přetřel.'),
       then: { who: 'rufus', mood: 'angry', say: t('And to me he says it’s dry.', 'A mně říká, že má sucho.') } },
     { id: 't-experts', who: 'theo', mood: 'nervous', needs: 'experts', ask: t('Why does Sureguard’s expert find less water than the other one?', 'Proč znalec Sureguardu naměřil míň vody než ta druhá?'),
@@ -78,14 +83,15 @@ export default {
   settle(k) {
     const v = k.v, award = Math.round(v.damage * v.share / 100); k.earn(1500); let final = award, over = k.appeal(award >= 7200 ? 'pennywatch' : 'sureguard'); if (over) final = 4500;
     if (v.duty === 'fix' && !over) {
-      if (k.roll('fix') < .68) { k.ev('fix-good'); k.move('people', 8); k.move('sureguard', 2); k.move('pennywatch', 6); final = 0; }
+      if (k.roll('fix') < .68) { k.ev('fix-good'); k.flag('rufusFixed'); k.move('people', 8); k.move('sureguard', 2); k.move('pennywatch', 6); final = 0; }
       else { k.ev('fix-late'); k.move('people', -3); k.move('sureguard', -5); final = Math.min(award, 9000); }
     } else if (final > 10000) {
       k.ev('penny-limit'); k.move('pennywatch', -9); k.move('sureguard', 6);
       if (v.duty === 'pay') { k.ev('rufus-closes'); k.flag('rufusBroke'); k.move('people', -6); } else { k.ev('rufus-parts'); k.move('people', 1); }
     } else if (final > 0) { k.ev('rufus-pays'); k.move('sureguard', final >= 7000 ? 5 : -1); k.move('pennywatch', final >= 7000 ? -4 : 3); k.move('people', 4); }
-    else { k.ev('rufus-free', 'theo-band'); k.move('sureguard', -9); k.move('pennywatch', 7); }
+    else { k.flag('rufusFree'); k.ev('rufus-free', 'theo-band'); k.move('sureguard', -9); k.move('pennywatch', 7); }
     if (k.has('expert') && !k.has('other') && v.share >= 80) { k.ev('expert-known'); k.move('people', -4); }
+    if (k.flags.theoParts) { const paid = k.roll('parts') < .6; k.ev(paid ? 'parts-done' : 'parts-late'); k.move('people', paid ? 2 : -3); }
     k.ev(k.roll('truth') < .5 ? 'truth-pipe' : 'truth-mill'); k.vars({ final, rest: Math.max(0, final - 10000) });
   },
   refuse(k) { k.ev('refused'); k.move('people', -6); k.move('sureguard', -4); k.move('pennywatch', -2); },
@@ -100,6 +106,8 @@ export default {
     'rufus-free': { from: 'Rufus', text: t('Thirty years, and somebody finally wrote it down: it isn’t always the carpenter.', 'Třicet let a konečně to někdo napsal: nemůže za to vždycky truhlář.') },
     'theo-band': { from: 'Theo', text: t('I’ve bought better rubber bands.', 'Mám lepší gumičky.') },
     'expert-known': { from: t('Street News', 'Pouliční noviny'), text: t('The report in the kitchen case came from a man who gets nine jobs in ten from Sureguard. The arbiter knew about it.', 'Posudek v případu Kuchyň psal člověk, který má devět zakázek z deseti od Sureguardu. Rozhodce to věděl.') },
+    'parts-done': { from: 'Iris', text: t('One more thing about the car park. Theo brought the last part today. He waited until I counted it, and then he ordered a tea.', 'Ještě k tomu parkovišti. Theo dnes přinesl poslední splátku. Počkal, až ji přepočítám, a pak si objednal čaj.') },
+    'parts-late': { from: 'Iris', text: t('One more thing about the car park. The second part hasn’t come and Theo crosses the road when he sees me. You gave him time. He’s taking it.', 'Ještě k tomu parkovišti. Druhá splátka nepřišla a Theo přechází na druhou stranu, když mě vidí. Dostal od vás čas. Tak si ho bere.') },
     'truth-pipe': { late: true, from: t('The neighbour above', 'Soused z patra'), text: t('They found a cracked pipe in the wall, just above Theo’s sink. It has been dripping for years. Nobody could have known.', 'Ve zdi našli prasklou trubku, přímo nad Theovým dřezem. Kapala roky. To nemohl nikdo vědět.') },
     'truth-mill': { late: true, from: t('The sawmill', 'Pila'), text: t('We mixed up the labels in September. What we sold as fresh was half dry, and the other way round. We’re sorry, it was a busy week.', 'V září jsme si popletli štítky. Co mělo být čerstvé, bylo napůl suché, a naopak. Omlouváme se, bylo toho moc.') },
     refused: { from: 'Theo', text: t('Libra took it for twice your price and says it will decide in the spring. The rubber band broke yesterday.', 'Vzala to Libra za dvojnásobek a rozhodne prý na jaře. Gumička včera praskla.') },

@@ -17,6 +17,8 @@ CH={
 EX={'calm':dict(),
 'nervous':dict(gx=.085,gy=-.02,bi=.085,bo=-.055,mo=.012,mw=.62,mc=-.02,turn=.20,tilt=.07,lid=.03),
 'angry':dict(gx=-.02,bi=-.075,bo=.06,mo=.006,mc=-.05,turn=-.16,tilt=.05,lid=-.025),
+'smile':dict(gx=.02,bi=.02,bo=.02,mc=.075,mw=1.12,mo=.004,turn=.05,tilt=-.05,lid=-.03),
+'away':dict(gx=.115,gy=-.05,bi=.05,bo=-.03,mw=.78,mc=-.03,turn=.52,tilt=.13,lid=-.045),
 'caught':dict(gx=.0,gy=-.045,bi=.06,bo=-.03,mo=.045,mw=.7,tilt=-.10,lid=.0)}
 def parts(p0,C,E):
     a=.42+E.get('turn',0);t=E.get('tilt',0);g=C.get

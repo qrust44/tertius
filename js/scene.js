@@ -2,7 +2,8 @@
 // Three kinds of scene: street (title, a look around, the consequences), room (the office and the other places), desk (papers from above).
 const G = ['#0b0b0d', '#26262b', '#605e5b', '#a9a294', '#f0e9d8'], RED = '#c2182b', RED2 = '#7a1420', BROWN = '#8f5f3e', FPS = 12, SW = 2000, SH = 300, ROAD = 272;
 const PICS = new Map();
-const load = (n) => PICS.get(n) || PICS.set(n, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `img/${n}.png`; })).get(n);
+const art = {};   // everything that has arrived, by name
+const load = (n) => PICS.get(n) || PICS.set(n, new Promise((ok, no) => { const i = new Image(); i.onload = () => { art[n] = i; ok(i); }; i.onerror = no; i.src = `img/${n}.png`; })).get(n);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const el = document.getElementById('scene'), out = el.getContext('2d'), buf = document.createElement('canvas'), g = buf.getContext('2d');
 const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -15,15 +16,20 @@ export const rain = () => (now ? now.rain * (now.sky === 'snow' ? .12 : .62 + .3
 
 /** next: { kind, sky, rain, label } and for a room { place, who, mood, wax, old, phone }, for the street { title, day, theo, cafe, gone, boards, cars, focus, tour, sender, ads, marquee, shot, cast }.
  *  shot: { from, to, secs } is one camera move of a cutscene, cast who walks through it, ads extra pictures for the billboards.
+ *  office: { things, clips } is what stands in the office because of earlier verdicts, props: [[name, seat]] what people have put on the table, props.fresh if the last one is being put there now.
+ *  casts are several of CAST at once, for the last look at the city.
  *  wax is how much of the candle is left (0 to 3), old how many burnt-out ones lie on the desk, focus the place in the street the camera goes to. */
 export async function show(next) {
   const P = next.place && next.place !== 'office' ? next.place : null;
+  const more = next.kind !== 'room' ? [] : [...(next.props?.length ? ['props'] : []), ...(next.office ? ['gifts', 'clips', ...(has(next, 'poor') ? ['office-poor'] : []), ...(has(next, 'threat') ? ['office-broken'] : [])] : [])];
   const files = next.kind === 'room' ? [P || 'room-back', P ? `${P}-table` : next.phone ? 'room-call' : 'room-front', 'candle', 'flame', ...(next.who ? [`${next.who}-${next.mood}`] : [])] : next.kind === 'desk' ? [`desk-${next.case}`, 'candle-top', 'flame'] : [...(next.day && next.sky !== 'storm' ? ['city-day', 'rail-day'] : ['city-night', 'rail-night']), `street-${next.theo}-${next.cafe}`, 'cars', 'boards', ...(next.sky === 'snow' ? ['snow'] : [])];
-  const want = next, imgs = await Promise.all((last = files).map(load)); if (last !== files) return;
+  const want = next, imgs = (await Promise.all([...(last = files), ...more].map(load))).slice(0, files.length); if (last !== files) return;
   const enters = want.kind === 'room' && want.who && (now?.kind !== 'room' || now.who !== want.who), same = now?.kind === want.kind && !!now?.title === !!want.title && now?.place === want.place && now?.shot === want.shot;
   if (enters) { since = 0; on.event('steps'); } if (want.shot && now?.shot !== want.shot) since = 0; if (!same) { drops = []; puffs = []; folk = []; traffic = []; pan = null; places(); }
+  if (want.kind === 'room' && want.props?.fresh && now?.props?.length !== want.props.length) laid = t;
   now = { ...want, talk: false }; pic = imgs; el.setAttribute('aria-label', now.label); frame(); if (!timer) loop();
 }
+let laid = 0; const has = (o, x) => !!o.office?.things.includes(x);
 export const talk = (yes) => { if (now) now.talk = yes; };
 /** Where a point of the picture is on the screen, in CSS pixels. */
 export const at = (x, y) => { const d = devicePixelRatio || 1; return { x: ((x - cam.x) * cam.k) / d, y: ((y - cam.y) * cam.k) / d }; };
@@ -44,7 +50,7 @@ function aim() {
     x = pan; y = now.shot ? 298 - h * .815 : sill ? 298 - base / k : now.look ? 298 - h * .84 : 300 - h;
   } else if (now.kind === 'room') {
     k = big ? Math.max(1, Math.round(H / 176), Math.ceil(W / 400)) : low(Math.min(W / 150, H / 250)); const w = W / k;
-    x = big ? Math.max(0, Math.min(400 - w, now.look ? 200 - w / 2 : 186 - w * .42)) : 184 - w / 2; y = big ? 2 : -10;
+    x = big ? Math.max(0, Math.min(400 - w, now.shot?.from ? glide(now.shot) - w / 2 : now.look ? 200 - w / 2 : 186 - w * .42)) : 184 - w / 2; y = big ? 2 : -10;
   } else { k = Math.max(1, Math.ceil(W / 320), low(H / 200)); x = 160 - W / k / 2; y = 0; }
   const was = `${cam.x},${cam.y},${cam.k}`; cam = { k, x: Math.round(x), y: Math.round(y), w: Math.ceil(W / k) + 1, h: Math.ceil(H / k) + 1 };
   if (buf.width !== cam.w || buf.height !== cam.h) { buf.width = cam.w; buf.height = cam.h; }
@@ -206,6 +212,19 @@ const CAST = {
   suitcase: () => { man(972, 274, { coat: G[2], hair: G[1], f: -1, sit: 3 }); box(960, 267, 9, 7, G[3]); box(960, 269, 9, 1, G[0]); box(963, 266, 3, 1, G[0]); if (now.rain > .3) umbrella(972, 255); },
   nobody: () => { const w = (t >> 3) % 2; box(978, 269, 6, 4, G[0]); box(983, 266, 4, 4, G[0]); box(983, 265, 1, 1, G[0]); box(986, 265, 1, 1, G[0]); box(977, 266 + w, 1, 4, G[0]); box(985, 267, 1, 1, G[4]); },
   halves: () => { for (let i = 0; i < 4; i++) { man(948 - i * 12, 273, { coat: G[4 - i % 2], hair: G[i % 3], f: 1, arm: i === (t >> 4) % 4 ? 5 : 0 }); man(1012 + i * 12, 273, { coat: G[i % 2], hair: G[1 + i % 2], f: 1 }); } },
+  // a year later: the agencies
+  tax: () => { for (let i = 0; i < 6; i++) man(1474 + i * 15 + (i ? 14 : 0), 273, i ? { coat: G[1 + (i * 5) % 4], hair: G[i % 3], f: -1, arm: i === 1 && (t >> 3) % 3 ? 4 : 0, hat: i === 4 } : { coat: G[1], hair: G[0], f: 1, band: RED }); man(1458, 273, { coat: G[1], hair: G[0], f: 1, band: RED }); box(1484, 265, 12, 8, RED); box(1484, 265, 12, 1, RED2); box(1488, 266, 4, 1, G[0]); const p = t % 36; if (p < 9) { box(1489, 250 + p * 1.7, 2, 2, G[4]); } },
+  boycott: () => { for (let y = 214; y < 228; y++) for (let x = 1448 + (y % 2); x < 1522; x += 2) box(x, y, 1, 1, G[0]); box(1452, 231, 12, 40, G[0]); for (let i = 0; i < 11; i++) { const x = 1262 - i * 13 + (i > 5 ? 158 : 0); if (x > 1300 && x < 1316) continue; man(x, 273, { coat: G[1 + (i * 3) % 4], hair: G[i % 3], f: i > 5 ? -1 : 1, walk: false, band: BROWN }); if (i % 2) { umbrella(x, 252); box(x + 3, 248, 3, 2, BROWN); } } const w = Math.round(Math.sin(t / 40) * 8); man(1470 + w, 273, { coat: G[1], hair: G[0], f: Math.cos(t / 40) > 0 ? 1 : -1, band: RED, walk: true }); },
+  bell: () => { const p = t % 96; man(1006, 273, { coat: G[1], hair: G[0], f: -1, band: RED, arm: p < 12 ? 7 : 0 }); man(1020, 273, { coat: G[1], hair: G[2], f: -1, band: RED }); if (p >= 12) { box(1000, 262, 6, 8, G[4]); box(1001, 264, 4, 1, G[1]); box(1001, 266, 3, 1, G[1]); } if (p < 12 && p % 4 < 2) for (const [x, y] of [[996, 249], [999, 246], [994, 253]]) box(x, y, 2, 1, RED); if (now.rain > .3) { umbrella(1006, 253); umbrella(1020, 253); } },
+  libra: () => { for (let i = 0; i < 9; i++) man(1601 + i * 12, 273, { coat: G[1 + (i * 7) % 4], hair: G[i % 3], f: -1, hat: i % 4 === 2 }); for (let i = 0; i < 12; i++) { const q = (t + i * 7) % 40; box(1545 + (i * 9) % 48 + Math.sin(q / 6 + i) * 2, 232 - q * .5, 1, 1, q < 20 ? G[3] : G[2]); } box(1541, 180, 11, 1, G[0]); tower(1522, 236); },
+  paid: () => { const u = Math.min(1, since / 60), x = 1432 - u * 42; man(x + 13, 273, { coat: G[1], hair: G[2], f: -1, band: RED, walk: u < 1 }); man(x, 273, { coat: G[1], hair: G[0], f: -1, band: RED, walk: u < 1, arm: u === 1 ? 5 : 0 }); const h = u < 1 ? 0 : 1; box(x - (h ? 13 : 7), h ? 254 : 263, 9, 6, G[4]); box(x - (h ? 9 : 3), h ? 256 : 265, 2, 2, RED); man(1366, 266, { coat: G[3], hair: G[4], f: 1, arm: h && (t >> 3) % 5 < 2 ? 4 : 0 }); },
+  same: () => { van(1302, 289, 0, RED, tower); g.save(); g.translate(2 * 1402, 0); g.scale(-1, 1); van(1364, 289, 0, BROWN, () => {}); g.restore(); brolly(1415, 268); for (const [x, f, b] of [[1364, 1, RED], [1352, 1, RED], [1382, -1, BROWN], [1394, -1, BROWN]]) man(x - 1, 273, { coat: G[1], hair: G[0], f, band: b }); const s = t % 60; if (s < 24) box(1372, 252 + (s % 8 < 4 ? 0 : 1), 1, 1, G[4]); },
+  // the street
+  tables: () => { for (const [i, x] of [924, 962, 1002, 1042].entries()) { box(x, 262, 16, 2, G[4]); box(x + 7, 264, 2, 9, G[3]); box(x + 4, 273, 8, 1, G[3]); box(x + 7, 240, 2, 22, G[3]); for (let r = 0; r < 5; r++) box(x + 7 - r * 3, 238 + r, 2 + r * 6, 1, (r + i) % 2 ? G[3] : G[4]); box(x + 3, 260, 2, 2, G[3]); box(x + 11, 260, 2, 2, G[3]); man(x - 9, 273, { coat: G[1 + i % 3], hair: G[(i + 1) % 3], f: 1, sit: 3, arm: (t >> 4) % 7 === i ? 5 : 0 }); if (i !== 2) man(x + 17, 273, { coat: G[3 - i % 3], hair: G[i % 2], f: -1, sit: 3, arm: (t >> 4) % 7 === i + 3 ? 5 : 0 }); } const w = Math.sin(t / 30) * 16; man(984 + w, 274, { ...LOOK.iris, f: Math.cos(t / 30) > 0 ? 1 : -1, walk: true }); box(980 + w, 260, 9, 1, G[4]); box(983 + w, 258, 2, 2, G[4]); },
+  law: () => { const kid = (x, y, c, f, a) => { box(x, y - 8, 5, 6, c); box(x + 1, y - 12, 3, 4, G[4]); box(x, y - 13, 5, 2, G[f > 0 ? 0 : 1]); box(x + 1, y - 2, 1, 2, G[2]); box(x + 3, y - 2, 1, 2, G[2]); if (a) box(f > 0 ? x + 5 : x - 3, y - 9, 3, 1, c); }; const a = (t >> 3) % 6; box(356, 263, 16, 10, G[2]); box(355, 262, 18, 1, G[3]); box(361, 266, 2, 7, G[1]); kid(361, 262, RED, 1, 0); box(362, 257, 3, 2, G[4]); kid(338, 274, G[3], 1, a < 2); kid(384, 274, G[4], -1, a > 2 && a < 5); kid(328, 274, G[2], 1, 0); kid(395, 274, G[3], -1, a === 5); const y = 274 - Math.abs(Math.sin(t / 5)) * 7; box(348, y - 3, 3, 3, G[4]); box(348, y - 2, 1, 1, G[2]); },
+  names: () => { box(511, 238, 24, 26, G[0]); for (const x of [512, 524]) { box(x, 239, 10, 23, G[4]); for (let i = 0; i < 9; i++) box(x + 1, 241 + i * 2, 5 + (i * 3 + x) % 4, 1, i === 4 && x > 520 ? RED : G[2]); } for (const [i, x] of [498, 538, 551].entries()) man(x, 273, { coat: G[1 + i], hair: G[i % 2], f: i ? -1 : 1, arm: i === 1 && (t >> 3) % 6 < 2 ? 8 : 0 }); const p = (t * .7) % 260; if (p < 90) man(590 - p * .5, 274, { coat: G[4], hair: G[1], f: -1, walk: true }); },
+  gone: () => { for (const [a, b, c, d] of [[820, 178, 878, 220], [820, 226, 878, 269], [554, 196, 604, 268]]) for (let y = b; y < d; y++) for (let x = a + (y % 2); x < c; x += 2) box(x, y, 1, 1, G[0]); box(836, 236, 26, 14, G[4]); letters('TO LET', 838, 240, G[0]); const u = (t / 70) % 2, x = u < 1 ? 790 + u * 24 : 814 - (u - 1) * 24; man(x, 273, { coat: G[3], hair: G[1], f: u < 1 ? 1 : -1, walk: true }); if (u < 1) box(x + 6, 260, 8, 6, G[2]); box(778, 267, 9, 6, G[2]); box(780, 260, 8, 7, G[3]); box(784, 257, 1, 3, G[4]); },
+  quarrel: () => { sedan(1796, 289, 1, G[3]); sedan(1838, 290, -1, G[1]); for (let i = 0; i < 5; i++) box(1836 + (i * 5) % 9, 287 + i % 3, 1, 1, G[4]); const a = (t >> 4) % 2, z = (t >> 2) % 3; for (const [x, f, on, c, hh] of [[1826, 1, a === 0, G[4], G[1]], [1852, -1, a === 1, G[2], G[4]]]) { man(x, 273, { coat: c, hair: hh, f, arm: on ? 3 + z : 0 }); box(f > 0 ? x + 9 : x - 6, on ? 254 - z : 263, 5, 6, G[4]); box(f > 0 ? x + 10 : x - 5, on ? 256 - z : 265, 3, 1, RED); } },
   locked: () => { const u = Math.min(1, since / 60), b = since > 110; man(b ? 978 - (since - 110) * .5 : 940 + u * 38, 273, { coat: G[3], hair: G[0], f: b ? -1 : 1, walk: b || u < 1, arm: !b && u === 1 && (t >> 2) % 2 ? 5 : 0 }); },
 };
 function street() {
@@ -237,7 +256,7 @@ function street() {
   });
   if (now.title) for (const who of ['milo', 'dario', 'abel']) { const [x, y, r] = HOME[who]; man(x + Math.round(Math.sin(t / 34 + x) * r), y, { ...LOOK[who], f: Math.cos(t / 34 + x) > 0 ? 1 : -1, walk: r > 0, sit: r ? 0 : 2 }); }
   else neighbours();
-  man(1400 + Math.round(Math.sin(t / 60) * 9), 273, { coat: G[1], hair: G[0], f: Math.cos(t / 60) > 0 ? 1 : -1, band: RED, walk: true }); man(1230, 273, { coat: G[2], hair: G[4], f: 1, arm: t % 90 < 14 ? 5 : 0 }); if (now.cast) CAST[now.cast]();
+  man(1400 + Math.round(Math.sin(t / 60) * 9), 273, { coat: G[1], hair: G[0], f: Math.cos(t / 60) > 0 ? 1 : -1, band: RED, walk: true }); man(1230, 273, { coat: G[2], hair: G[4], f: 1, arm: t % 90 < 14 ? 5 : 0 }); if (now.cast) CAST[now.cast](); for (const k of now.casts || []) CAST[k]();
   // the wet road moves
   if (!calm.matches && !white) for (let y = 274; y < 299; y += 1) { const s = Math.round(Math.sin(t / 5 + y * .9) * (.6 + (y - ROAD) / 22)); if (s) g.drawImage(buf, 0, y - cam.y, cam.w, 1, cam.x + s, y, cam.w, 1); }
   if (!now.cast) walkers(); if (!now.title && !now.look && !now.cast) roll(); if (now.cars) g.drawImage(wreck, 812, 272);
@@ -270,12 +289,13 @@ function room() {
   if (cam.y < 0) for (let y = -8; y > cam.y - 8; y -= 8) g.drawImage(back, 0, 0, 400, 8, 0, y, 400, 8);
   g.drawImage(back, 0, 0);
   if (cam.x < 0) g.drawImage(back, 0, 0, 40, 180, -40, 0, 40, 180);
+  if (now.office) walls();
   // windows: lightning and whatever falls on the other side of the glass
   if (panes) {
     if (!calm.matches && now.rain > .5 && now.sky !== 'snow' && now.sky !== 'fog' && flash <= 0 && rnd() < 1 / (FPS * (now.sky === 'storm' ? 16 : 55))) { flash = 7; on.event('thunder'); } if (flash > 0) flash--;
     if ([6, 5, 2].includes(flash)) for (const [a, b, w, h] of panes) for (let y = b; y < b + h; y++) for (let x = a + (y % 2); x < a + w; x += 2) box(x, y, 1, 1, G[4]);
     const L = Math.min(...panes.map((p) => p[0])), T = Math.min(...panes.map((p) => p[1])), W = Math.max(...panes.map((p) => p[0] + p[2])) - L, H = Math.max(...panes.map((p) => p[1] + p[3])) - T;
-    fall(W * .55, L, T, W, H, (x, y) => panes.some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h - 2));
+    fall(W * .55, L, T, W, H, (x, y) => !(x > 84 && y > 53 && has(now, 'threat')) && panes.some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h - 2));
   }
   HUM[place]();
   // the person: comes in from the door, breathes, looks around, blinks, speaks
@@ -287,6 +307,7 @@ function room() {
   const end = cam.y + cam.h; for (let y0 = 180; y0 < end; y0 += 24) g.drawImage(front, 0, 156, 400, 24, 0, y0, 400, 24);
   if (cam.x < 0) for (let y0 = 180; y0 < end; y0 += 24) g.drawImage(front, 0, 156, 40, 24, -40, y0, 40, 24);
   if (place === 'office') for (let i = 0; i < (now.old || 0); i++) g.drawImage(stub, 0, 0, 44, 42, [172, 318][i % 2], 124, 44, 42);
+  if (now.office) presents(); if (now.props) putDown();
   candle(stub, fire, now.look ? 306 : 208, 116, 44, 42);
   if (now.dim) dusk(); if (now.ringing) { const q = (t >> 1) % 14; if (q === 0 && t % 2 === 0) on.event('ring'); if (q < 8) for (const [x, y] of q % 2 ? [[PHONE[0] - 14, 122], [PHONE[0] + 12, 122], [PHONE[0] - 1, 114]] : [[PHONE[0] - 18, 126], [PHONE[0] + 16, 126], [PHONE[0] - 10, 116], [PHONE[0] + 8, 116]]) box(x, y, 3, 2, RED); }
   // dust in the lamplight, steam from the mug, a bulb that is not quite well
@@ -294,6 +315,15 @@ function room() {
   if (t % 9 === 0 && place !== 'bar' && place !== 'hall' && !now.dim) puffs.push({ x: 143 + rnd(3) + (place === 'flat' || place === 'closed' ? 140 : 0), y: 131, a: 0, life: 22, c: G[2] }); puffs = puffs.filter((p) => p.a++ < p.life); drawSmoke();
   if (place === 'office' && (t % 211 < 2 || t % 211 === 5)) box(97, 89, 22, 2, G[2]);
 }
+
+/** Earlier verdicts in the office: cuttings on the wall, sold shelves, a taped window, and what people have left on the desk. */
+const PINS = [[133, 46], [155, 50], [210, 43], [229, 49], [135, 77], [157, 81], [212, 74]], GIFTS = ['box', 'brick', 'coffee', 'thread', 'plate', 'apples'];
+const STAND = { apples: [344, 142], box: [318, 137], plate: [27, 145], coffee: [70, 138], threat: [188, 143], thread: [104, 157] };
+function walls() { if (has(now, 'poor')) g.drawImage(art['office-poor'], 250, 4); if (has(now, 'threat')) g.drawImage(art['office-broken'], 39, 7); for (let i = 0; i < Math.min(7, now.office.clips); i++) g.drawImage(art.clips, i * 20, 0, 20, 26, ...PINS[i], 20, 26); }
+function presents() { for (const k in STAND) if (has(now, k)) { const i = GIFTS.indexOf(k === 'threat' ? 'brick' : k), [x, y] = STAND[k]; g.drawImage(art.gifts, i * 56, 0, 56, 50, x - 28, y - 39, 56, 50); if (k === 'coffee') for (let j = 0; j < 7; j++) box(x - 14 + Math.sin(j / 2 + t / 6) * 2, y - 24 - j * 2 - (t >> 1) % 2, 1, 1, j > 4 ? G[2] : G[3]); } }
+/** A thing is held up, then it lands on the table and stays there. */
+const PROPS = ['tea', 'bill', 'keys', 'doorlet', 'rule', 'remote', 'money', 'tome', 'lock', 'envelope'], SEAT = [[186, 148], [116, 156]];
+function putDown() { now.props.forEach(([k, seat], i) => { const [x, y] = SEAT[seat], e = now.props.fresh && i === now.props.length - 1 && !calm.matches ? Math.min(1, Math.max(0, (t - laid - (since < 16 ? 14 : 4)) / 7)) : 1, a = now.props.fresh && !calm.matches && i === now.props.length - 1 && since < 13; if (!a) g.drawImage(art.props, PROPS.indexOf(k) * 56, 0, 56, 40, x - 28 + Math.round((1 - e) * 8 * (seat ? 5 : 1)), y - 30 - Math.round((1 - e * e) * 26), 56, 40); }); }
 
 /** A dark room: every other pixel out. */
 let mesh = null;

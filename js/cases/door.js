@@ -5,10 +5,15 @@ export default {
   about: t('At night Ironhold broke into Theo’s flat. They were looking for somebody else. They took his computer all the same.', 'Ironhold v noci vtrhl do Theova bytu. Hledal někoho jiného. Počítač odnesl stejně.'),
   wants: { theo: t('21,000 marks and an apology', '21 000 marek a omluvu'), magnus: t('to call it a mistake', 'aby to byl omyl') },
   arrival: [
-    { who: 'theo', mood: 'nervous', say: t('Four men. Three in the morning. They had torches, so I only saw boots.', 'Čtyři chlapi. Ve tři ráno. Svítili mi do očí, viděl jsem jen boty.') },
-    { who: 'magnus', mood: 'calm', say: t('A regrettable mix-up. We were looking for a man who owes our client money. Our people had the wrong number.', 'Politováníhodná záměna. Hledali jsme muže, který dluží naší klientce. Naši lidé měli špatné číslo.') },
+    { who: 'theo', mood: 'nervous', puts: 'lock', say: t('Four men. Three in the morning. They had torches, so I only saw boots.', 'Čtyři chlapi. Ve tři ráno. Svítili mi do očí, viděl jsem jen boty.') },
+    { who: 'theo', mood: 'away', when: 'force', say: t('I know them. Two of them stood at my door because of the car park. Back then they at least stayed outside.', 'Já je znám. Dva z nich mi stáli u dveří kvůli parkovišti. Tehdy aspoň zůstali venku.') },
+    { who: 'magnus', mood: 'calm', when: 'courtLibra', puts: 'envelope', say: t('A regrettable mix-up. We were looking for the man who owes nine thousand. You confirmed it yourself in January. Our people had the wrong number.', 'Politováníhodná záměna. Hledali jsme toho, kdo dluží devět tisíc. Sami jste to v lednu potvrdili. Naši lidé měli špatné číslo.') },
+    { who: 'magnus', mood: 'calm', when: 'courtCandor', puts: 'envelope', say: t('A regrettable mix-up. We were looking for the man who paid nothing for the window. You closed that case. We didn’t. Our people had the wrong number.', 'Politováníhodná záměna. Hledali jsme toho, kdo nezaplatil výlohu. Vy jste ten případ uzavřeli. My ne. Naši lidé měli špatné číslo.') },
+    { who: 'magnus', mood: 'calm', when: ['!courtLibra', '!courtCandor'], puts: 'envelope', say: t('A regrettable mix-up. We were looking for a man who owes our client money. Our people had the wrong number.', 'Politováníhodná záměna. Hledali jsme muže, který dluží naší klientce. Naši lidé měli špatné číslo.') },
     { who: 'theo', mood: 'angry', say: t('The name is on the door. In letters this big. I made it myself.', 'Na dveřích je jméno. Takhle velkými písmeny. Dělal jsem ho sám.') },
-    { who: 'magnus', mood: 'calm', say: t('We have always respected your verdicts. Most of them. I’m sure you’ll be reasonable today too.', 'Vaše verdikty jsme vždycky ctili. Většinu. Věřím, že i dnes budete rozumní.') },
+    { who: 'magnus', mood: 'nervous', when: 'courtsOpen', say: t('In January you hung a sheet about us on your door. We lost customers over it. I hope today you’ll be reasonable.', 'V lednu na vašich dveřích visel list o nás. Přišli jsme kvůli němu o zákazníky. Věřím, že dnes budete rozumní.') },
+    { who: 'magnus', mood: 'smile', when: ['vanRule', '!courtsOpen'], say: t('First you told us where we may park. I expect today I’ll learn where we may walk.', 'Nejdřív jste nám říkali, kde smíme parkovat. Dneska se asi dozvím, kudy smíme chodit.') },
+    { who: 'magnus', mood: 'smile', when: ['!vanRule', '!courtsOpen'], say: t('We have always respected your verdicts. Most of them. I’m sure you’ll be reasonable today too.', 'Vaše verdikty jsme vždycky ctili. Většinu. Věřím, že i dnes budete rozumní.') },
   ],
   terms: t('Now the agency itself is on trial. It pays you, it is the strongest one on the street, and if it says no, nobody can make it obey on their own.', 'Tentokrát soudíš samotnou agenturu. Platí tě, je nejsilnější v ulici, a když řekne ne, nikdo ji sám nepřinutí.'),
   documents: [
@@ -20,6 +25,8 @@ export default {
       t('Order: Dario, [[target|flat 3]].', 'Příkaz: Dario, [[target|byt 3]].'), t('[[ajar|The door was open]], our men went in.', '[[ajar|Dveře byly otevřené]], hlídka vešla.'), t('[[morning|The mistake was found in the morning]].', '[[morning|Omyl se zjistil až ráno]].')] },
     { id: 'claim', by: 'theo', title: t('Theo’s bill', 'Theův účet'), rows: [
       t('Door and lock: 4,000', 'Dveře a zámek: 4 000'), t('[[fresh|A nearly new computer]]: 17,000', '[[fresh|Skoro nový počítač]]: 17 000')] },
+    { id: 'abel', when: 'abelPaid', title: t('What Abel saw', 'Co viděl Abel'), rows: [
+      t('He came up by himself. He says he owes you one.', 'Přišel sám od sebe. Prý ti to dluží.'), t('“At three I walk to the market. [[read|One of them shone at the nameplate and read it out loud]]. Then they kicked the door.”', '„Ve tři chodím na trh. [[read|Jeden si posvítil na jmenovku a přečetl ji nahlas]]. Pak ty dveře vykopli.“')] },
     { id: 'radio', paid: 1000, sale: t('Somebody who used to work for Ironhold has a tape from that night. 1,000 marks, and you don’t know the name.', 'Někdo, kdo dřív dělal pro Ironhold, má pásku z té noci. 1 000 marek a jméno neznáš.'), title: t('Tape from the Ironhold radio', 'Páska z vysílačky Ironholdu'), rows: [
       t('3:04. “This isn’t him. It says Theo here.”', '3:04. „To není on. Je tu napsáno Theo.“'), t('3:05. [[anyway|“Take the machine anyway. We’re here now.”]]', '3:05. [[anyway|„Stejně to vemte. Už tu jsme.“]]')] },
   ],
@@ -28,23 +35,33 @@ export default {
     { id: 'number', against: 'magnus', a: 'plate', b: 'target', text: t('The order was for flat 3. This is flat 8 and it says Theo on it.', 'Příkaz byl na byt 3. Tohle je byt 8 a je na něm napsáno Theo.') },
     { id: 'price', against: 'theo', a: 'old', b: 'fresh', text: t('Theo bills a nearly new computer. It is six years old.', 'Theo účtuje skoro nový počítač. Je šest let starý.') },
     { id: 'knew', against: 'magnus', a: 'morning', b: 'anyway', text: t('They didn’t find out in the morning. They knew it on the spot.', 'Nezjistili to ráno. Věděli to na místě.') },
+    { id: 'seen', against: 'magnus', a: 'morning', b: 'read', text: t('Ironhold says it found out in the morning. Abel heard them read the name at the door.', 'Podle Ironholdu se to zjistilo až ráno. Abel slyšel, jak to jméno čtou už u dveří.') },
   ],
   questions: [
     { id: 't-lost', who: 'theo', mood: 'nervous', ask: t('What was on the computer?', 'Co na tom počítači bylo?'),
       say: t('Other people’s accounts. Forty small businesses. They have rung me all week and I don’t know what to tell them.', 'Cizí účetnictví. Čtyřicet malých firem. Celý týden mi volají a já nevím, co jim říct.'),
       then: { who: 'magnus', mood: 'calm', say: t('We haven’t looked at anything.', 'Do ničeho jsme se nedívali.') } },
-    { id: 'm-who', who: 'magnus', mood: 'calm', ask: t('Who judged the man you were looking for?', 'Kdo odsoudil toho, koho jste hledali?'),
+    { id: 'm-libra', who: 'magnus', mood: 'smile', when: 'courtLibra', ask: t('Who judged the man you were looking for?', 'Kdo odsoudil toho, koho jste hledali?'),
+      say: t('Libra. And you, after her. Your signature is under it. We only went to collect.', 'Libra. A po ní vy. Je pod tím váš podpis. My jsme si jen šli pro peníze.'),
+      then: { who: 'theo', mood: 'nervous', say: t('For his money. To my flat.', 'Pro jeho peníze. Do mého bytu.') } },
+    { id: 'm-candor', who: 'magnus', mood: 'away', when: 'courtCandor', ask: t('I ruled that he owes nothing. Why were you looking for him?', 'Podle mého verdiktu nedluží nic. Proč jste ho hledali?'),
+      say: t('We noted your opinion. The client was still without a window.', 'Váš názor jsme vzali na vědomí. Klientka byla pořád bez výlohy.'),
+      then: { who: 'theo', mood: 'angry', say: t('So a verdict is an opinion, when you lose.', 'Takže když prohrajete, je verdikt názor.') } },
+    { id: 'm-who', who: 'magnus', mood: 'calm', when: ['!courtLibra', '!courtCandor'], ask: t('Who judged the man you were looking for?', 'Kdo odsoudil toho, koho jste hledali?'),
       say: t('He owes money. We keep records. Not everything has to go through a desk like yours.', 'Dluží peníze. Vedeme si záznamy. Všechno nemusí projít přes stůl, jako je ten váš.'),
       then: { who: 'theo', mood: 'nervous', say: t('So you would have broken down his door too.', 'Takže jemu byste ty dveře vyrazili taky.') } },
     { id: 'm-broke', who: 'magnus', mood: 'angry', needs: 'broke', ask: t('The door was open? Look at the lock.', 'Dveře byly otevřené? Podívejte se na ten zámek.'),
       say: t('Our people write reports at five in the morning. You would write “open” too. It was, afterwards.', 'Hlášení se u nás píše v pět ráno. Taky byste napsali otevřené. Potom už byly.'),
       then: { who: 'theo', mood: 'angry', say: t('That’s how you talk about it.', 'Takhle vy o tom mluvíte.') } },
-    { id: 't-price', who: 'theo', mood: 'nervous', needs: 'price', ask: t('The computer cost 9,000 six years ago. Why do you want 17,000?', 'Počítač stál před šesti lety 9 000. Proč chcete 17 000?'),
+    { id: 't-price', who: 'theo', mood: 'away', needs: 'price', ask: t('The computer cost 9,000 six years ago. Why do you want 17,000?', 'Počítač stál před šesti lety 9 000. Proč chcete 17 000?'),
       say: t('Because a new one costs that. And because I don’t sleep. That isn’t on any receipt.', 'Protože tolik stojí nový. A protože nespím. Na to účtenka není.'),
-      then: { who: 'magnus', mood: 'calm', say: t('Thank you. I knew we’d come to numbers.', 'Děkuji. Věděl jsem, že dojdeme k číslům.') } },
-    { id: 'm-knew', who: 'magnus', mood: 'angry', needs: 'knew', ask: t('Your men knew it was the wrong flat. Why did they take the computer?', 'Vaši lidé věděli, že jsou ve špatném bytě. Proč vzali počítač?'),
+      then: { who: 'magnus', mood: 'smile', say: t('Thank you. I knew we’d come to numbers.', 'Děkuji. Věděl jsem, že dojdeme k číslům.') } },
+    { id: 'm-seen', who: 'magnus', mood: 'away', needs: 'seen', ask: t('Somebody heard your men read out Theo’s name. Why did they go in?', 'Někdo slyšel, jak vaši lidé čtou Theovo jméno. Proč šli dovnitř?'),
+      say: t('Who? The one with the crates? He hasn’t even got an agency.', 'Kdo? Ten s bednami? Vždyť nemá ani agenturu.'),
+      then: { who: 'theo', mood: 'smile', say: t('He’s got ears.', 'Uši má.') } },
+    { id: 'm-knew', who: 'magnus', mood: 'nervous', needs: 'knew', ask: t('Your men knew it was the wrong flat. Why did they take the computer?', 'Vaši lidé věděli, že jsou ve špatném bytě. Proč vzali počítač?'),
       say: t('Where did you get that tape? … Because empty hands look bad. Is that what you want to hear?', 'Kde jste vzali tu pásku? … Protože s prázdnou se nechodí. Chcete slyšet tohle?'),
-      then: { who: 'theo', mood: 'calm', say: t('Yes. Actually, yes.', 'Ano. Vlastně ano.') } },
+      then: { who: 'theo', mood: 'smile', say: t('Yes. Actually, yes.', 'Ano. Vlastně ano.') } },
   ],
   offer: { who: 'magnus', mood: 'angry', aside: t('He has closed the broken door behind him. It doesn’t hold.', 'Zavřel za sebou vylomené dveře. Nedrží.'),
     say: t('Let’s speak plainly. More than half of the people who climb your stairs are sent by us. We don’t have to break anything. It’s enough if we stop recommending you.', 'Řekněme si to rovnou. Víc než půlku lidí, co k vám lezou po schodech, posíláme my. Nemusíme nic rozbíjet. Stačí, když vás přestaneme doporučovat.'),
@@ -60,14 +77,14 @@ export default {
   summary: (v) => t(`Ironhold pays ${v.sum} marks.`, `Ironhold zaplatí ${v.sum} marek.`),
   reasons: [
     { id: 'cause', p: 'cause', fits: (v) => v.sum === 13000, proof: ['broke', 'price', 'dust'], text: t('Whoever caused the damage puts it right. No less and no more.', 'Kdo škodu způsobil, ten ji napraví. Ani míň, ani víc.') },
-    { id: 'equal', p: 'equal', fits: (v) => v.sum !== 6500, proof: ['number', 'm-who', 'broke'], text: t('An agency answers like anybody else.', 'Agentura odpovídá jako kdokoli jiný.') },
-    { id: 'deter', p: 'deter', fits: (v) => v.sum >= 21000, proof: ['knew', 'm-knew', 'broke'], text: t('Whoever uses force pays more than they broke. Otherwise it’s only a matter of price.', 'Kdo použije sílu, zaplatí víc, než kolik rozbil. Jinak je to jen otázka ceny.') },
+    { id: 'equal', p: 'equal', fits: (v) => v.sum !== 6500, proof: ['number', 'm-who', 'm-libra', 'm-candor', 'broke'], text: t('An agency answers like anybody else.', 'Agentura odpovídá jako kdokoli jiný.') },
+    { id: 'deter', p: 'deter', fits: (v) => v.sum >= 21000, proof: ['knew', 'm-knew', 'seen', 'm-seen', 'broke'], text: t('Whoever uses force pays more than they broke. Otherwise it’s only a matter of price.', 'Kdo použije sílu, zaplatí víc, než kolik rozbil. Jinak je to jen otázka ceny.') },
     { id: 'mistake', p: 'rule', fits: (v) => v.sum <= 13000, proof: ['report', 'price', 't-price'], text: t('Whoever protects others can make a mistake. Only the real damage counts.', 'Kdo chrání druhé, může se splést. Počítá se jen skutečná škoda.') },
   ],
-  sound: (v, has) => (v.sum === 21000 ? !has('price') : v.sum === 6500 ? !has('knew') && !has('broke') : v.sum === 26000 ? has('knew') || has('broke') : true),
+  sound: (v, has) => (v.sum === 21000 ? !has('price') : v.sum === 6500 ? !has('knew') && !has('seen') && !has('broke') : v.sum === 26000 ? has('knew') || has('seen') || has('broke') : true),
   settle(k) {
     const v = k.v, tr = k.trust; k.earn(1500); k.vars({ sum: v.sum });
-    const odds = .5 + .07 * k.why.points + (tr.people - 50) / 130 + (tr.ironhold - 50) / 300 - (v.sum >= 21000 ? .16 : 0) - (v.duty === 'rule' ? .22 : v.duty === 'sorry' ? .08 : 0);
+    const odds = .5 + .07 * k.why.points + (tr.people - 50) / 130 + (tr.ironhold - 50) / 300 + (k.flags.courtsOpen ? .06 : 0) - (v.sum >= 21000 ? .16 : 0) - (v.duty === 'rule' ? .22 : v.duty === 'sorry' ? .08 : 0);
     if (v.sum === 6500 && v.duty === 'none') { k.ev('half-paid', 'theo-leaves'); k.flag('theoOut'); k.world('theo', 'dark'); k.move('ironhold', 8); k.move('sureguard', -8); k.move('people', -9); }
     else if (k.roll('obey') < odds) { k.ev('iron-pays'); k.flag('ironPaid'); k.move('people', 9); k.move('sureguard', 6); k.move('ironhold', -3); if (v.duty === 'rule') { k.ev('rule-signed'); k.flag('ruleSigned'); } if (v.duty === 'sorry') k.ev('sorry'); }
     else if (tr.people >= 54 || tr.sureguard >= 58) { k.ev('iron-no', 'boycott'); k.flag('boycott'); k.move('people', 6); k.move('sureguard', 5); k.move('ironhold', -14); }

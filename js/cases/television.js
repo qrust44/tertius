@@ -5,7 +5,9 @@ export default {
   about: t('Somebody carried the television out of Iris’s café at night. She says it was Dario. He was invited and did not come.', 'Někdo v noci odnesl z Irisiny kavárny televizi. Podle ní to byl Dario. Přišlo mu pozvání, ale nedorazil.'),
   wants: { iris: t('6,000 marks and his name in public', '6 000 marek a jeho jméno veřejně'), milo: t('nothing, he is a witness', 'nic, je svědek'), dario: t('nobody knows', 'to nikdo neví') },
   arrival: [
-    { who: 'iris', mood: 'angry', say: t('It was Dario. He sat under that television every evening before his shift. Now it’s gone and so is he.', 'Byl to Dario. Každý večer před směnou pod tou televizí seděl. Teď je pryč ona i on.') },
+    { who: 'iris', mood: 'angry', puts: 'remote', say: t('It was Dario. He sat under that television every evening before his shift. Now it’s gone and so is he.', 'Byl to Dario. Každý večer před směnou pod tou televizí seděl. Teď je pryč ona i on.') },
+    { who: 'iris', mood: 'away', when: 'irisShut', say: t('First I was closed for a week because of the car. I open again, and this. How many verdicts like that can one café take?', 'Nejdřív jsem měla týden zavřeno kvůli autu. Otevřu, a tohle. Kolik takových verdiktů jedna kavárna vydrží?') },
+    { who: 'iris', mood: 'smile', when: 'theoPaid', say: t('You sorted out the car for me. So I didn’t send Ironhold to look for him, I came to you.', 'S tím autem jste mi pomohli. Tak jsem na něj neposlala Ironhold a přišla sem.') },
     { who: 'milo', mood: 'nervous', say: t('I saw him from my window. Three in the morning. Grey coat, something big in his arms.', 'Viděl jsem ho z okna. Ve tři ráno. Šedý kabát a v náručí něco velkého.') },
     { who: 'iris', mood: 'calm', say: t('That chair is for him. It has been empty for an hour. What does that tell you?', 'Ta židle je pro něj. Hodinu je prázdná. Co vám to říká?') },
   ],
@@ -35,22 +37,22 @@ export default {
     { id: 'early', against: 'iris', a: 'night', b: 'pawned', text: t('The pawnbroker had his television a day before Iris lost hers.', 'Zastavárník měl svoji televizi den předtím, než Iris o tu svou přišla.') },
   ],
   questions: [
-    { id: 'i-key', who: 'iris', mood: 'nervous', ask: t('Who has a key to the café?', 'Kdo má klíče od kavárny?'),
+    { id: 'i-key', who: 'iris', mood: 'calm', ask: t('Who has a key to the café?', 'Kdo má klíče od kavárny?'),
       say: t('I do. The woman who cleans. And the hotel porter, for deliveries. I’ve known him for years.', 'Já. Paní na úklid. A vrátný z hotelu kvůli dodávkám. Toho znám léta.'),
       then: { who: 'milo', mood: 'calm', say: t('And Dario? Does he have one?', 'A Dario? Ten je má?') } },
-    { id: 'i-worth', who: 'iris', mood: 'calm', ask: t('How old was the television?', 'Jak byla ta televize stará?'),
+    { id: 'i-worth', who: 'iris', mood: 'away', ask: t('How old was the television?', 'Jak byla ta televize stará?'),
       say: t('Six years. It would cost six thousand to buy a new one. Three, if I’m honest, for that one.', 'Šest let. Nová stojí šest tisíc. Za tu mou by byly tři, když mám být poctivá.'),
-      then: { who: 'milo', mood: 'calm', say: t('It hummed.', 'Hučela.') } },
-    { id: 'm-coat', who: 'milo', mood: 'nervous', when: 'coatMilo', ask: t('The man wore a grey coat. You are wearing one.', 'Ten člověk měl šedý kabát. Vy máte taky šedý.'),
+      then: { who: 'milo', mood: 'smile', say: t('It hummed.', 'Hučela.') } },
+    { id: 'm-coat', who: 'milo', mood: 'angry', when: 'coatMilo', ask: t('The man wore a grey coat. You are wearing one.', 'Ten člověk měl šedý kabát. Vy máte taky šedý.'),
       say: t('You gave it to me yourself! Half the street wears grey. I’m only saying what I saw.', 'Ten mám přece podle vašeho verdiktu! Šedý nosí půl ulice. Já jen říkám, co jsem viděl.'),
       then: { who: 'iris', mood: 'nervous', say: t('I hadn’t thought of that.', 'Tohle mě nenapadlo.') } },
     { id: 'i-coat', who: 'iris', mood: 'angry', when: 'coatDario', ask: t('How many people here have a grey coat?', 'Kolik lidí tu nosí šedý kabát?'),
       say: t('One of them got it from you. Dario is walking around in it because of your verdict.', 'Jeden ho má od vás. Dario v něm chodí podle vašeho verdiktu.'),
       then: { who: 'milo', mood: 'nervous', say: t('And mine is still missing. There were two, remember.', 'A můj se pořád hledá. Byly dva, víte?') } },
-    { id: 'i-rack', who: 'iris', mood: 'nervous', when: 'coatCafe', ask: t('Where is the grey coat from your rack?', 'Kde je ten šedý kabát z vašeho věšáku?'),
+    { id: 'i-rack', who: 'iris', mood: 'caught', when: 'coatCafe', ask: t('Where is the grey coat from your rack?', 'Kde je ten šedý kabát z vašeho věšáku?'),
       say: t('It… hung there until Wednesday. I didn’t connect the two things until now.', 'Ten… do středy visel. Až teď mi to dochází.'),
       then: { who: 'milo', mood: 'calm', say: t('So anybody could have been wearing it.', 'Takže ho mohl mít na sobě kdokoli.') } },
-    { id: 'm-lamp', who: 'milo', mood: 'nervous', needs: 'blind', ask: t('The lamp has been dark since Sunday. How did you see a face?', 'Lampa od neděle nesvítí. Jak jste viděl obličej?'),
+    { id: 'm-lamp', who: 'milo', mood: 'away', needs: 'blind', ask: t('The lamp has been dark since Sunday. How did you see a face?', 'Lampa od neděle nesvítí. Jak jste viděl obličej?'),
       say: t('Then I didn’t see it. I saw the coat and the walk. The rest I added when Iris said Dario.', 'Tak neviděl. Viděl jsem kabát a chůzi. Zbytek jsem si domyslel, když Iris řekla Dario.'),
       then: { who: 'iris', mood: 'angry', say: t('Don’t put this on me.', 'Nesvádějte to na mě.') } },
     { id: 'i-hide', who: 'iris', mood: 'calm', needs: 'hidden', ask: t('Pennywatch is hiding the invitations. Why, do you think?', 'Pennywatch pozvánky zapírá. Proč asi?'),
@@ -85,13 +87,13 @@ export default {
     } else if (v.guilt === 'open' && !over) {
       k.move('ironhold', 1);
       if (k.roll('comes') < .55 + (k.flags.coatDario ? .2 : 0)) { k.ev(did ? 'comes-guilty' : 'comes-clear'); k.flag('darioCame'); k.move('people', 7); k.move('pennywatch', 3); } else { k.ev('silence'); k.move('people', 2); }
-    } else if (!over) { k.ev('iris-lock'); k.move('ironhold', -8); k.move('pennywatch', 6); k.move('people', k.why.points >= 2 ? 5 : -4); }
+    } else if (!over) { k.ev('iris-lock'); k.flag('irisThanks', false); k.move('ironhold', -8); k.move('pennywatch', 6); k.move('people', k.why.points >= 2 ? 5 : -4); }
     if (v.public === 'list') { k.ev(over ? 'list-stays' : 'listed'); k.flag('darioListed'); k.move('people', did ? -1 : -7); }
     if (v.public === 'papers') { k.ev(k.has('blind') ? 'papers-milo' : 'papers'); k.move('people', 5); }
     if (v.public === 'none') { k.ev('whispers'); k.move('people', -4); }
     if (!k.flags.darioCame) k.ev(did ? 'truth-dario' : 'truth-porter'); k.flag(did ? 'darioDid' : 'darioInnocent'); k.vars({ amount: v.amount });
   },
-  refuse(k) { k.ev('refused'); k.flag('raid'); k.move('people', -7); k.move('ironhold', -5); },
+  refuse(k) { k.ev('refused'); k.move('people', -7); k.move('ironhold', -5); },
   events: {
     'codex-overturns': { from: 'Codex', text: t('The third court cancels the verdict. From these papers one cannot get where the arbiter got. The matter stays open.', 'Třetí soud verdikt ruší. Z těchhle papírů se tam, kam rozhodce, dojít nedá. Věc zůstává otevřená.') },
     raid: { from: t('Street News', 'Pouliční noviny'), text: t('Ironhold went to collect the {amount} marks at the depot. Pennywatch sent three men with torches. Two people were hurt, neither of them was Dario.', 'Ironhold si šel pro {amount} marek do depa. Pennywatch poslal tři muže s baterkami. Dva lidé jsou zranění, Dario mezi nimi nebyl.') },

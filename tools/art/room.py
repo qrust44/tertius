@@ -30,7 +30,8 @@ class Relief:
             t=k*1.0;h=np.hypot(dx,dy)+1e-6;X=np.clip(np.round(xx+dx/h*t).astype(int),0,W-1);Y=np.clip(np.round(yy+dy/h*t).astype(int),0,H-1);ray=s.z+dz/h*t;sh=np.minimum(sh,np.clip(1-(s.z[Y,X]-ray-.4)*.9,.12,1))
         far=1/(1+(np.hypot(dx,dy)/fall)**2);top=np.clip(-s.ny*.5+nz*.55,0,1)
         return np.clip(s.a*(dif*sh*power*far*1.5+amb*(.45+top))+s.e,0,1)
-def back():
+def back(how=''):
+    """how: poor (the shelves have been sold off) or broken (somebody threw something through the window)."""
     rng=np.random.RandomState(5);random.seed(4);r=Relief(.50)
     r.a+=rng.uniform(-.03,.03,(H,W))+.03*np.sin(xx/17.+np.sin(yy/11.)*2)*np.sin(yy/23.)
     r.box(0,0,W-1,3,.55,4);r.box(0,4,W-1,5,.5,2)                                   # cornice
@@ -50,8 +51,11 @@ def back():
     r.e[np.hypot(xx-236,yy-24)<10]=.34*np.where(r.a[np.hypot(xx-236,yy-24)<10]>.5,1,0)
     # bookcase: a dark box with three shelves
     r.box(250,4,W-1,103,.42,16);r.box(254,8,W-1,99,.24,0,0)
+    if how=='poor':
+        for x,sy,w,h,c in((262,36,7,22,.42),(270,36,5,20,.72),(276,36,8,24,.30),(352,68,9,23,.55),(268,99,6,21,.8)):r.pillow(x,sy-h,x+w-1,sy-1,c,11)
+        for x,sy,w,h in((330,36,26,17),(276,99,30,20),(352,99,24,15)):r.box(x,sy-h,x+w,sy-1,.60,14);r.box(x+w//2-3,sy-h,x+w//2+3,sy-1,.80,14,0);r.box(x+5,sy-h+6,x+w-6,sy-h+7,.3,14,0)
     for sy,top in((36,8),(68,40),(99,72)):
-        x=255
+        x=255 if how!='poor' else W
         while x<W-2:
             k=random.random();w=random.randint(4,9);h=random.randint(17,25);hot=sy==68 and 300<x+w and x<334
             if hot:x+=1;continue
@@ -101,6 +105,15 @@ def back():
     for y in range(y0,y0+22,3):r.box(x0,y,x1-1,y+1,.78,6,0);r.ny[y,x0:x1]=-.6;r.ny[y+1,x0:x1]=.6
     r.box(x0,y0+22,x1-1,y0+23,.85,7);r.box(118,y0+22,118,60,.9,5,0);r.box(117,60,119,63,.9,6)
     r.box(x0-8,y1+2,x1+7,y1+5,.85,12);r.box(x0-6,y1+6,x1+5,y1+7,.45,5)
+    if how=='broken':   # one pane is taped over with cardboard, cracks run from it
+        r.box(85,54,123,99,.26,3,1);r.box(85,54,123,54,.15,3,0)
+        for q in(62,71,80,89):r.a[q,86:123]*=.86
+        for a0,b0,c0,d0 in((85,54,123,99),(123,54,85,99)):
+            for k in range(140):
+                u=k/139.;X=int(a0+(c0-a0)*u);Y=int(b0+(d0-b0)*u);r.a[max(54,Y-1):Y+2,max(85,X-1):min(123,X+2)]=.62
+        for q in(((84,60),(74,57),(66,61),(55,58)),((84,72),(72,76),(60,72)),((84,88),(75,84),(70,93),(62,97)),((97,53),(93,45),(98,38))):
+            for (a0,b0),(c0,d0) in zip(q,q[1:]):
+                for k in range(24):u=k/23.;X=int(a0+(c0-a0)*u);Y=int(b0+(d0-b0)*u);r.e[Y,X]=.85;r.zn[Y,X]=0
     # a plant that gets no sun
     r.box(48,y1-6,58,y1+1,.45,14);r.box(47,y1-7,59,y1-5,.55,15)
     for a in(-1.1,-.75,-.4,-.05,.3,.7,1.05):
