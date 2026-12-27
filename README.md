@@ -20,4 +20,8 @@ npm test
 
 No framework, no build step, no tracking. The game is saved only in your browser. / Bez frameworku, sestavování a sledování. Hra se ukládá jen v prohlížeči.
 
-Fonts: Newsreader and Courier Prime, SIL Open Font License (`fonts/`).
+## Licence
+
+Code, texts and pictures: [MIT](LICENSE), © Hrot. Fonts: Newsreader and Courier Prime, SIL Open Font License (`fonts/`).
+
+Kód, texty a obrázky: [MIT](LICENSE), © Hrot. Písma Newsreader a Courier Prime mají licenci SIL OFL (`fonts/`).
