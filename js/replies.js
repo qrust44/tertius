@@ -57,7 +57,7 @@ export const MORE = {
   dog: {
     'a-want': [r('talk-dog', 'otis', 'nervous', 'Otis, try to say the name.', 'Otisi, zkuste to jméno říct.', '… Friday.', '… Pátek.')],
     'o-right': [
-      r('heard-dog', 'otis', 'away', 'Does anybody ever come here?', 'Chodí sem vůbec někdo?', 'One man. He hung a lamp up by the water so that I wouldn’t fall in at night. Last week he didn’t come.', 'Jeden. Pověsil mi k vodě lampu, abych v noci nespadl. Minulý týden nepřišel.'),
+      r('heard-dog', 'otis', 'away', 'Does anybody ever come here?', 'Chodí sem vůbec někdo?', 'One man. He hung a lamp up by the water so that I wouldn’t fall in at night. Yesterday he didn’t come. For the first time.', 'Jeden. Pověsil mi k vodě lampu, abych v noci nespadl. Včera nepřišel. Poprvé.'),
       r('ask-dog', 'otis', 'angry', 'Then why did you open the gate for us?', 'Tak proč jste nám otevřel?', 'Because it’s cold. That has nothing to do with it.', 'Protože je zima. S tímhle to nesouvisí.')],
   },
   jaw: {

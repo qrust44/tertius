@@ -2,7 +2,7 @@
 CLOSE: name: (zoom, x, y) or (zoom, x, y, x at the end[, y at the end]). x and y say which point of the picture as it was built comes to the middle, in widths of the picture, from its middle."""
 import math
 from kit import bpy, Vector
-import people
+import people, life
 CLOSE = dict(
     lamplighter=(1.2, .02, .03), lampsrow=(1.5, -.05, -.04), crash=(1.4, 0, -.035), standoff=(1.25, 0, -.03), judge=(1.25, 0, 0), leaving=(1.15, .02, -.03, -.08), coat_dario=(1.5, -.02, -.02), coat_milo=(1.5, -.02, -.02), coat_cafe=(1.35, .06, 0), lampout2=(1.2, 0, -.02),
     sitting=(1.2, 0, -.02), cafe_shut=(1.5, .10, -.05, .20), mending=(1.15, -.03, .05), dripping=(1.15, .02, 0), crooked=(1.35, -.02, -.03, .06), workshop_empty=(1.25, .02, -.02), workshop_plane=(1.4, -.03, 0), disc=(1.6, .24, -.07, -.26), theft=(1.35, -.12, 0, .10), morning_after=(1.5, -.08, -.02),
@@ -11,15 +11,15 @@ CLOSE = dict(
     leash=(1.3, -.02, -.07, .02), otis_came=(1.35, .06, -.07), otis_away=(1.5, -.02, -.07), papers3=(1.1, 0, -.035), nohandle=(1.4, .02, -.03), dario_locked=(1.5, -.02, -.05), dario_free=(1.3, .06, -.05, .16), windy=(1.5, -.08, -.04), branch=(1.25, .04, .02), stump=(1.6, .08, -.07), tree_stands=(1.2, 0, 0),
     vans3=(1.3, .06, -.04), wrongdoor=(1.35, 0, 0), iron_dark=(1.5, .10, -.03), iron_lit=(1.4, -.04, -.05), avenuedark=(1.35, -.22, -.04), dangling=(1.3, 0, 0), nameless=(1.6, -.18, -.04, -.02), candor_shut=(1.45, -.12, -.03, .10), candor_open=(1.6, -.06, -.04, .20), stickers=(1.6, -.16, -.03, .24),
     queue=(1.15, 0, 0), searching=(1.5, -.08, -.05), return_silas=(1.12, .02, .01, .02, .06), ada_desk=(1.25, 0, 0), threechairs=(1.1, .04, 0), lamps_street=(1.5, -.16, -.01), lamps_iron=(1.5, -.10, -.05), lamps_you=(1.6, -.16, -.05), lamps_few=(1.15, 0, 0), lamps_own=(1.15, 0, 0), lamps_none=(1.2, -.08, -.03),
-    flat_waits=(1.4, -.10, -.04), flat_let=(1.3, 0, -.02), flat_nailed=(1.3, 0, 0), y_tables=(1.35, .04, -.06), y_talk=(1.4, .02, -.05), y_law=(1.45, -.06, -.04), y_names=(1.35, .02, -.02), y_gone=(1.2, 0, -.04), y_quarrel=(1.5, 0, -.04), y_tax=(1.45, .02, -.02), y_boycott=(1.35, 0, -.05), y_bell=(1.5, -.04, -.01),
-    y_libra=(1.35, -.16, -.03), y_paid=(1.3, 0, -.01), y_same=(1.4, -.02, -.05), a_sought=(1.5, .06, -.06), a_house=(1.4, .02, -.06), a_broke=(1.5, .04, -.05), a_empty=(1.4, 0, -.07), a_divided=(1.3, 0, -.05), a_away=(1.5, 0, -.04), a_lamp=(1.1, 0, 0), a_open=(1.25, .04, -.01))
+    flat_waits=(1.08, -.08, .06), flat_let=(1.3, 0, -.02), flat_nailed=(1.3, 0, 0), y_tables=(1.35, .04, -.06), y_talk=(1.4, .02, -.05), y_law=(1.45, -.06, -.04), y_names=(1.35, .02, -.02), y_gone=(1.2, 0, -.04), y_quarrel=(1.5, 0, -.04), y_tax=(1.45, .02, -.02), y_boycott=(1.35, 0, -.05), y_bell=(1.5, -.04, -.01),
+    y_libra=(1.35, -.16, -.03), y_paid=(1.3, 0, -.01), y_same=(1.4, -.02, -.05), a_sought=(1.5, .06, -.06), a_house=(1.4, .02, -.06), a_broke=(1.5, .04, -.05), a_empty=(1.4, 0, -.07), a_divided=(1.3, 0, -.05), a_away=(1.5, 0, -.04), a_lamp=(1.1, 0, 0), a_open=(1.25, .04, -.01), u_ladder=(1.45, .04, -.05, .10))
 # how much of the people's own light a shot gets: shapes against a window need none, the one in the long coat only an edge
-GLOW = dict(n1_ada=.12, n1_hand=.35, n1_turn=.12, n1_dark=.6, n2_loop_a=.55, n2_loop_b=.55, n2_apron=.4, n2_book=.4, n2_cup=.4, n2_coin=.35, n2_sign=.25, a_lamp=.4, a_open=.4, y_tax=.6, searching=.3, ada_desk=.25, flat_waits=.3, workshop_plane=.5, y_talk=.55, y_quarrel=.6, greetings=.7, standoff=.8, studio_dark=.6, nohandle=.6, otis_came=.7, otis_away=.7, stump=.7, iron_dark=.6, punch=0, court_libra=0, court_candor=0, y_libra=0, iron_lit=.25, twocourts=.5, tables_full=.6, tables_half=.6, wrongdoor=.6, twice=.45, lampsrow=.6, theft=.45, windy=.5, calling=.5, lamps_none=.5, glimpse=0)
+GLOW = dict(n1_ada=.12, n1_hand=.35, n1_turn=.12, n1_dark=.6, n2_loop_a=.55, n2_loop_b=.55, n2_apron=.4, n2_book=.4, n2_cup=.4, n2_coin=.35, n2_sign=.25, a_lamp=.4, a_open=.4, y_tax=.6, searching=.3, ada_desk=.25, flat_waits=.3, workshop_plane=.5, y_talk=.55, y_quarrel=.6, greetings=.7, standoff=.8, studio_dark=.6, nohandle=.6, otis_came=.7, otis_away=.7, stump=.7, iron_dark=.6, punch=.45, court_libra=.4, court_candor=.4, y_libra=.4, iron_lit=.25, twocourts=.5, tables_full=.6, tables_half=.6, wrongdoor=.6, twice=.45, lampsrow=.6, theft=.45, windy=.5, calling=.5, lamps_none=.5, glimpse=0)
 ALL = []
 _init = people.Person.__init__
 def _new(self, who, coat='coat', tone=.12, *a, **k):
     if not isinstance(tone, tuple): tone = min(max(tone, .14), .42)
-    _init(self, who, coat, tone, *a, **k); ALL.append(self)
+    _init(self, who, coat, tone, *a, **k); self.soul = life.Soul(self, len(ALL)); ALL.append(self)
 people.Person.__init__ = _new
 def _sun(name, col, energy, angle):
     l = bpy.data.lights.new(name, 'SUN'); l.energy = energy; l.angle = angle; o = bpy.data.objects.new(name, l); bpy.context.scene.collection.objects.link(o); o.light_linking.receiver_collection = col[0]; o.light_linking.blocker_collection = col[1]; return o

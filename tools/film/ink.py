@@ -25,9 +25,10 @@ def flat(v, who, near=.10, steps=(1, 1)):
             for x in (-1, 0, 1): q = shift(v, y * d, x * d); g = np.exp(-((q - v) / near) ** 2) * (shift(who, y * d, x * d) == who); s += q * g; k += g
         v = s / k
     return v
-def draw(rgb, who, mask, gain=1., back=1., fig=1.):
+def draw(rgb, who, mask, glow=None, gain=1., back=1., fig=1., air=1.):
     """rgb: 0..1, who: 1..127 people (eight parts each), 128.. things; mask: bits 1 outline, 2 crease, 4 inner side of an outline. Gives the level (0..4) and the ramp (0 grey, 1 red, 2 brown). back: how much the place steps back, fig: how much people are lit up against it."""
-    a = np.clip(rgb * gain, 0, 1.5); a = np.where(a > .75, .75 + (a - .75) * .33, a); v = np.clip(a.max(-1), 0, 1); red = ((a[..., 0] - a[..., 1]) > .08) & (a[..., 1] < a[..., 0] * .66); brown = red & (a[..., 1] > a[..., 0] * .50); man = who < 128
+    # brown is the red that has more green than blue; a red thing that shines has as much of both
+    a = np.clip(rgb * gain, 0, 1.5); a = np.where(a > .75, .75 + (a - .75) * .33, a); v = np.clip(a.max(-1), 0, 1); red = ((a[..., 0] - a[..., 1]) > .08) & (a[..., 1] < a[..., 0] * .66); brown = red & (a[..., 1] > a[..., 0] * .36) & (a[..., 1] - a[..., 2] > .12 * a[..., 0]); man = who < 128
     v = np.where(man, flat(v, who), flat(v, who, .13, (1, 1, 2, 4, 6, 3, 1))); v = np.clip(v + .55 * (v - blur(v, 9)) + .35 * (v - blur(v, 2.5)), 0, 1)
     for h in np.unique(who[man & ((who - 1) % 8 == 1)]):   # a face under a lamp: the big shadow over the mouth looked like a mask, so little of it stays; eyes and mouth stay whole
         ys, xs = np.where(who == h); a, b = ys.min(), ys.max() + 1; m = max(3, int((b - a) * .45)); face = np.zeros(who.shape, bool); face[a:b + m, max(0, xs.min() - 2):xs.max() + 3] = True; face &= who == h + 3
@@ -39,6 +40,14 @@ def draw(rgb, who, mask, gain=1., back=1., fig=1.):
         amb = float((v * near)[~man].sum() / max(1e-6, near[~man].sum()))   # how light the place right behind them is
         lit = amb > .52; bg = v if lit else v ** (1.06 + .24 * back) * (1 - .24 * back * near); who_ = who_ ** 1.35 * .85 if lit else who_
         v = np.where(man, who_, bg)
+    raw = rgb.max(-1) * gain   # what the lamp burnt out is still in here
+    for h in np.unique(who[man & ((who - 1) % 8 == 4)]):   # a face that came out as one white patch gets its shadows back: eyes, nose, the side away from the lamp
+        face = head(who, h); n = face.sum()
+        if n < 40: continue
+        w = np.clip(((v[face] > .86).mean() - .62) / .25, 0, 1)
+        if w <= 0: continue
+        q = flat(raw, who, .06)[face]; lo, hi = np.percentile(q, (6, 62)); v[face] = np.minimum(v[face], 1 - w * .40 * np.clip((hi - q) / max(.05 * hi, hi - lo), 0, 1.15))
+    if glow is not None: g_ = glow / 255. * air; v = np.where(man | (v > .84), v, np.minimum(.86, v + .30 * g_))   # light standing in the air
     x = v * 4; lv = np.clip(np.floor(x + .5), 0, 4)
     lv[red & ~brown] = np.minimum(3, lv[red & ~brown])   # red stays red
     out, cre, inn = (mask & 1) > 0, (mask & 2) > 0, (mask & 4) > 0; dens = blur((out | cre).astype(float), 5); thin = dens > .30   # where there is a line at every second dot, they only make mud
@@ -47,6 +56,15 @@ def draw(rgb, who, mask, gain=1., back=1., fig=1.):
     around = blur(np.where(man, 0, lv), 3) / np.maximum(.05, blur((~man).astype(float), 3)); rim = inn & man & (around < 1.2); L[rim] = np.maximum(L[rim], np.minimum(3, lv[rim] + 1)); L[rim & (lv < 2)] = 2 if fig > .5 else 1
     dark = inn & ~man & (lv < 1) & ~thin; L[dark] = 1   # black on black: the nearer thing gets a thin grey edge instead
     return L.astype('uint8'), np.where(brown, 2, np.where(red, 1, 0)).astype('uint8')
+def head(who, skin):
+    """Only the face out of all the skin of one person (the hands are the same part)."""
+    m = who == skin; hair = who == skin - 3; ys, xs = np.where(hair if hair.sum() > 8 else m); a = ys.min(); f = np.zeros(who.shape, bool)
+    if hair.sum() > 8: b = ys.max() + 1; f[a:b + max(3, int((b - a) * .45)), max(0, xs.min() - 2):xs.max() + 3] = True
+    else:   # a bald head: from its top down, as high as it is wide and a bit
+        x = int(np.median(xs[ys <= a + 2])); b = a + 6
+        for _ in range(5): r = np.where(m[a:b, max(0, x - 40):x + 40].any(0))[0]; b = a + int(1.35 * min(60, len(r))) + 1
+        f[a:b, max(0, x - len(r)):x + len(r)] = True
+    return f & m
 def shift_any(m): return shift(m, 1, 0) | shift(m, -1, 0) | shift(m, 0, 1) | shift(m, 0, -1)
 def paint(lv, ramp):
     """Levels as plain colours a video can carry; js/film.js turns them into the inks of the game."""

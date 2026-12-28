@@ -4,8 +4,10 @@ from mathutils import Matrix, Vector, Euler
 import people; from people import Person, mesh, RED
 BROWN = (.30, .12, .045); W, H = 480, 200; BARE = [False]   # W, H: the game shows about 420 dots across
 MATS = {}
+CONES = []   # light that stands in the air: (top, bottom, radius at the top, radius at the bottom, how strong right now)
+TICKS = []   # what moves by itself in every shot: functions of the second
 def reset(spp=20, amb=.004, sky=(1, 1, 1)):
-    bpy.ops.wm.read_factory_settings(use_empty=True); MATS.clear(); people.PAVE.clear(); s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .06; c.use_denoising = True; c.denoising_quality = 'FAST'; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3
+    bpy.ops.wm.read_factory_settings(use_empty=True); MATS.clear(); people.PAVE.clear(); CONES.clear(); TICKS.clear(); s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .06; c.use_denoising = True; c.denoising_quality = 'FAST'; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3
     s.render.use_persistent_data = True; s.render.resolution_x = W; s.render.resolution_y = H; s.view_settings.view_transform = 'Standard'; s.render.film_transparent = False; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.compression = 10
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; b = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); b.inputs[0].default_value = (*sky, 1); b.inputs[1].default_value = amb
     d = bpy.data.cameras.new('cam'); o = bpy.data.objects.new('cam', d); s.collection.objects.link(o); s.camera = o; d.sensor_width = 36; return s
@@ -121,11 +123,21 @@ def door(x, y, w=.95, h=2.08, rz=0, m=None, num=None, opened=0, knob=True, frame
 def bulb(x, y, z, power=60, drop=.6, shade=True):
     tube([(x, y, z + drop), (x, y, z)], .008, .05); b = ball(x, y, z, .045, mat(1., emit=14)); b.visible_shadow = False
     if shade: s = rod((x, y, z - .02), (x, y, z + .16), .24, mat(.2, .5), .06, 28); s.data.polygons  # a tin shade
-    return lamp(x, y, z - .10, power, .05), b
+    l = lamp(x, y, z - .10, power, .05)
+    if shade: CONES.append(((x, y, z - .02), (x, y, max(.05, z - 1.45)), .20, .95, lambda: min(1, l.data.energy / 18) * (not l.hide_render)))
+    return l, b
+def steam(x, y, z, h=.22, k=1., p=None):
+    """Two thin threads over something hot."""
+    m = mat(1., emit=.34, name='steam'); o = [tube([(0, 0, i * h / 9) for i in range(10)], .0065 * k, m) for _ in range(2)]
+    for i, q in enumerate(o): q.location = (x + (i - .5) * .024 * k, y, z); q.visible_shadow = q.visible_diffuse = False; q.parent = p
+    def go(t):
+        for i, q in enumerate(o):
+            for j, a in enumerate(q.data.splines[0].points): u = j / 9; a.co = (.030 * k * u * math.sin(u * 5 - t * 2.1 + i * 2.4), 0, u * h * (.8 + .2 * math.sin(t * .9 + i * 2)), 1); a.radius = 1.25 - u
+    TICKS.append(go); return o
 def candle(x, y, z, h=.12, power=3, red=True):
     rod((x, y, z), (x, y, z + h), .022, mat(RED if red else (.8, .75, .6), .4), n=12); f = ball(x, y, z + h + .03, .012, mat(1., emit=30), (1, 1, 2.4)); f.visible_shadow = False; l = lamp(x, y, z + h + .06, power, .03); return l, f
 def phone(x, y, z, rz=0, k=1.6, lifted=False):
-    r = mat(RED, .25); o = [box(0, 0, 0, .20 * k, .17 * k, .05 * k, r, bevel=.012), box(0, .01 * k, .05 * k, .14 * k, .11 * k, .035 * k, r, bevel=.012), rod((0, -.045 * k, .055 * k), (0, -.065 * k, .068 * k), .045 * k, .75, n=20)]; hs = [rod((-.10 * k, .02 * k, .115 * k), (.10 * k, .02 * k, .115 * k), .014 * k, r), *[ball(s * .10 * k, .02 * k, .10 * k, .030 * k, r, (1, 1, .8)) for s in (-1, 1)]]; h = group(hs); return group([*o, h], x, y, z, rz), h
+    r = mat(RED, .25); o = [box(0, 0, 0, .20 * k, .17 * k, .05 * k, r, bevel=.012), box(0, .01 * k, .05 * k, .14 * k, .11 * k, .035 * k, r, bevel=.012), rod((0, -.045 * k, .055 * k), (0, -.065 * k, .068 * k), .045 * k, .75, n=20)]; hs = [rod((-.10 * k, .02 * k, .115 * k), (.10 * k, .02 * k, .115 * k), .014 * k, r), *[ball(s * .10 * k, .02 * k, .10 * k, .030 * k, r, (1, 1, .8)) for s in (-1, 1)]]; h = group(hs); [setattr(q, 'hide_render', lifted) for q in hs]; return group([*o, h], x, y, z, rz), h
 def picture(x, y, z, w, h, c=.4, rz=0): return group([box(0, 0, 0, w, .03, h, .08), box(0, -.02, .04, w - .08, .02, h - .08, c)], x, y, z, rz)
 def room(w=6, d=4.5, h=2.8, paper=.30, floor=.13, holes=(), side=(), dado=True):
     """Open towards the camera: the back wall stands at y = d, the side walls at +-w/2."""
@@ -178,8 +190,9 @@ class Lamp:
         for i in range(6): a = i * math.pi / 3; rod((x + .13 * math.cos(a), y + .13 * math.sin(a), h - .04), (x + .19 * math.cos(a), y + .19 * math.sin(a), h + .36), .010, m)
         rod((x, y, h + .36), (x, y, h + .56), .23, m, .03, 6); ball(x, y, h + .60, .035, m); self.w = watts; self.l = lamp(x, y, h + .12, watts, .12); self.air = beam((x, y, .02), (x, y, h + .1), 1.9, .12, .05) if air else None
         if self.air: n = self.air[1]; n.default_value = 0; mr = n.node; mr.inputs[3].default_value = 0; self.k = mr.inputs[4]
-        self.power(1)
+        CONES.append(((x, y, h + .05), (x, y, .02), .16, 1.35, lambda: self.on)); CONES.append(((x, y, h + .16), None, .0, .62, lambda: self.on)); self.power(1)
     def power(self, k):
+        self.on = k
         self.em.default_value = 9 * k; self.l.data.energy = self.w * k
         if self.air: self.k.default_value = .075 * k
         return self

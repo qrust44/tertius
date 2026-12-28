@@ -6,7 +6,7 @@ export default {
   wants: { iris: t('6,000 nokts and his name in public', '6 000 noktů a jeho jméno veřejně'), milo: t('nothing, he is a witness', 'nic, je svědek'), dario: t('nobody knows', 'to nikdo neví') },
   arrival: [
     { who: 'iris', mood: 'angry', puts: 'remote', say: t('It was Dario. He sat under that television every evening before his shift. Now it’s gone and so is he.', 'Byl to Dario. Každý večer před směnou pod tou televizí seděl. Teď je pryč ona i on.') },
-    { who: 'iris', mood: 'away', when: 'irisShut', say: t('I’ve been closed since Monday because of the car. And on top of it this. How many verdicts like that can one café take?', 'Od pondělka mám kvůli autu zavřeno. A k tomu tohle. Kolik takových verdiktů jedna kavárna vydrží?') },
+    { who: 'iris', mood: 'away', when: 'irisShut', say: t('Without the television hardly anybody came in the evening. And since Monday I’ve been closed, because of the car.', 'Bez televize večer skoro nikdo nepřišel. A od pondělka mám kvůli autu zavřeno.') },
     { who: 'iris', mood: 'smile', when: 'theoPaid', say: t('You sorted out the car for me. So I didn’t send Ironhold to look for him, I came to you.', 'S tím autem jste mi pomohli. Tak jsem na něj neposlala Ironhold a přišla sem.') },
     { who: 'milo', mood: 'nervous', say: t('I saw him from my window. Three in the morning. Grey coat, something big in his arms.', 'Viděl jsem ho z okna. Ve tři ráno. Šedý kabát a v náručí něco velkého.') },
     { who: 'iris', mood: 'calm', say: t('That chair is for him. It has been empty for an hour. What does that tell you?', 'Ta židle je pro něj. Hodinu je prázdná. Co vám to říká?') },

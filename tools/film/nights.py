@@ -159,10 +159,10 @@ def chatter(s, order, secs):
             s['P'][n].sit(SEATS[i], 2.62, pi - side * .5, .46, lean=.12 + .03 * a, look=side * .5 + .12 * b, nod=.05 + .05 * a, lh=(-.20, .44, .80), rh=(.18, .42, .82 + .22 * hand) if hand else (.20, .44, .80), lf=(-.12, .3, .07), rf=(.12, .3, .07))
     return up
 ORDER_A, ORDER_B = ['rufus', 'nora', 'abel', 'otis', 'dario'], ['dario', 'otis', 'rufus', 'nora', 'abel']
-@shot(4, spp=10, gain=1.25)
-def n2_loop_a(): return chatter(parlour(ORDER_A), ORDER_A, 4)
-@shot(4, spp=10, gain=1.25)
-def n2_loop_b(): return chatter(parlour(ORDER_B), ORDER_B, 4)
+@shot(8, spp=10, gain=1.25, loop=True)
+def n2_loop_a(): return chatter(parlour(ORDER_A), ORDER_A, 8)
+@shot(8, spp=10, gain=1.25, loop=True)
+def n2_loop_b(): return chatter(parlour(ORDER_B), ORDER_B, 8)
 @shot(8, spp=6)
 def n2_sign():
     s = third_street(lit=(0, 1)); w = P_('iris', 'apron', .30, wide=.86); sg = group([box(0, 0, -.13, .56, .025, .26, .85), text('OPEN', 0, -.02, 0, .15, mat(.02)), text('CLOSED', 0, .02, 0, .125, mat(RED), rz=pi), tube([(-.2, 0, .13), (0, 0, .30), (.2, 0, .13)], .008, .1)], -4.45, 2.80, 1.66); sg.scale = (1.35,) * 3; A = P_('rufus', 'apron', .3); C = P_('abel', 'jacket', .24, mood='smile'); A.sit(-6.12, 4.5, pi / 2 - .3, lh=(-.18, .42, .80), rh=(.18, .42, .80)); C.sit(-3.10, 4.5, -pi / 2 + .2, lh=(-.18, .42, .80), rh=(.18, .42, .84)); lamp(-4.6, -.6, 2.6, 22, .3); look((-4.6, -3.0, 1.5), (-4.75, 3, 1.40), 36)
@@ -205,10 +205,10 @@ def n2_cup():
 @shot(10, spp=6)
 def n2_coin():
     """Outside, a little later. Somebody in a grey coat stops at the window sill."""
-    s = third_street(lit=(1,)); box(-5.6, 2.98, .92, 5.6, .30, .06, .5); p = third(); la = ladder(2.5, c=.5); p.hold(la, 'l', (.0, -.8, .32), (pi / 2 - .12, 0, 0)); co = rod((0, 0, 0), (0, 0, .012), .05, mat(1., .2, emit=.5), n=18); w = P_('iris', 'apron', .34, wide=.86); lamp(-4.2, .4, 2.5, 46, .3); look((-4.3, -3.7, 1.5), (-4.75, 3, 1.35), 27)
+    s = third_street(lit=(1,)); box(-5.6, 2.98, .92, 5.6, .30, .06, .5); p = third(); la = ladder(2.5, c=.5); p.shoulder(la, 'l', L=2.5, back=.55); co = rod((0, 0, 0), (0, 0, .012), .05, mat(1., .2, emit=.5), n=18); w = P_('iris', 'apron', .34, wide=.86); lamp(-4.2, .4, 2.5, 46, .3); look((-4.3, -3.7, 1.5), (-4.75, 3, 1.35), 27)
     def up(t):
         w.pose(-7.0 + .5 * math.sin(t * .5), 5.0, .4 * math.sin(t * .8), lh=(-.2, .4, .9), rh=(.2, .4, .9)); r = span(t, 3.0, 3.9) * (1 - span(t, 5.0, 5.8)); co.hide_render = t < 4.6; co.location = (-4.62, 2.90, .985)
-        if t < 2.6: p.walk(-1.9 - t * 1.0, 1.9, -pi / 2, t * 1.75, lh=(-.30, .10, 1.42))
-        elif t < 6.0: p.pose(-4.5, mix(1.9, 2.2, span(t, 2.6, 3.0)), -pi / 2 + 1.35 * ease(span(t, 2.6, 3.2)) * (1 - ease(span(t, 5.4, 6.0))), lh=(-.30, .10, 1.42), rh=(.20, mix(.1, .56, ease(r)), mix(.86, 1.08, ease(r))), nod=.3 * ease(r))
-        else: p.walk(-4.5 - (t - 6) * 1.0, 2.0, -pi / 2, t * 1.75, lh=(-.30, .10, 1.42))
+        if t < 2.6: p.walk(-1.9 - t * 1.0, 1.9, -pi / 2, t * 1.75)
+        elif t < 6.0: p.pose(-4.5, mix(1.9, 2.2, span(t, 2.6, 3.0)), -pi / 2 + 1.35 * ease(span(t, 2.6, 3.2)) * (1 - ease(span(t, 5.4, 6.0))), rh=(.20, mix(.1, .56, ease(r)), mix(.86, 1.08, ease(r))), nod=.3 * ease(r))
+        else: p.walk(-4.5 - (t - 6) * 1.0, 2.0, -pi / 2, t * 1.75)
     return up

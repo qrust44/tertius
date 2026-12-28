@@ -11,14 +11,14 @@ def abel_alone():
     """The baker's stall. Abel lifts his hand. Everybody turns away."""
     market(); a = P_('abel', 'jacket', .30, mood='away'); O = [(P_('woman', 'coat', .10, wide=.86), -1.0, 1.9, -pi / 2), (P_('man', 'coat', .06), .2, 2.0, -2.0), (P_('nora', 'coat', .12, wide=.86), 1.2, 1.8, pi)]; look((-.6, -4.6, 1.5), (-.6, 2.2, 1.4), 30)
     def up(t):
-        u = span(t, 0, 2.6); h = ease(span(t, 2.6, 3.2)) - ease(span(t, 5.8, 6.8)); a.walk(-4.6 + u * 1.7, 1.2, pi / 2, t * 1.8) if u < 1 else a.pose(-2.9, 1.2, pi / 2, rh=mix((.27, .06, .85), (.28, .22, 1.70), h), nod=.4 * ease(span(t, 6, 7)))
+        u = span(t, 0, 2.6); h = ease(span(t, 2.6, 3.2)) - ease(span(t, 5.8, 6.8)); a.walk(-4.6 + u * 1.7, 1.2, pi / 2, t * 1.8) if u < 1 else a.pose(-2.9, 1.2, pi / 2, rh=mix((.27, .06, .85), (.44 + .03 * math.sin(t * 9), .16, 1.66), h), re=mix((.45, -.8, -.4), (.9, -.35, -.9), h), nod=.4 * ease(span(t, 6, 7)))
         for i, (o, x, y, w) in enumerate(O): q = ease(span(t, 3.2 + i * .5, 4.0 + i * .5)); o.pose(x, y, mix(w, (.6, .4, .2)[i], q), look=0, lean=.03)
     return up
 @shot(8)
 def abel_greeted():
     market(); a = P_('abel', 'jacket', .30, mood='smile'); b = P_('dario', 'jacket', .08, mood='smile'); o = P_('woman', 'coat', .10, mood='smile', wide=.86); look((-.6, -4.6, 1.5), (-.8, 2.2, 1.4), 30)
     def up(t):
-        u = span(t, 0, 2.6); h = ease(span(t, 2.8, 3.5)); a.walk(-4.6 + u * 1.9, 1.2, pi / 2, t * 1.8) if u < 1 else a.pose(-2.7, 1.2, pi / 2, rh=mix((.27, .06, .85), (.04, .50, 1.12 + .05 * math.sin(t * 9) * (3.6 < t < 5.6)), h)); b.pose(-1.65, 1.2, -pi / 2, rh=mix((.27, .06, .85), (.04, .48, 1.12 + .05 * math.sin(t * 9) * (3.6 < t < 5.6)), h)); o.pose(-.2, 1.9, -pi / 2, rh=mix((.27, .06, .85), (.28, .2, 1.72 + .04 * math.sin(t * 9)), h))
+        u = span(t, 0, 2.6); h = ease(span(t, 2.8, 3.5)); a.walk(-4.6 + u * 1.9, 1.2, pi / 2, t * 1.8) if u < 1 else a.pose(-2.7, 1.2, pi / 2, rh=mix((.27, .06, .85), (.04, .50, 1.12 + .05 * math.sin(t * 9) * (3.6 < t < 5.6)), h)); b.pose(-1.65, 1.2, -pi / 2, rh=mix((.27, .06, .85), (.04, .48, 1.12 + .05 * math.sin(t * 9) * (3.6 < t < 5.6)), h)); o.pose(-.2, 1.9, -pi / 2, rh=mix((.27, .06, .85), (.44 + .05 * math.sin(t * 9), .16, 1.66), h), re=mix((.45, -.8, -.4), (.9, -.35, -.9), h))
     return up
 @shot(9)
 def clockback():
@@ -26,7 +26,7 @@ def clockback():
     third_street(lit=(1, 2), left=True); rod((-2.1, .55, 0), (-2.1, .55, 3.0), .06, .05); lamp(-2.1, -2.2, 3.6, 60, .2); g = clock(-2.1, .40, 3.35, .46, (3, 0)); lad = ladder(3.0); lad.location = (-1.75, -.62, 0); lad.rotation_euler = (-.22, 0, 0); p = third(); look((-3.9, -3.6, 2.2), (-2.0, .6, 3.0), 38)
     def up(t):
         u = ease(span(t, 2.4, 6.6)); a = (1 - u) * 2 * pi; set_clock(2 + (1 - u), 0); days1.CLOCK[1].rotation_euler = (0, a, 0); days1.CLOCK[0].rotation_euler = (0, (2 + (1 - u)) * pi / 6, 0)
-        hx, hz = .36 * math.sin(a), .36 * math.cos(a); dx = -2.1 + hx + 1.55; q = .0 if t < 1.6 else 1; w = ease(span(t, 1.6, 2.4)) * (1 - ease(span(t, 6.8, 7.8))); p.pose(-1.55, -.38, -.15, z=1.55, lh=mix((-.25, .35, 1.1), (min(-.05, dx) + .02, .58, 3.35 + hz - 1.55), w), rh=(.2, .30, 1.2), lf=(-.1, .1, .16), rf=(.1, .12, .42), nod=-.1)
+        hx, hz = .36 * math.sin(a), .36 * math.cos(a); dx = -2.1 + hx + 1.55; q = .0 if t < 1.6 else 1; w = ease(span(t, 1.6, 2.4)) * (1 - ease(span(t, 6.8, 7.8))); p.climb(lad, 5, a=.22, left=None, right=1.15, lh=mix((-.25, .35, 1.1), (-2.1 + hx + 1.75, .60, 3.35 + hz - 1.77), w), look=-.25 * w, nod=-.1)
     return up
 @shot(10)
 def twice():
@@ -94,12 +94,12 @@ def leash():
 @shot(7)
 def otis_came():
     """Otis stands at the gate of the yard. The big dog lies still."""
-    riverbank(); p = P_('otis', 'jacket', .22); d, legs, tail = dog(.05); d.scale = (1.35,) * 3; a = P_('abel', 'jacket', .3); look((-.6, -4.4, 1.4), (-.4, 3, 1.25), 32)
+    riverbank(); p = P_('otis', 'jacket', .22); d, legs, tail = dog(.05); d.scale = (1.12,) * 3; a = P_('abel', 'jacket', .3); look((-.6, -4.4, 1.4), (-.4, 3, 1.25), 32)
     def up(t): u = span(t, 0, 3.4); d.location = (.9, 1.9, 0); d.rotation_euler = (0, 0, pi / 2 - .3); tail.rotation_euler = (0, 0, .1 * math.sin(t * 4)); a.pose(-1.7, 1.9, pi / 2, look=0, nod=.1); p.walk(5 - u * 3.1, 2.0, -pi / 2, t * 1.9) if u < 1 else p.pose(1.9, 2.0, -pi / 2, nod=.45 * ease(span(t, 3.8, 5)), lh=(-.12, .24, 1.02), rh=(.12, .24, 1.02))
     return up
 @shot(6)
 def otis_away():
-    riverbank(); d, legs, tail = dog(.05); d.scale = (1.35,) * 3; d.location = (1.2, 2.2, 0); d.rotation_euler = (0, 0, pi / 2); tube([(-3.4, 3.2, .4), (-1.2, 2.7, .02), (.5, 2.3, .55)], .014, .5); a = P_('abel', 'jacket', .3, mood='angry'); look((-.6, -4.4, 1.4), (-.4, 3, 1.25), 32); return lambda t: (a.pose(-1.9, 1.6, pi / 2, look=.5 * math.sin(t * .9), nod=.1), setattr(tail, 'rotation_euler', (0, 0, .05 * math.sin(t * 3))))
+    riverbank(); d, legs, tail = dog(.05); d.scale = (1.12,) * 3; d.location = (1.2, 2.2, 0); d.rotation_euler = (0, 0, pi / 2); tube([(-1.35, 1.75, .02), (-1.1, 2.0, .02), (-.75, 1.9, .02), (-.5, 2.1, .02), (-.2, 2.15, .02), (.05, 2.2, .05), (.22, 2.2, .14), (.36, 2.2, .29), (.47, 2.2, .47), (.54, 2.2, .66)], .013, mat(RED, .4)); a = P_('abel', 'jacket', .3, mood='angry'); look((-.6, -4.4, 1.4), (-.4, 3, 1.25), 32); return lambda t: (a.pose(-1.9, 1.6, pi / 2, look=.5 * math.sin(t * .9), nod=.1), setattr(tail, 'rotation_euler', (0, 0, .05 * math.sin(t * 3))))
 def paperpile(x, y, n, seed=1): r = random.Random(seed); return [box(x + r.uniform(-.06, .06), y + r.uniform(-.05, .05), .025 + i * .028, .36, .27, .026, r.choice((.62, .75, .5)), rz=r.uniform(-.5, .5)) for i in range(n)]
 @shot(8)
 def papers3():
@@ -281,12 +281,12 @@ def return_silas():
     """The old man who left with a suitcase climbs the stairs again, slowly, without it."""
     s = stairs(60, light=26, opened=.35); w = P_('silas', 'long', .08, mood='away'); look((.35, -2.9, 1.5), (0, 1.7, 1.55), 28)
     def up(t):
-        k = t * 1.15 - 1.2; f = k % 1; n = math.floor(k); step = lambda q: (-.27 + q * .27, 0) if q < 0 else ((min(q, 13) + .5) * .27, (min(q, 13) + 1) * .19); (ya, za), (yb, zb), (y0, z0) = step(n), step(n + 1), step(n - 1); py, pz = mix(ya, yb, f) - .05, mix(za, zb, ease(f)); sw = (mix(y0, yb, f) - py, mix(z0, zb, ease(f)) + .12 * math.sin(pi * f) - pz + .07); stt = (ya - py, za - pz + .07); L_, R_ = (sw, stt) if n % 2 else (stt, sw); w.pose(.26, py, 0, z=pz, lean=.22, lf=(-.09, *L_), rf=(.09, *R_), rh=(.36, .28, 1.0), nod=.25)
+        k = t * 1.15 - 1.2; f = k % 1; n = math.floor(k); step = lambda q: (-.27 + q * .27, 0) if q < 0 else ((min(q, 13) + .5) * .27, (min(q, 13) + 1) * .19); (ya, za), (yb, zb), (y0, z0) = step(n), step(n + 1), step(n - 1); py, pz = mix(ya, yb, f) - .05, mix(za, zb, ease(f)); sw = (mix(y0, yb, f) - py, mix(z0, zb, ease(f)) + .12 * math.sin(pi * f) - pz + .07); stt = (ya - py, za - pz + .07); L_, R_ = (sw, stt) if n % 2 else (stt, sw); w.pose(.26, py, 0, z=pz, lean=.22, lf=(-.09, *L_), rf=(.09, *R_), rg=('w', .705, py + .26, max(1.20, 1.20 + .7 * (py + .16))), nod=.25)
     return up
 @shot(8)
 def ada_desk():
     """Ada at your desk, alone. She puts a round glass on it."""
-    s = office(); s['lamp'].data.energy = 50; a = P_('ada', 'dress', .55, mood='nervous', wide=.8, size=.80); g = rod((0, -.02, 0), (0, .02, 0), .20, mat(.75, .1), n=32); a.hold(g, 'm', (0, .16, .08)); lamp(.4, .2, 2.6, 26, .3); look((-.75, .15, 1.32), (.12, 2.7, 1.08), 30); return lambda t: a.pose(.0, 2.55, pi, lh=mix((-.22, .28, 1.0), (-.22, .42, 1.12), ease(span(t, 2.6, 4))), rh=mix((.22, .28, 1.0), (.22, .42, 1.12), ease(span(t, 2.6, 4))), nod=.35 - .45 * ease(span(t, 4.6, 5.6)))
+    s = office(); s['lamp'].data.energy = 50; a = P_('ada', 'dress', .55, mood='nervous', wide=.8, size=.80); g = rod((0, -.02, 0), (0, .02, 0), .20, mat(.75, .1), n=32); a.hold(g, 'm', (0, .16, .08)); lamp(.4, .2, 2.6, 26, .3); look((-.75, .15, 1.32), (.12, 2.7, 1.08), 30); return lambda t: a.pose(.0, 2.55, pi, lg=mix((-.205, .30, 1.0), (-.205, .42, 1.10), ease(span(t, 2.6, 4))), rg=mix((.205, .30, 1.0), (.205, .42, 1.10), ease(span(t, 2.6, 4))), nod=.35 - .45 * ease(span(t, 4.6, 5.6)))
 @shot(10)
 def threechairs():
     """Flat 3 again, now with the light on: three chairs, three plates, a cake with one candle. Two of the chairs were never used."""

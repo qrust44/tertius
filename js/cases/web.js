@@ -58,7 +58,8 @@ export default {
     { id: 'duty', name: t('And the form', 'A formulář'), options: [
       { id: 'mend', if: (v) => v.pay > 0, text: t('Milo mends it by the morning, the money leaves the safe only then', 'Milo ho do rána opraví, peníze půjdou z trezoru až potom') }, { id: 'free', if: (v) => !v.pay, text: t('Milo mends it for nothing', 'Milo ho opraví zadarmo') }, { id: 'other', text: t('Iris finds somebody else for it', 'Iris si na něj najde někoho jiného') }] },
   ],
-  summary: (v) => (v.pay ? t(`Milo gets ${v.pay} nokts, Iris ${20000 - v.pay}.`, `Milo dostane ${v.pay} noktů, Iris ${20000 - v.pay}.`) : t('Iris gets all her money back.', 'Iris dostane všechny peníze zpátky.')),
+  summary: (v) => { const his = v.pledge === 'iris' ? 4000 : 0;
+    return v.pay ? t(`Milo gets ${v.pay} nokts, Iris ${20000 - v.pay + his}.`, `Milo dostane ${v.pay} noktů, Iris ${20000 - v.pay + his}.`) : his ? t('Iris gets all her money back and Milo’s 4000 nokts on top.', 'Iris dostane všechny peníze zpátky a k nim Milovy 4000 noktů.') : t('Iris gets all her money back.', 'Iris dostane všechny peníze zpátky.'); },
   reasons: [
     { id: 'rule', p: 'rule', fits: (v) => v.pay !== 20000 || v.duty === 'mend', proof: ['late', 'photos', 'contract'], text: t('What was agreed counts, for both of them.', 'Platí, co bylo dohodnuto, a to pro oba.') },
     { id: 'share', p: 'share', fits: (v) => v.pay > 0 && v.pay < 20000, proof: ['late', 'typo', 'photos', 'alone'], text: t('Everyone answers for their own part of the damage.', 'Každý odpovídá za svůj díl škody.') },

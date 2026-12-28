@@ -66,7 +66,7 @@ export default {
     if (c === 'milo') k.ev('dario-cold');
     if (k.v.other !== 'leave' || k.roll('itself') < .4) k.ev(two ? (c === 'milo' ? 'second-milo' : 'second') : 'no-second'); else k.ev('not-looked');
   },
-  refuse(k) { k.flag('coatCafe'); k.ev('refused'); k.move('people', -5); },
+  refuse(k) { k.flag('coatCafe'); k.flag('coatRefused'); k.ev('refused'); k.move('people', -5); },
   events: {
     'coat-dario': { from: 'Dario', text: t('Thank you. My sister says next time she will use yellow thread, so that nobody can argue.', 'Díky. Sestra vzkazuje, že příště vezme žlutou nit, aby se nedalo hádat.') },
     'coat-milo': { from: 'Milo', text: t('Thanks. It’s warm. The button is a bit odd, but one gets used to it.', 'Díky, hřeje. Ten knoflík je trochu divný, ale zvyknu si.') },

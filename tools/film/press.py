@@ -175,5 +175,5 @@ if __name__ == '__main__':
     for n in sys.argv[1:] or P:
         try:
             s = kit.reset(12, .03); PEOPLE.clear(); framing.ALL.clear(); P[n](); close(s); v = bpy.context.view_layer; v.update(); f = s.render.filepath = tmp + '.png'; s.render.resolution_x, s.render.resolution_y = W, H; bpy.ops.render.render(write_still=True); a = np.asarray(Image.open(f).convert('RGB'), float) / 255; g = min(float(np.clip(.60 / max(1e-3, np.percentile(a.max(-1), 80)), .5, 4)), 1.25 * face(s, a)); framing.frame(framing.hold('', lambda t: None, 1)(0), framing.light('', g)) if framing.ALL else None
-            shoot.marks(); shoot.multilayer(s, v); s.render.filepath = tmp + '.exr'; v.update(); bpy.ops.render.render(write_still=True); a, who_, line = shoot.layers(tmp + '.exr', g); tone(a / 170., who_, line).save(f'img/press/{n}.png', optimize=True); print(n, round(g, 2), flush=True)
+            shoot.marks(); shoot.multilayer(s, v); s.render.filepath = tmp + '.exr'; v.update(); bpy.ops.render.render(write_still=True); a, who_, line, _ = shoot.layers(tmp + ".exr", g); tone(a / 170., who_, line).save(f'img/press/{n}.png', optimize=True); print(n, round(g, 2), flush=True)
         except Exception: import traceback; traceback.print_exc()

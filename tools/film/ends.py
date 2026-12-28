@@ -10,7 +10,7 @@ def candles():
     L = avenue(0, glow=0); lamp(2, -3.7, 9, 40, 2.); r = random.Random(9); C = []; W = []
     for o in bpy.data.objects:
         if o.type == 'MESH' and len(o.data.polygons) == 1 and o.name.startswith('q'):
-            m = o.data.materials[0] if o.data.materials else None; z = [o.matrix_world @ v.co for v in o.data.vertices]; W.append((sum((q for q in z), Vector()) / 4))
+            m = o.data.materials[0] if o.data.materials else None; z = [o.matrix_world @ v.co for v in o.data.vertices]; h_ = max(q.z for q in z) - min(q.z for q in z); c_ = sum((q for q in z), Vector()) / len(z); 1.0 < h_ < 2.4 and c_.z > 3 and W.append(c_)
     W = [w for w in W if 1 < w.x < 44]; r.shuffle(W); W = sorted(W[:70], key=lambda w: w.x * .5 + r.uniform(0, 16))
     for i, w in enumerate(W):
         s = -1 if w.y > -3 else 1; b = ball(w.x, w.y + s * .10, w.z - .52, .05, mat((1, .85, .6), emit=30), (1, 1, 2)); e = quad([(w.x - .45, w.y + s * .02, w.z - .72), (w.x + .45, w.y + s * .02, w.z - .72), (w.x + .45, w.y + s * .02, w.z + .72), (w.x - .45, w.y + s * .02, w.z + .72)], mat(.6, emit=.5)); l = lamp(w.x, w.y + s * .5, w.z - .4, 26, .1) if i < 34 else None; C.append((b, e, l))
@@ -42,7 +42,7 @@ def lamps_after(n, seed=4, ex=None, glow=.3):
 @shot(8)
 def lamps_street():
     def ex(L):
-        P = [P_('rufus', 'jacket', .2, wide=1.1), P_('iris', 'coat', .42, wide=.86), P_('theo', 'jacket', .12)]; l = ladder(3.2, c=.5); l.location = (3.9, -.35, 0); l.rotation_euler = (-.2, 0, 0); return lambda t: (P[0].pose(3.9, -.1, 0, z=1.4, lh=(-.2, .4, 1.6), rh=(.16, .45, 1.65 + .04 * math.sin(t * 6)), lf=(-.1, .1, .16), rf=(.1, .12, .42)), P[1].pose(3.4, -.75, .3, lh=(-.1, .4, 1.3), rh=(.3, .35, 1.3), nod=-.4), P[2].pose(4.7, -.9, -.4, nod=-.4))
+        P = [P_('rufus', 'jacket', .2, wide=1.1), P_('iris', 'coat', .42, wide=.86), P_('theo', 'jacket', .12)]; l = ladder(3.2, c=.5); l.location = (3.9, -.35, 0); l.rotation_euler = (-.2, 0, 0); return lambda t: (P[0].climb(l, 6, rh=('w', 4.0, .36, 3.72 + .05 * math.sin(t * 6)), lean=.16, nod=-.1), P[1].pose(3.72, -.92, .1, lg=('w', 3.69, -.35 + 1.05 * .2027, 1.05), rg=('w', 4.11, -.35 + 1.25 * .2027, 1.25), nod=-.4), P[2].pose(4.7, -.9, -.4, nod=-.4))
     return lamps_after(14, ex=ex)
 @shot(8)
 def lamps_few(): return lamps_after(5)
@@ -63,13 +63,16 @@ def lamps_none():
 def lamps_you():
     """You with the ladder on your shoulder, from behind, and every lamp shines. Rolled up sleeves, no hat."""
     def ex(L):
-        p = P_('man', 'shirt', .75); l = group([ladder(2.6, c=.5)], 0, 0, 0); return lambda t: (p.walk(3.2 + t * 1.15, -.9, pi / 2, t * 2, rh=(.2, .25, 1.35)), setattr(l, 'location', (1.9 + t * 1.15, -1.12, 1.42)), setattr(l, 'rotation_euler', (0, pi / 2 - .06, 0)))
+        p = P_('man', 'shirt', .75); p.shoulder(ladder(2.6, c=.5), 'r', L=2.6, back=.58); return lambda t: p.walk(3.2 + t * 1.15, -.9, pi / 2, t * 2)
     return lamps_after(14, ex=ex)
 # flat 3, a year later
 @shot(7)
 def flat_waits():
     """Somebody lifts the mat, there is a key, and puts it back."""
-    s = corridor(60); p = P_('ada', 'dress', .5, mood='away', wide=.8, size=.85); k = group([rod((0, 0, 0), (.10, 0, 0), .008, mat(.9, .2, metal=1)), ball(-.02, 0, 0, .028, mat(.9, .2, metal=1), (1, 1, .3))], -1.45, 1.70, .02); look((-.1, -1.4, 1.3), (-1.0, 2, .8), 30); return lambda t: p.pose(-1.45, 1.05, 0, hip=.52, lean=.55, lh=(-.18, .45, .30), rh=(.05 , .62, .16 + .05 * math.sin(t * 2)), nod=.3, kl=(-.3, 1, .2), kr=(.3, 1, .2))
+    s = corridor(60); p = P_('ada', 'dress', .5, mood='away', wide=.8, size=.85); M = mat(.95, .2, emit=.25); k = group([rod((0, 0, 0), (.13, 0, 0), .011, M), box(.11, 0, -.045, .022, .012, .045, M), box(.075, 0, -.035, .018, .012, .035, M), tube([(-.03 + .034 * math.cos(a), 0, .034 * math.sin(a)) for a in np.linspace(0, 6.2832, 15)], .010, M)], -.92, 1.52, .05); look((.2, -1.7, 1.25), (-1.0, 1.6, .55), 27)
+    def up(t):
+        u = ease(span(t, 1.0, 2.4)) - ease(span(t, 4.8, 6.0)); z = .05 + .42 * u; k.location = (-.92 - .16 * u, 1.46 - .12 * u, z); k.rotation_euler = (0, 0, .3 * u); p.pose(-1.62, 1.20, .62, hip=.52, lean=.42, lh=(-.18, .40, .34), rg=('w', -.97 - .16 * u, 1.45 - .12 * u, z + .045), nod=.42, kl=(-.3, 1, .2), kr=(.3, 1, .2))
+    return up
 @shot(7)
 def flat_let():
     """New people carry boxes into flat 3, and his cap lies on the rubbish."""
@@ -81,13 +84,13 @@ def flat_nailed():
 @shot(8)
 def y_tables():
     """Long tables in the middle of Third Street, lamps, everybody there."""
-    s = evening(); [table(-5.4 + i * 1.8, .9, 1.75, .8, m=WOOD(.35)) for i in range(5)]; W_ = ['iris', 'dario', 'nora', 'milo', 'rufus', 'theo', 'abel']; P = [P_(w, 'jacket', .1 + .07 * (i % 4), mood='smile', wide=.86 if w in ('iris', 'nora') else 1) for i, w in enumerate(W_)]; [chair(-5.6 + i * 1.35, 1.65, pi) for i in range(7)]; [rod((-5.6 + i * .9, .9, .75), (-5.6 + i * .9, .9, .87), .035, .8, .04, 10) for i in range(9)]; [candle(-5 + i * 2.2, .85, .75, .12, 3) for i in range(4)]; look((-2.0, -5.4, 1.75), (-1.8, 2, 1.45), 26); return lambda t: [p.sit(-5.6 + i * 1.35, 1.55, pi, .46, rh=(.14, .40, 1.05 + .28 * max(0, math.sin(t * 1.1 + i * 1.9))), look=.6 * math.sin(t * .8 + i * 2.1)) for i, p in enumerate(P)]
+    s = evening(); [table(-5.4 + i * 1.8, .9, 1.75, .8, m=WOOD(.35)) for i in range(5)]; W_ = ['iris', 'dario', 'nora', 'milo', 'rufus', 'theo', 'abel']; P = [P_(w, 'jacket', .1 + .07 * (i % 4), mood='smile', wide=.86 if w in ('iris', 'nora') else 1) for i, w in enumerate(W_)]; [chair(-5.6 + i * 1.35, 1.65, pi) for i in range(7)]; [rod((-5.6 + i * .9, .9, .75), (-5.6 + i * .9, .9, .87), .035, .8, .04, 10) for i in range(9)]; [candle(-5 + i * 2.2, .85, .75, .12, 3) for i in range(4)]; look((-2.0, -5.4, 1.75), (-1.8, 2, 1.45), 26); [p.hold(mug((.85, .5)[i % 2]), 'r', (0, .05, .01)) for i, p in enumerate(P)]; toast = lambda t: ease(span(t, 4.6, 5.3)) - ease(span(t, 6.4, 7.0)); return lambda t: [p.sit(-5.6 + i * 1.35, 1.55, pi, .46, rh=mix(drink(sip(t, i * 1.1 - 2.2, i * 1.1 + 2.0) * (1 - toast(t)), (.17, .42, .88)), (.16, .46, 1.24), toast(t)), lh=(-.18, .40, .84), side=.10 * (ease(span(t, 2.2, 2.9))) * (i > 3)) for i, p in enumerate(P)]
 @shot(8)
 def y_talk():
     """Two of them sit on your doorstep and settle it between themselves. The third one, who wanted to go up, sits down with them."""
     s = evening(); box(-.1, 2.35, .12, 1.7, .5, .18, .35); a, b, c = P_('theo', 'jacket', .16), P_('iris', 'coat', .42, wide=.86), P_('rufus', 'shirt', .35, wide=1.1); sit = dict(hip=.42, lf=(-.11, .46, 0), rf=(.11, .46, 0)); look((-.3, -2.8, 1.35), (-.05, 2.2, 1.2), 32)
     def up(t):
-        a.pose(-.62, 2.25, pi - .5, z=.12, rh=(.2, .42, .9 + .12 * math.sin(t * 3) * (t % 4 < 2)), lh=(-.14, .3, .62), look=.5, **sit); b.pose(.10, 2.25, pi + .4, z=.12, lh=(-.2, .42, .9 + .12 * math.sin(t * 3) * (t % 4 > 2)), rh=(.14, .3, .62), look=-.5, **sit); u = span(t, .3, 3.4)
+        on = ease(span(math.sin(t * 1.05 + .4), -.25, .25)); a.pose(-.62, 2.25, pi - .5, z=.12, rh=mix((.14, .32, .60), (.30, .46, .80 + .07 * math.sin(t * 5)), on), lh=(-.14, .3, .62), look=.5, **sit); b.pose(.10, 2.25, pi + .4, z=.12, lh=mix((-.28, .44, .78 + .07 * math.sin(t * 4.4)), (-.14, .32, .60), on), rh=(.14, .3, .62), look=-.5, **sit); u = span(t, .3, 3.4)
         if t < 3.6: c.walk(mix(3.6, .95, u), 1.6, -pi / 2, t * 1.8)
         else: v = ease(span(t, 3.6, 5)); c.pose(mix(.95, .82, v), mix(1.6, 2.2, v), mix(-pi / 2, -pi + .5, v), z=.12 * v, hip=mix(.93, .42, v), lh=(-.14, .3, .62 + .3 * (1 - v)), rh=(.14, .3, .62 + .3 * (1 - v)), look=.5, lf=(-.11, .46 * v, 0), rf=(.11, .46 * v, 0))
     return up
@@ -128,7 +131,7 @@ def room_front(): wall(-3.2, 3.2, 0, 2.9, -2.2, mat(.26, .85)); shelf(-1.6, -1.9
 @shot(8)
 def y_same():
     """Two vans opposite each other with their lights off. In between an old woman carries her shopping."""
-    s = third_street(lit=(1,), cafe=False); car(-4.4, -1.6, 0, .2, False, van=True, stripe=RED, sign=tower_sign); car(5.2, -1.6, pi, .2, False, van=True, stripe=BROWN, sign=brolly_sign); p = P_('woman', 'coat', .35, wide=.86); g, h = P_('guard', 'coat', .05, pin=RED), P_('man', 'coat', .06, pin=BROWN); lamp(0, -7, 5, 240, .8); look((.3, -7.0, 1.7), (.3, 1.5, 1.6), 26); return lambda t: (p.walk(-1.6 + t * .42, -2.4 , pi / 2, t * 1.0, stride=.2, lean=.2, nod=.1), g.pose(-2.2, .7, pi / 2, lh=(-.1, .24, 1.1), rh=(.1, .24, 1.12)), h.pose(3.0, .7, -pi / 2, lh=(-.1, .24, 1.1), rh=(.1, .24, 1.12)))
+    s = third_street(lit=(1,), cafe=False); car(-4.4, -1.6, 0, .2, False, van=True, stripe=RED, sign=tower_sign); car(5.2, -1.6, pi, .2, False, van=True, stripe=BROWN, sign=brolly_sign); p = P_('woman', 'coat', .35, wide=.86); g, h = P_('guard', 'coat', .05, pin=(*RED, 1)), P_('man', 'coat', .06, pin=BROWN); lamp(0, -7, 5, 240, .8); look((.3, -7.0, 1.7), (.3, 1.5, 1.6), 26); return lambda t: (p.walk(-1.6 + t * .42, -2.4 , pi / 2, t * 1.0, stride=.2, lean=.2, nod=.1), g.pose(-2.2, .7, pi / 2, lh=(-.1, .24, 1.1), rh=(.1, .24, 1.12)), h.pose(3.0, .7, -pi / 2, lh=(-.1, .24, 1.1), rh=(.1, .24, 1.12)))
 # you, a year later: only your window and your door
 @shot(8)
 def a_sought():
@@ -151,14 +154,14 @@ def a_away():
 @shot(8)
 def a_lamp():
     """Your office in the evening: the case is closed, the ladder goes out."""
-    s = office(); lamp(.7, -.6, 1.9, 30, .2); p = P_('man', 'shirt', .75); l = group([ladder(2.6, c=.5)], 0, 0, 0); look((-.6, -1.2, 1.55), (.75, 3.2, 1.3), 36)
-    def up(t): u = span(t, 1, 7); x, y = mix(.5, 1.75, u), mix(1.7, 3.55, u); p.walk(x, y, -.55, t * 1.7 * (1 < t < 7), rh=(.2, .25, 1.35)); l.location = (x + .15, y - .9, 1.36); l.rotation_euler = (pi / 2 + .08, 0, -.45); s['lamp'].data.energy *= .96 if t > 6.4 else 1
+    s = office(); lamp(.7, -.6, 1.9, 30, .2); p = P_('man', 'shirt', .75); p.shoulder(ladder(2.6, c=.5), 'l', L=2.6, back=.55, pitch=.16); look((-.6, -1.2, 1.55), (.75, 3.2, 1.3), 36)
+    def up(t): u = span(t, 1, 7); x, y = mix(.5, 1.75, u), mix(1.7, 3.55, u); p.walk(x, y, -.55, t * 1.7 * (1 < t < 7)); s['lamp'].data.energy *= .96 if t > 6.4 else 1
     return up
 @shot(8)
 def a_open():
     """In the morning the door is open. A chair stands there for whoever comes alone. Silas pours the coffee."""
-    s = office(); lamp(.7, -.6, 1.9, 40, .2); c = desk_chair(.3, 2.9, pi); a = P_('ada', 'coat', .4, wide=.8, size=.88); b = P_('silas', 'jacket', .2, wide=1.1); q = rod((0, 0, 0), (0, 0, .11), .05, .9); b.hold(q, 'r', (0, .06, -.02)); look((-.7, -1.5, 1.6), (.45, 3, 1.15), 35)
-    return lambda t: (a.pose(.3, 2.86, pi, hip=.52, lh=(-.10, .32, .72), rh=(.10, .32, .72), lf=(-.11, .42, 0), rf=(.11, .42, 0), look=.3), b.pose(mix(2.0, 1.15, span(t, .5, 3.5)), 2.75, pi / 2, rh=(.12, .42, 1.02), look=0))
+    s = office(); s['lamp'].data.energy = 9; s['candle'][0].data.energy = .8; lamp(1.6, 1.0, 2.1, 12, .3); c = desk_chair(.3, 2.9, pi); a = P_('ada', 'coat', .4, wide=.8, size=.88); b = P_('silas', 'jacket', .2, wide=1.1); q = rod((0, 0, 0), (0, 0, .11), .05, .9); b.hold(q, 'r', (0, .06, -.02)); look((-.7, -1.5, 1.6), (.45, 3, 1.15), 35)
+    return lambda t: (a.pose(.3, 2.86, pi, hip=.52, lh=(-.10, .32, .72), rh=(.10, .32, .72), lf=(-.11, .42, 0), rf=(.11, .42, 0), look=.3), b.walk(mix(2.3, 1.12, span(t, .3, 3.3)), 2.75, -pi / 2, span(t, .3, 3.3) * 2, stride=.2, rh=(.10, .44, 1.0)) if t < 3.3 else b.pose(1.12, 2.75, -pi / 2, rh=mix((.10, .44, 1.0), (.06, .52, .92), ease(span(t, 3.4, 4.4))), nod=.2))
 # the last night
 @shot(8)
 def l_clock():

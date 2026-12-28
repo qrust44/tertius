@@ -44,7 +44,7 @@ export default {
       say: t('Other people’s accounts. Forty small businesses. They have been ringing me since the morning and I don’t know what to tell them.', 'Cizí účetnictví. Čtyřicet malých firem. Od rána mi volají a já nevím, co jim říct.'),
       then: { who: 'magnus', mood: 'calm', say: t('We haven’t looked at anything.', 'Do ničeho jsme se nedívali.') } },
     { id: 'm-libra', who: 'magnus', mood: 'smile', when: 'courtLibra', ask: t('Who judged the man you were looking for?', 'Kdo odsoudil toho, koho jste hledali?'),
-      say: t('Libra. And you, after her. Your signature is under it. We only went to collect.', 'Libra. A po ní vy. Je pod tím váš podpis. My jsme si jen šli pro peníze.'),
+      say: t('Libra. And you, after them. Your signature is under it. We only went to collect.', 'Libra. A po ní vy. Je pod tím váš podpis. My jsme si jen šli pro peníze.'),
       then: { who: 'theo', mood: 'nervous', say: t('For his money. To my flat.', 'Pro jeho peníze. Do mého bytu.') } },
     { id: 'm-candor', who: 'magnus', mood: 'away', when: 'courtCandor', ask: t('I ruled that he owes nothing. Why were you looking for him?', 'Podle mého verdiktu nedluží nic. Proč jste ho hledali?'),
       say: t('We noted your opinion. The client was still without a window.', 'Váš názor jsme vzali na vědomí. Klientka byla pořád bez výlohy.'),
@@ -95,7 +95,7 @@ export default {
     if (k.offer === 'later') { if (v.sum <= 13000 && v.duty !== 'rule') { k.ev('files'); k.earn(2000); k.flag('bound'); k.move('ironhold', 4); } else k.ev('no-files'); }
     if (k.offer === 'no') { k.ev('no-files'); k.move('people', 2); }
     if (k.offer === 'tell') { k.ev('said-again'); k.move('people', 6); k.move('ironhold', -6); k.move('sureguard', 4); }
-    if (k.flags.treeCut) k.ev('light');
+    if (k.flags.treeCut && (v.sum !== 6500 || v.duty !== 'none')) k.ev('light');
     k.ev(k.has('radio') ? 'truth-tape' : 'truth-list');
   },
   refuse(k) { k.ev('refused'); k.flag('racket'); k.flag('unjudged'); k.flag('theoOut'); k.world('theo', 'dark'); k.move('people', -10); k.move('sureguard', -6); },

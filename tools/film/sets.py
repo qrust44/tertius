@@ -2,6 +2,18 @@
 from kit import *
 from dress import *
 pi = math.pi
+def mug(c=.85, k=1.): return group([rod((0, 0, -.05 * k), (0, 0, .05 * k), .036 * k, mat(c, .4), .042 * k, 14), rod((0, 0, .040 * k), (0, 0, .044 * k), .037 * k, .03, n=14), tube([(.04 * k, 0, .03 * k), (.068 * k, 0, .01 * k), (.04 * k, 0, -.025 * k)], .007 * k, c)])
+def sip(t, *at): return max([ease((t - a) / .7) * (1 - ease((t - a - 1.5) / .7)) for a in at], default=0)
+def drink(u, table=(.17, .42, .86), mouth=(.07, .25, 1.13)): return mix(table, mouth, u)
+def passers(y, x0=-7, x1=8, secs=12, n=2, seed=0):
+    """People who only go by, on the other side of a window."""
+    r = random.Random(seed); L = []
+    for i in range(n):
+        who = r.choice(('man', 'woman')); p = Person(who, 'coat', r.uniform(.14, .34), wide=.86 if who == 'woman' else 1.); p.extra = True; s = -1 if i % 2 else 1; L.append((p, s, r.uniform(1.0, 1.35), r.uniform(-1.5, 3.) + 5.5 * i, y + .5 * i))
+        if r.random() < .5: p.hold(umbrella(r.choice((.05, .12))), 'r', (0, 0, .1)); p.brolly = True
+    def go(t):
+        for p, s, v, late, yy in L: q = (x0 if s > 0 else x1) + s * v * (t + late); p.hide(not x0 - 1 < q < x1 + 1); p.walk(q, yy, s * pi / 2, t, **({'rh': (.12, .25, 1.35)} if hasattr(p, 'brolly') else {}))
+    TICKS.append(go)
 def third_street(lit=(1,), cafe=True, you=True, wet=True, amb=.004, day=False, left=True, right=True, shut=False, glow=.35, seed=0):
     """workshop | cafe | your house (door at x=0, window above it) | Theo's house. Lamps: 0 at -6.4, 1 at 1.7 (under your window), 2 at 9.4."""
     s = {}; ground(-34, 34, wet=wet)
@@ -87,7 +99,12 @@ def yard(cut=False, sway=0):
         for _ in range(3 if n > 1 else 2): e = (d + Vector((r.uniform(-.8, .8), r.uniform(-.55, .55), r.uniform(-.1, .5)))).normalized(); out += grow(q, e, L * r.uniform(.62, .8), rad * .62, n - 1)
         return out
     tips = grow(Vector((0, 0, 0)), Vector((.05, 0, 1)), 1.35, .17, 4)
-    for p in tips[::2]: ball(p.x, p.y, p.z, r.uniform(.05, .13), mat(.13, .9), (1.6, 1.2, .5))
+    for tone in (.10, .20, .34):   # the last leaves of the autumn hang under the twigs in bunches
+        V, F = [], []
+        for p in tips:
+            for _ in range(5):
+                c = p + Vector((r.gauss(0, .13), r.gauss(0, .11), r.gauss(-.05, .09))); u = Vector((r.uniform(-1, 1), r.uniform(-.5, .5), r.uniform(-1.4, -.2))).normalized() * r.uniform(.05, .085); w = u.cross(Vector((r.uniform(-.4, .4), 1, r.uniform(-.4, .4)))).normalized() * u.length * .42; k = len(V); V += [tuple(c - u), tuple(c + w), tuple(c + u), tuple(c - w)]; F.append((k, k + 1, k + 2, k + 3))
+        me = bpy.data.meshes.new('leaves'); me.from_pydata(V, [], F); link('leaves', me, mat(tone, .9))
     g = group([o for o in bpy.data.objects if o not in old and o.parent is None], -.6, 4, 0); return g, tips
 def drawers(x, y, rows=9, cols=8, w=.5, h=.27, rz=0, blank=None, m=None):
     """A wall of filing drawers with labels."""

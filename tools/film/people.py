@@ -2,7 +2,8 @@
 The bodies, clothes and hair come from MakeHuman (CC0, public domain) in the npm package ara3d-data; put its folder `assets` where HUMANS points (see README). Only the finished pictures are part of the game.
 Everything is metres. A person stands at (x, y), looks along `yaw` (0 = away from the usual camera, +y) and gets hands and feet as points in their own frame: x to their right, y forward, z up."""
 import bpy, gzip, json, math, os, struct, numpy as np
-from mathutils import Matrix
+import life
+from mathutils import Matrix, Vector
 from PIL import Image
 HERE = os.environ.get('HUMANS', '/tmp/tertius-humans/assets'); TEX = os.environ.get('HUMANTEX', '/tmp/tertius-humantex'); os.makedirs(TEX, exist_ok=True)
 RED = (.50, .008, .016)
@@ -144,6 +145,7 @@ PAVE = []   # (kerb, far) of the street in the shot, filled by kit.ground
 def floor(x, y):
     """How high the ground is there. The pavement is .12 above the road."""
     return max([.12 * np.clip((y - k) / .12, 0, 1) if y > (k + f) / 2 else .12 * np.clip((f - y) / .12, 0, 1) for k, f in PAVE], default=0)
+NOW = [None]   # the second of the shot, or None for a still picture (then nobody breathes)
 class Person:
     """coat: long, coat, jacket, dress, apron, shirt. tone: how light the coat is (or a colour)."""
     def __init__(self, who, coat='coat', tone=.12, legs=.05, mood='calm', size=1., pin=None, bag=None, wide=1., wear=None):
@@ -189,8 +191,9 @@ class Person:
         self.wz = pel + (.17 if under else .15); self.g1, self.g2 = girth(self.wz), girth(pel + .02); self.prof = [girth(self.wz + (pel + .02 - self.wz) * u) for u in np.linspace(0, 1, 6)]; self.g2 = tuple((max if i < 2 else min)(q[i] for q in self.prof) for i in range(3)); self.prof = [tuple((max if i < 2 else min)(q[i], self.g1[i] + (self.g2[i] - self.g1[i]) * u) for i in range(3)) for q, u in zip(self.prof, np.linspace(0, 1, 6))]
         if under or coat in ('dress', 'apron') and not (f and coat == 'dress') and not C.get('wear', {}).get(coat): self.cut(t, under)
         if pin is not None:
-            b = Part.__new__(Part); a = J('upperarm02.L'); d = J('lowerarm01.L') - a; d /= np.linalg.norm(d); a = a + d * .03; q = out.w[:, [IX['upperarm01.L'], IX['upperarm02.L']]].sum(1) > .4; r = np.linalg.norm(np.cross(out.v[q] - a, d), axis=1).max() if q.any() else .07; F0 = frame(d, Y); n = 24; V = [a + d * z + (F0[:, 1] * math.cos(i / n * 6.2832) + F0[:, 2] * math.sin(i / n * 6.2832)) * (r + .004) for z in (-.045, .045) for i in range(n)]
-            b.v = np.array(V); b.w = np.zeros((2 * n, len(BONES)), 'f4'); b.w[:, IX['upperarm02.L']] = 1; b.f = np.array([[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]); b.t = b.f; b.uv = np.zeros((2 * n, 2)); b.kind = 'pin'; b.col = np.tile(np.array(pin, float), (2 * n, 1)); self.add(b, band(pin))
+            A = 'R' if len(pin) > 3 else 'L'; pin = pin[:3]   # a fourth number puts the band on the right arm
+            b = Part.__new__(Part); a = J('upperarm02.' + A); d = J('lowerarm01.' + A) - a; d /= np.linalg.norm(d); a = a + d * .03; q = out.w[:, [IX['upperarm01.' + A], IX['upperarm02.' + A]]].sum(1) > .4; r = np.linalg.norm(np.cross(out.v[q] - a, d), axis=1).max() if q.any() else .07; F0 = frame(d, Y); n = 24; V = [a + d * z + (F0[:, 1] * math.cos(i / n * 6.2832) + F0[:, 2] * math.sin(i / n * 6.2832)) * (r + .004) for z in (-.045, .045) for i in range(n)]
+            b.v = np.array(V); b.w = np.zeros((2 * n, len(BONES)), 'f4'); b.w[:, IX['upperarm02.' + A]] = 1; b.f = np.array([[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]); b.t = b.f; b.uv = np.zeros((2 * n, 2)); b.kind = 'pin'; b.col = np.tile(np.array(pin, float), (2 * n, 1)); self.add(b, band(pin))
         self.head = self.obs[-1][1]; self.body = self.obs[0][1]; self.pose(0, 0)
     def add(self, p, m): o = mesh(p.kind, p.v, p.f, p.col, m, p.loops()); o.parent = self.root; k = np.argsort(-p.w, 1)[:, :5]; w = np.take_along_axis(p.w, k, 1); p.k, p.kw = k, w / (w.sum(1, keepdims=True) + 1e-9); self.obs.append((p, o))
     def cut(self, t, under):
@@ -200,6 +203,15 @@ class Person:
         self.skirt = mesh('skirt', np.zeros((n * m, 3)), F, c, material(None, .9)); self.skirt.parent = self.root
         if self.coat == 'apron':
             o = self.out; nn = vnormals(o.v, o.f); z = self.J[IX['spine01']][2]; q = (nn[:, 1] > .25) & (np.abs(o.v[:, 0]) < .115 + .05 * np.clip((self.wz + .1 - o.v[:, 2]) * 5, 0, 1)) & (o.v[:, 2] > self.wz - .06) & (o.v[:, 2] < z - .03); b = Part.__new__(Part); b.v = o.v + nn * .012; b.w = o.w; ff = o.f; b.f = ff[q[np.where(ff < 0, ff[:, [0]], ff)].all(1)]; b.t = np.where(b.f < 0, 0, b.f); b.uv = np.zeros((len(o.v), 2)); b.kind = 'bib'; b.col = np.full(len(o.v), .62); self.add(b, material(None, .9))
+    def own(self, q, x, y, yaw, z=0, hand=False):
+        """('w', x, y, z), a point in the world, as the person sees it."""
+        if q is None or q[0] != 'w': return q
+        c, s = math.cos(yaw), math.sin(yaw); a, b, e = q[1] - x, q[2] - y, q[3] - z; return ((a * c - b * s) / self.size, (a * s + b * c) / self.size, e / self.size - (self.hip0 - self.sole - .955) * hand)
+    def lids(self):
+        """How far the corners of the face move when the eyes shut."""
+        if not hasattr(self, 'lid'):
+            race = self.C.get('race', 'caucasian'); v = np.zeros((NV, 3)); [np.add.at(v, i, d) for i, d in (target(f'expression/units/{race}/eye-{q}-closure') for q in ('left', 'right'))]; raw = BASE[:BODY, 1]; v *= self.B[:BODY, 2].max() / (raw.max() - raw.min()); self.lid = np.stack([-v[:, 0], v[:, 2], v[:, 1]], -1)[:BODY]
+        return self.lid
     def hide(self, yes=True):
         self.hidden = bool(yes)
         for o in (*[x[1] for x in self.obs], self.skirt, *[x[0] for x in self.held.values()]):
@@ -207,19 +219,33 @@ class Person:
     def hold(self, ob, hand='r', off=(0, 0, 0), rot=(0, 0, 0)):
         """Something in the hand: follows it."""
         ob.parent = self.root; self.held[ob.name] = (ob, hand, off, rot); return ob
-    def pose(self, x, y, yaw=0, z=0, hip=.94, lean=0, side=0, bend=0, look=0, nod=0, tilt=0, lh=None, rh=None, lf=None, rf=None, le=None, re=None, kl=None, kr=None, twist=0, grip=None):
+    def shoulder(self, ob, hand='r', w=.42, L=2.8, back=.55, pitch=.10):
+        """A ladder (w wide, L long) on the shoulder, back: how much of it is behind."""
+        q = dict(L=L, back=back); ob.parent = self.root; self.held[ob.name] = (ob, 's' + hand, w, (pitch, q), q); return ob
+    def climb(self, lad, rung, a=.2, w=.42, left=1.25, right=None, up=1, **k):
+        """Stands on a rung of a ladder that leans away from us (lad: where its feet are) and holds the rails: left, right: how high above the feet, None leaves the hand to the shot."""
+        bx, by = lad.location.x, lad.location.y; at = lambda zl, s=0: ('w', bx + s, by + zl * math.sin(a), zl * math.cos(a)); q = at(.3 + .3 * rung); z = q[3] + .018; y = q[2] - .26; foot = lambda i, s: (lambda p: ('w', p[1], p[2] - .09, p[3] + .018 + .07))(at(.3 + .3 * (rung + i), s)); rail = lambda h, s: at((z + h) / math.cos(a), s * w / 2)
+        if left: k['lg'] = rail(left, -1)
+        if right: k['rg'] = rail(right, 1)
+        return self.pose(bx, y, 0, z=z, lf=foot(0, -.10), rf=foot(up, .10), **{**dict(hip=.92, lean=.10), **k})
+    def pose(self, x, y, yaw=0, **k):
+        if NOW[0] is None: return self.draw(x, y, yaw, **k)
+        return life.live(self, x, y, yaw, k)
+    def draw(self, x, y, yaw=0, z=0, hip=.94, lean=0, side=0, bend=0, look=0, nod=0, tilt=0, lh=None, rh=None, lf=None, rf=None, le=None, re=None, kl=None, kr=None, twist=0, grip=None, lg=None, rg=None, talk=0, breath=0, blink=0, toe=None, glance=0):
         """hip: height of the hips (sitting ~.5), lean: forward lean of the back, look/nod/tilt: head; lh/rh hands, lf/rf feet, all in the own frame."""
         up_ = floor(x, y) - z
         if up_ > 0:   # on the pavement: stand on it, or, sitting on a chair, put the feet on it
             if hip > .7: z += up_
             else: lf, rf = [(q[0], q[1], q[2] + up_) for q in (lf or (-.11, .02, .07), rf or (.11, .02, .07))]
+        lh, rh, lf, rf, lg, rg = [self.own(q, x, y, yaw, z, i < 2) for i, q in enumerate((lh, rh, lf, rf, lg, rg))]
         r = lambda *a: np.array(a, float); J0 = self.J; nb = len(BONES); R = np.tile(np.eye(3), (nb, 1, 1)); P = J0.copy(); I = lambda n: IX[n]; dz = self.hip0 - self.sole - .955; k = np.clip((hip - .5) / .44, 0, 1); hip = hip + dz * k; up = 1 + dz   # hands are given for a body with hips at .94
         shift = lambda q: r(q[0], q[1], q[2] + dz * k)
         rh_, lh_ = rh, lh; lf = r(-.11, .02, .07) if lf is None else r(*lf); rf = r(.11, .02, .07) if rf is None else r(*rf); done = np.zeros(nb, bool)
         # back
         side_ = math.asin(np.clip(bend / .5, -.9, .9)); full = rot(Z, twist) @ rot(X, -lean) @ rot(Y, side_); pel = rot(X, -lean * .35) @ rot(Y, side_ * .3); head = rot(Z, -look) @ rot(X, -nod - lean * .35) @ rot(Y, tilt); rel = {'spine05': .15, 'spine04': .35, 'spine03': .6, 'spine02': .85, 'spine01': 1.}; d = pel.T @ full
         fixed = {'root': pel, **{n: pel @ part(d, q) for n, q in rel.items()}}; nk = full.T @ head; fixed.update({'neck01': full @ part(nk, .25), 'neck02': full @ part(nk, .45), 'neck03': full @ part(nk, .7), 'head': head})
-        for s in 'LR': fixed[f'eye.{s}'] = head @ rot(Z, .42 if self.mood == 'away' else 0)
+        fixed['jaw'] = head @ rot(X, -.24 * talk)
+        for s in 'LR': fixed[f'eye.{s}'] = head @ rot(Z, (.42 if self.mood == 'away' else 0) - glance)
         root = I('root'); hj = (J0[I('upperleg01.L')] + J0[I('upperleg01.R')]) / 2; P[root] = r(side, 0, hip) + pel @ (J0[root] - hj)
         def go(i):
             if done[i]: return
@@ -230,13 +256,18 @@ class Person:
         for n in ('spine01', 'head', 'pelvis.L', 'pelvis.R', 'clavicle.L', 'clavicle.R'): go(I(n))
         self.wrist = {}
         for s, sg, hnd, el in (('L', -1, lh_, le), ('R', 1, rh_, re)):
-            rest = hnd is None; hnd = r(sg * .235, .05, .83) if rest else r(*hnd); hnd = hnd + r(0, 0, hip - .94) if rest else shift(hnd); c = I(f'clavicle.{s}'); lift = np.clip((hnd[2] - P[c][2]) * .8 + .04, -.13, .45); R[c] = rot(Y, -sg * lift) @ R[I('spine01')]; done[c] = True
-            a, e, w = I(f'upperarm01.{s}'), I(f'lowerarm01.{s}'), I(f'wrist.{s}'); go(I(f'shoulder01.{s}')); go(a); S = P[a]; l1 = np.linalg.norm(J0[e] - J0[a]); l2 = np.linalg.norm(J0[w] - J0[e]); hint = r(*el) if el else r(sg * .45, -.8, -.4); hint = R[I('spine01')] @ hint if rest else hint; E, Wp = limb(S, hnd, l1, l2, hint)
+            gr = lg if s == 'L' else rg; sh_ = next((h for h in self.held.values() if h[1] == 's' + s.lower()), None); hnd = gr or hnd; rest = hnd is None; hnd = r(sg * .235, .05, .83) if rest else r(*hnd); hnd = hnd + r(0, 0, hip - .94) if rest else shift(hnd); c = I(f'clavicle.{s}'); lift = np.clip((hnd[2] - P[c][2]) * .8 + .04, -.13, .45) + breath * .035; R[c] = rot(Y, -sg * lift) @ R[I('spine01')]; done[c] = True
+            a, e, w = I(f'upperarm01.{s}'), I(f'lowerarm01.{s}'), I(f'wrist.{s}'); go(I(f'shoulder01.{s}')); go(a); S = P[a]; l1 = np.linalg.norm(J0[e] - J0[a]); l2 = np.linalg.norm(J0[w] - J0[e]); hint = r(*el) if el else r(sg * .45, -.8, -.4); hint = R[I('spine01')] @ hint if rest else hint
+            if sh_:   # a ladder on the shoulder: the upper rail lies next to the neck, the hand has the lower one
+                d = r(0, 1, sh_[3][0]); d /= np.linalg.norm(d); U = S + r(-sg * .030, -.01, .075); n_ = r(sg * .30, 0, -1); n_ -= d * (n_ @ d); n_ /= np.linalg.norm(n_); G = U + d * .40 + n_ * sh_[2]; sh_[4].update(U=U, d=d, n=n_); gr = G; hint = r(sg * .5, -.5, -.8)
+            E, Wp = limb(S, hnd if gr is None else r(*gr), l1, l2, hint)
+            if gr is not None:
+                for _ in range(3): fd = r(*gr) - E; fd /= np.linalg.norm(fd) + 1e-9; E, Wp = limb(S, r(*gr) - fd * .085, l1, l2, hint)   # the palm is at the point, not the wrist
             h0 = r(0, -1, -.25); R1 = frame(E - S, E - (S + Wp) / 2 + hint * .03) @ frame(J0[e] - J0[a], h0).T; P[a] = S; R[a] = R1; sb = R[I('spine01')]; R[I(f'shoulder01.{s}')] = part(R1 @ sb.T, .28) @ sb; R[I(f'upperarm02.{s}')] = R1; done[I(f'upperarm02.{s}')] = True; P[I(f'upperarm02.{s}')] = S + R1 @ (J0[I(f'upperarm02.{s}')] - J0[a]); R2 = frame(Wp - E, E - (S + Wp) / 2 + hint * .03) @ frame(J0[w] - J0[e], h0).T
             # the palm turns to the body
             mc = [I(f'metacarpal{j}.{s}') for j in (1, 4)]; fd = J0[I(f'finger3-1.{s}')] - J0[w]; pn = np.cross(fd, J0[mc[1]] - J0[mc[0]]) * sg; pn /= np.linalg.norm(pn); fa = (Wp - E) / np.linalg.norm(Wp - E); want = r(-sg * .9, -.35, 0) if grip is None else r(*grip); cur = R2 @ pn; q = lambda v: (v - fa * (v @ fa)); a0, b0 = q(cur), q(want); an = math.atan2(np.cross(a0, b0) @ fa, a0 @ b0)
             R[e] = rot(fa, an * .25) @ R2; P[e] = E; m2 = I(f'lowerarm02.{s}'); P[m2] = E + R2 @ (J0[m2] - J0[e]); R[m2] = rot(fa, an * .7) @ R2; al = rot(fa, an) @ R2; fdir = al @ fd; fix = np.cross(fdir / np.linalg.norm(fdir), fa); R[w] = rot(fix, math.asin(min(1, np.linalg.norm(fix))) * .8) @ al if np.linalg.norm(fix) > 1e-4 else al; P[w] = Wp; done[[e, m2, w]] = True
-            busy = any(h[1] == s.lower() for h in self.held.values()); two = any(h[1] == 'm' for h in self.held.values()); curl = .95 if busy else .30 if two else .32; pw = R[w] @ pn
+            busy = gr is not None or any(h[1] == s.lower() for h in self.held.values()); two = any(h[1] == 'm' for h in self.held.values()); curl = .95 if busy else .30 if two else .32; pw = R[w] @ pn
             for j in range(2, 6):
                 go(I(f'metacarpal{j - 1}.{s}'))
                 for g in (1, 2, 3):
@@ -247,15 +278,16 @@ class Person:
         for s, sg, ft, kn in (('L', -1, lf, kl), ('R', 1, rf, kr)):
             a, kk, f = I(f'upperleg01.{s}'), I(f'lowerleg01.{s}'), I(f'foot.{s}'); go(a); S = P[a]; l1 = np.linalg.norm(J0[kk] - J0[a]); l2 = np.linalg.norm(J0[f] - J0[kk]); an = ft + r(0, 0, J0[f][2] - self.sole - .07); K, A = limb(S, an, l1, l2, r(*kn) if kn else r(sg * .1, 1, .1)); h0 = r(0, 1, 0); hv = K - (S + A) / 2 + r(sg * .1, 1, .1) * .02 if not kn else K - (S + A) / 2 + r(*kn) * .02
             R1 = frame(K - S, hv) @ frame(J0[kk] - J0[a], h0).T; R2 = frame(A - K, hv) @ frame(J0[f] - J0[kk], h0).T; u2 = I(f'upperleg02.{s}'); R[a] = R[u2] = R1; P[u2] = S + R1 @ (J0[u2] - J0[a]); m2 = I(f'lowerleg02.{s}'); R[kk] = R[m2] = R2; P[kk] = K; P[m2] = K + R2 @ (J0[m2] - J0[kk]); sh = (A - K) / np.linalg.norm(A - K)
-            R[f] = R2 if sh[2] > -.35 else rot(Z, -sg * .10) @ rot(X, -np.clip((ft[2] - .085) * 5, 0, .9) * (ft[1] < side + .1)); P[f] = A; done[[u2, kk, m2, f]] = True; self.knee[s] = (S, K, A)
+            R[f] = R2 if sh[2] > -.35 else rot(Z, -sg * .12) @ rot(X, -toe[sg > 0]) if toe else rot(Z, -sg * .10) @ rot(X, -np.clip((ft[2] - .085) * 5, 0, .9) * (ft[1] < side + .1)); P[f] = A; done[[u2, kk, m2, f]] = True; self.knee[s] = (S, K, A)
         for i in range(nb): go(i)
-        O = P - np.einsum('bij,bj->bi', R, J0); key = (R.round(5).tobytes(), P.round(5).tobytes()); still = key == getattr(self, 'key', None); self.key = key   # who doesn't move needn't be drawn anew
-        for p, o in self.obs if not still else (): v = np.einsum('nkij,nj->nki', R[p.k], p.v) + O[p.k]; o.data.vertices.foreach_set('co', (v * p.kw[..., None]).sum(1).astype('f4').ravel()); o.data.update(); o.hide_render = self.hidden
+        O = P - np.einsum('bij,bj->bi', R, J0); key = (R.round(5).tobytes(), P.round(5).tobytes(), blink > .5); still = key == getattr(self, 'key', None); self.key = key   # who doesn't move needn't be drawn anew
+        for p, o in self.obs if not still else (): v = np.einsum('nkij,nj->nki', R[p.k], p.v + self.lids() if blink > .5 and p.kind == 'skin' else p.v) + O[p.k]; o.data.vertices.foreach_set('co', (v * p.kw[..., None]).sum(1).astype('f4').ravel()); o.data.update(); o.hide_render = self.hidden
         if self.skirt and not still: self.skirt.data.vertices.foreach_set('co', self.rings(R, P, O).astype('f4').ravel()); self.skirt.data.update(); self.skirt.hide_render = self.hidden
         if still:
             for o in (*[q[1] for q in self.obs], *([self.skirt] if self.skirt else [])): o.hide_render = self.hidden
         self.root.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(-yaw, 4, 'Z') @ Matrix.Scale(self.size, 4)
-        for ob, hand, off, ro in self.held.values():
+        for ob, hand, off, ro, *_ in self.held.values():
+            if hand in ('sl', 'sr'): q = ro[1]; d, n_, U = (Vector(q[a]) for a in 'dnU'); m = Matrix((n_, n_.cross(d) * -1, d)).transposed(); L = q['L']; o_ = U + n_ * off / 2 - d * (L * q['back']); ob.matrix_local = Matrix.Translation(o_) @ m.to_4x4(); continue
             if hand == 'm': h = (self.wrist['l'][0] + self.wrist['r'][0]) / 2
             else: h, d = self.wrist[hand]; h = h + d * .07
             ob.matrix_local = Matrix.Translation(h + r(*off)) @ Matrix.Rotation(ro[2], 4, 'Z') @ Matrix.Rotation(ro[1], 4, 'Y') @ Matrix.Rotation(ro[0], 4, 'X')
@@ -280,6 +312,7 @@ class Person:
         return V.reshape(-1, 3)
     def walk(self, x, y, yaw, phase, stride=.36, lh=None, rh=None, **k):
         """phase in steps: 1 is one step. Arms swing unless they carry something."""
+        if NOW[0] is not None: k.pop('hip', 0); return self.pose(x, y, yaw, step=phase, **({'lh': lh} if lh else {}), **({'rh': rh} if rh else {}), **k)
         a = phase * math.pi; s, c = math.sin(a), math.cos(a)
         foot = lambda s, c: (stride * s, .07 + .11 * max(0, c)); (ly, lz), (ry, rz) = foot(s, c), foot(-s, -c)
         return self.pose(x, y, yaw, hip=k.pop('hip', .925) + .018 * abs(c), lean=k.pop('lean', .06), lf=(-.08, ly, lz), rf=(.08, ry, rz), lh=lh or (-.25, -.24 * s + .05, .86), rh=rh or (.25, .24 * s + .05, .86), **k)

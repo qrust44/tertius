@@ -170,9 +170,9 @@ def front(x0, x1, y, hs, shop, base, h, seed, free=None):
 def pigeons(x, y, n=4, seed=0, z=.12): r = random.Random(seed + 3); return [put(pigeon(r.choice((.07, .12, .20)), r.random() < .5), x + r.uniform(-.7, .7), y + r.uniform(-.35, .35), z, r.uniform(0, 6.3)) for _ in range(n)]
 
 # ---- the rooms
-def cafe_things(back=4.6, counter=True, night=False):
+def cafe_things(back=4.6, counter=True, night=False, warm=True):
     for x, y, s in ((-1.7, 3.1, 0), (.35, 3.5, 1)):
-        put(cup(), x - .12, y - .1, .74); put(group([rod((0, 0, 0), (0, 0, .13), .032, mat(.7, .2), n=10), ball(0, 0, .14, .032, .5)]), x + .10, y + .10, .74); box(x + .02, y + .18, .74, .11, .06, .10, .30)
+        put(cup(), x - .12, y - .1, .74); warm and steam(x - .12, y - .1, .82); put(group([rod((0, 0, 0), (0, 0, .13), .032, mat(.7, .2), n=10), ball(0, 0, .14, .032, .5)]), x + .10, y + .10, .74); box(x + .02, y + .18, .74, .11, .06, .10, .30)
         if s: put(cup(), x + .18, y - .12, .74)
         else: put(news(), x + .16, y - .14, .745, .5)
     put(wallclock(), 1.2, back - .10, 2.05); put(poster(.40, .55, 4, False), 1.2, back - .10, 1.15); put(notices(3), 3.0, back - .10, 1.35); put(radiator(1.4), -.85, back - .20); put(pot(.95, seed=4, r0=.2), -3.05, 4.05); rod((-2.6, back - .12, 1.32), (.9, back - .12, 1.32), .012, .55)

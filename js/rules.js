@@ -22,8 +22,18 @@ export function roll(seed, name) {
 }
 export const newGame = (seed) => ({ v: SAVE_VERSION, seed: seed >>> 0, n: 0, money: 2000, trust: Object.fromEntries(WHO.map((w) => [w, 50])), flags: {}, log: [], world: { theo: 'lit', cafe: 'lit' }, seen: {}, notes: {}, guests: [], back: null, ...fresh() });
 
-/** Texts, questions and papers can depend on what was decided before: when: 'flag', '!flag' or a list where everything has to hold. */
-export const on = (s, x) => !x.when || [x.when].flat().every((w) => (w[0] === '!' ? !s.flags[w.slice(1)] : !!s.flags[w]));
+/** The trail: how much somebody has noticed about the one nobody asks about. Counted from finished days only, so that nothing changes in the middle of a day.
+ *  One for every question about him, every answer Silas was pressed for, every trace of his that was looked at, every newspaper that was found and every question to Ada about him, two for every night that wasn't slept through. */
+export const SIGNS = { coat: 'nail', kitchen: 'wall', television: 'lamp', tables: 'under', jaw: 'leaflet', tree: 'trunk' };
+export const OPENS = 18, SILENT = 15;   // from here on there is a fifteenth day; from here on Silas doesn't pick up on the fourteenth
+export function trail(s) {
+  const past = s.log.length; let n = 0;
+  for (const l of s.log) n += (l.at?.said || []).filter((x) => /^(heard|phone)-/.test(x)).length + ((l.at?.bought || []).includes(SIGNS[l.case]) ? 1 : 0);
+  for (let d = 1; d <= past; d++) { if (s.seen?.[`paper-${d}`] !== undefined) n++; if (s.flags[`night${d}`]) n += 2; }
+  return n + (s.guests || []).filter((g) => g.i === null && g.o === 2 && g.day <= past).length;
+}
+/** Texts, questions and papers can depend on what was decided before: when: 'flag', '!flag' or a list where everything has to hold. '@5' holds from a trail of five on, '!@5' below it. */
+export const on = (s, x) => !x.when || [x.when].flat().every((w) => { const no = w[0] === '!', f = no ? w.slice(1) : w; return no !== (f[0] === '@' ? trail(s) >= +f.slice(1) : !!s.flags[f]); });
 export const documents = (s, cs) => cs.documents.filter((d) => on(s, d) && ((!d.paid && !d.at) || s.bought.includes(d.id))).map((d) => ({ ...d, rows: d.rows.filter((r) => on(s, r)) }));
 export const marks = (s, cs) => documents(s, cs).flatMap((d) => d.rows.flatMap((r) => [...r.en.matchAll(/\[\[(\w+)\|/g)].map((m) => m[1])));
 export const forSale = (s, cs) => cs.documents.filter((d) => on(s, d) && d.paid && !s.bought.includes(d.id));
@@ -37,8 +47,8 @@ export const replies = (s, cs) => { const q = s.phase === 'hearing' && cs.questi
 /** Three things add up over the whole game: how often somebody asked about the one nobody asks about (heard), made two people speak to each other (talk) and didn't let Silas slip away on the phone (phone). */
 const ADDS = { heard: ['listens', 5], talk: ['joins', 5], phone: ['pressed', 3] };
 function tell(s, id) { (s.said ||= []).push(id); const kind = id.split('-')[0], x = ADDS[kind]; if (!x) return; s.flags[`n_${kind}`] = (s.flags[`n_${kind}`] || 0) + 1; if (s.flags[`n_${kind}`] >= x[1]) s.flags[x[0]] = true; }
-/** The days on which one can ask Silas once more. */
-export const CALLS = [4, 6, 7, 9, 10, 11, 12];
+/** The days on which one can ask Silas once more, and from what trail on: before that he hasn't been asked anything that he could dodge. */
+export const CALLS = { 4: 3, 6: 5, 7: 6, 9: 0, 10: 8, 11: 9, 12: 0 };
 export const questionsLeft = (s, cs) => cs.maxQuestions - s.asked.length;
 export const linkOf = (cs, a, b) => cs.links.find((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
 /** A part of a verdict, or one option of it, may make sense only after another choice: if(v) looks at the parts above it. needs names what has to be found first; of a list one is enough. */
@@ -58,11 +68,11 @@ export const echo = (s, cs) => { const e = cs.echo && s.log.find((l) => l.case =
 /** What the player adds to the first verdict of all, if anything. Nobody mentions it until the last case (`wrote`). One line, no longer than fits on a wall, always with a full stop. */
 export const WORDS = 90;
 export const words = (x) => { const w = typeof x === 'string' ? [...x.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, WORDS).join('').trim() : ''; return !w || /[.!?…]["“”'’‘)]?$/.test(w) ? w : `${w}.`; };
-/** Ada from upstairs comes on the same five evenings in every game: three times with a trifle, always other ones, and then twice with what she wanted to ask from the beginning. { day, i } or null; i is the trifle, or null. */
+/** Ada from upstairs comes on the same three evenings in every game with a trifle, always other ones. On two more she comes only to somebody who has noticed something, with what she wanted to ask from the beginning. { day, i } or null; i is the trifle, or null. */
 export const NIGHTS = [1, 2];   // the evenings on which something can be done instead of sleeping (js/nights.js)
-export const TRIFLES = 5, ANSWERS = 3, EVENINGS = [2, 5, 9, 12, 14];
+export const TRIFLES = 5, ANSWERS = 3, EVENINGS = [2, 5, 9, 12, 14], ASKS = { 12: 11, 14: OPENS };
 export function visitor(s, cases) {
-  const day = cases[s.n]?.day, k = EVENINGS.indexOf(day); if (s.phase !== 'after' || k < 0 || s.guests.some((g) => g.day === day)) return null;
+  const day = cases[s.n]?.day, k = EVENINGS.indexOf(day); if (s.phase !== 'after' || k < 0 || s.guests.some((g) => g.day === day) || trail(s) < (ASKS[day] || 0)) return null;
   const order = Array.from({ length: TRIFLES }, (_, i) => i).sort((a, b) => roll(s.seed, `trifle${a}`) - roll(s.seed, `trifle${b}`)); return { day, i: k < 3 ? order[k] : null };
 }
 
@@ -81,7 +91,7 @@ export const stray = (n) => ({ 2: 0, 4: 1, 6: 2, 8: 3, 10: 4, 12: 5, 14: 6 })[n]
 export function actions(s, cases) {
   const cs = cases[s.n], out = [];
   if (comeback(s, cases)) return [{ t: 'back', how: 'change' }, { t: 'back', how: 'keep' }];
-  if (s.phase === 'arrival') { out.push({ t: 'accept' }, { t: 'decline' }); if (CALLS.includes(cs.day) && !(s.said || []).length) out.push({ t: 'phone' }); }
+  if (s.phase === 'arrival') { out.push({ t: 'accept' }, { t: 'decline' }); if (trail(s) >= (CALLS[cs.day] ?? Infinity) && !(s.said || []).length) out.push({ t: 'phone' }); }
   if (s.phase === 'file' || s.phase === 'hearing') {
     out.push({ t: 'go', to: s.phase === 'file' ? 'hearing' : 'file' }, { t: 'close' }, { t: 'decline' });
     for (const d of forSale(s, cs)) if (s.money >= d.paid) out.push({ t: 'buy', d: d.id });
@@ -133,10 +143,17 @@ export function act(state, a, cases) {
     case 'night': s.flags[`night${cs.day}`] = true; break;   // changes no verdict and no ending, only what one can ask later
     case 'next': { const g = s.guests.find((x) => x.day === cs.day); if (g && g.i === null) s.flags[`ada${g.day}${'abc'[g.o]}`] = true;   // what Ada was told on her last two evenings comes back in the last case
       s.n++; Object.assign(s, fresh()); s.world = { theo: s.flags.theoOut ? 'dark' : 'lit', cafe: 'lit' };
-      if (!cases[s.n]) s.phase = 'end'; else if (!cases[s.n + 1]) { const h = habit(s); for (const f of Object.keys(s.flags)) if (f.startsWith('habit')) delete s.flags[f]; s.flags[`habit_${h ? h.p : 'none'}`] = true; s.flags.wrote = !!s.log[0].verdict?.words; } break; }
+      if (s.n === cases.length - 2) s.flags.silent = trail(s) >= SILENT;
+      if (!more(s, cases)) s.phase = 'end'; else if (s.n === cases.length - 1) summon(s); break; }
   }
   return s;
 }
+/** Whether another day begins after s.n days. The last one is there only for those who have found enough; s.last: played again the way it was (onwards). */
+const more = (s, cases) => s.n < cases.length - 1 || (s.n === cases.length - 1 && (s.last ?? trail(s) >= OPENS));
+/** What Ada brings along to the last hearing from the verdicts so far. */
+function summon(s) { const h = habit(s); for (const f of Object.keys(s.flags)) if (f.startsWith('habit')) delete s.flags[f]; s.flags[`habit_${h ? h.p : 'none'}`] = true; s.flags.wrote = !!s.log[0].verdict?.words; }
+/** A game that ended a day early, and the missing traces were found later on a visit to one of the days: its last day, or null. */
+export function belated(state, cases) { if (state?.phase !== 'end' || state.n !== cases.length - 1 || trail(state) < OPENS) return null; const s = { ...copy(state), ...fresh() }; summon(s); return s; }
 const principle = (cs, v) => cs.reasons.find((r) => r.id === v.reason).p;
 
 /** How well a reason carries the verdict. Not a score of justice: only of how hard the ruling is to knock down. */
@@ -215,7 +232,7 @@ export function rewind(s, i) {
 /** Plays the rest of the story the way it was played before (log), so that only what follows from the changed verdict is different. */
 export function onwards(state, log, cases) {
   const next = (x) => { const d = cases[x.n].day; return act(NIGHTS.includes(d) && log[x.n + 1]?.at.flags[`night${d}`] ? act(x, { t: 'night' }, cases) : x, { t: 'next' }, cases); };   // the same evenings as before
-  let s = next(state);
+  let s = next({ ...state, last: log.length === cases.length });
   while (s.phase !== 'end') {
     const l = log[s.n], cs = cases[s.n];
     if (comeback(s, cases)) { if (l.at.back) s = act(s, { t: 'back', how: l.at.back }, cases); else s.back = { at: s.n }; }
@@ -232,13 +249,13 @@ export function onwards(state, log, cases) {
     }
     s = next(s);
   }
-  return s;
+  delete s.last; return s;
 }
 const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), list = (x, ok) => Array.isArray(x) && x.every(ok), num = Number.isFinite;
 const trusty = (x) => obj(x) && WHO.every((w) => num(x[w]));
 /** Whether a stored game can be played on. A save may be old, cut short or edited by hand: anything that the screens would trip over is refused here. */
 export function valid(s, cases) {
-  if (!obj(s) || s.v !== SAVE_VERSION || !Number.isInteger(s.seed) || !PHASES.includes(s.phase) || !Number.isInteger(s.n) || s.n < 0 || (s.phase === 'end' ? s.n !== cases.length : !cases[s.n])) return false;
+  if (!obj(s) || s.v !== SAVE_VERSION || !Number.isInteger(s.seed) || !PHASES.includes(s.phase) || !Number.isInteger(s.n) || s.n < 0 || (s.phase === 'end' ? ![cases.length - 1, cases.length].includes(s.n) : !cases[s.n])) return false;
   const cs = cases[s.n], ids = (l) => (x) => l.some((y) => y.id === x), told = (c, x) => list(x || [], (id) => id === `phone-${c.day}` || c.questions.some((q) => q.more?.some((r) => r.id === id))), verdict = (c, v, x) => obj(v) && list(x?.found, ids(c.links)) && told(c, x.said) && whole(c, v, keys(x), (p) => p.options) && (v.words === undefined || words(v.words) === v.words);
   const letters = (c, l) => list(l, (e) => typeof e === 'string') && l.length > 0 && l.filter((e) => c.events[e]).length > 0, vars = (x) => obj(x) && Object.values(x).every((y) => num(y) || typeof y === 'string');
   const desk = (c, x) => list(x.found, ids(c.links)) && list(x.asked, ids(c.questions)) && list(x.bought, ids(c.documents)) && told(c, x.said) && (x.offer === null || !!c.offer?.options[x.offer]), city = (x) => num(x.money) && trusty(x.trust) && obj(x.flags) && obj(x.world);

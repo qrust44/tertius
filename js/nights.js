@@ -3,9 +3,9 @@
 import M from './places.js';
 const t = (en, cs) => ({ en, cs });
 const f = (film, secs, o = {}) => ({ film, secs, night: true, ...o }), W = { rain: .8 };
-/** steps: film (shots like in story.js), game, keep (a thing that stays: pic in img/nights/things.png or paper). must: the first time nobody is asked. */
+/** steps: film (shots like in story.js), game, keep (a thing that stays: pic in img/nights/things.png or paper). Nobody has to: there is always an invitation first. */
 export const NIGHTS = {
-  1: { name: t('Fuses', 'Pojistky'), face: 'n1_down', must: true, call: t('The light has gone out in the whole house. Ada is calling from the stairs.', 'V celém domě zhaslo. Ada volá ze schodů.'), go: t('Take the candle', 'Vzít svíčku'), morning: t('Light in the whole house. A jar of plums stands outside your door.', 'V celém domě se svítí. Za dveřmi stojí sklenice švestek.'),
+  1: { name: t('Fuses', 'Pojistky'), face: 'n1_down', call: t('The light has gone out in the whole house. Ada is calling from the stairs.', 'V celém domě zhaslo. Ada volá ze schodů.'), go: t('Take the candle', 'Vzít svíčku'), morning: t('Light in the whole house. A jar of plums stands outside your door.', 'V celém domě se svítí. Za dveřmi stojí sklenice švestek.'),
     steps: [
       { film: [f('n1_dark', 8, { ...W, sfx: 'lampout', late: 3 }), f('n1_ada', 9, { sfx: 'creak' }), f('n1_down', 8, { sfx: 'creak', late: 3.6 })] },
       { game: 'cellar' }, { game: 'board' }, { film: [f('n1_hand', 7.5, { sfx: 'creak', late: 1.4 }), f('n1_turn', 6.5, { sfx: 'steps', late: .3 })] }, { game: 'last' },

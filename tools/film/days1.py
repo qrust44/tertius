@@ -1,5 +1,6 @@
 """Days 1 to 7."""
 from sets import *
+import life
 from shots import shot
 P_ = Person
 def third(**k): return P_('third', 'long', .24, .06, **k)
@@ -15,20 +16,20 @@ def lamplighter():
     s = third_street(lit=(0, 2), right=True, you=True); L = s['lamps'][1]; lad = ladder(3.5); lad.location = (1.7, -.35, 0); lad.rotation_euler = (-.20, 0, 0); p = third(); cam = dolly((3.4, -4.6, 1.1), (4.2, -6.6, 1.5), (1.6, .5, 3.1), (1.0, 1.5, 2.6), 9, 40, 30)
     def up(t):
         k = flick(t, 3.2, True); L.power(k); r = .10 * math.sin(t * 5) if t < 3 else 0
-        p.pose(1.7, -.10, 0, z=1.72, hip=.93, lean=.04, lh=(-.2, .34, 1.2), rh=(.12 + r * .4, .52, 1.75 + r * .3 if t < 3.8 else 1.4), lf=(-.1, .10, .16), rf=(.1, .12, .42), nod=.45 if t < 4 else .1); cam(t)
+        p.climb(lad, 6, rh=('w', 1.80 + r * .5, .36, 3.72 + r * .4) if t < 4.2 else ('w', 1.90, .10, 3.2), lean=.16 if t < 4.2 else .02, nod=-.10, look=.0 if t < 5 else .5); cam(t)
     return up
 @shot(10, 12)
 def lampsrow():
-    L = avenue(0, glow=.3); p = third(); l = ladder(2.8, c=.5); p.hold(l, 'r', (.0, -1.2, .36), (pi / 2 - .12, 0, 0)); cam = dolly((-7, -3.2, 1.5), (-5.6, -3.4, 1.8), (14, -3.2, 2.2), (14, -3.6, 2.4), 10, 34)
+    L = avenue(0, glow=.3); p = third(); l = ladder(2.8, c=.5); p.shoulder(l, 'r', L=2.8, back=.60); cam = dolly((-7, -3.2, 1.5), (-5.6, -3.4, 1.8), (14, -3.2, 2.2), (14, -3.6, 2.4), 10, 34)
     def up(t):
         for i, x in enumerate(L): x.power(flick(t, .5 + (i // 2) * .95 + (i % 2) * .3, True))
-        p.walk(-3.6 + t * 1.15, -2.6, pi / 2, t * 1.9, rh=(.30, .10, 1.42)); cam(t)
+        p.walk(-3.6 + t * 1.15, -2.6, pi / 2, t * 1.9); cam(t)
     return up
-@shot(8, 6)
+@shot(8)
 def crash():
     lot(); a = car(-7, 1.0, 0, .5); b = car(7, .9, pi, .07); m, w = P_('theo', 'jacket', .10, mood='angry'), P_('iris', 'coat', .42, mood='angry', wide=.86); m.hide(); w.hide(); bits = [box(0, 0, 0, .10, .06, .03, .8) for _ in range(9)]; r = random.Random(1); v = [(r.uniform(-1.6, 1.6), r.uniform(-2.0, .4), r.uniform(1, 2.4)) for _ in bits]; look((-.3, -7.2, 1.6), (0, 1.5, 1.05), 28)
     def up(t):
-        u = span(t, 0, 1.5) ** 1.3; j = .10 * math.exp(-(t - 1.5) * 5) if t > 1.5 else 0; a.location.x = -7 + u * 4.75 - j; b.location.x = 7 - u * 4.75 + j; q = max(0, t - 1.5)
+        m.hide(t <= 2.6); w.hide(t <= 2.6); u = span(t, 0, 1.5) ** 1.3; j = .10 * math.exp(-(t - 1.5) * 5) if t > 1.5 else 0; a.location.x = -7 + u * 4.75 - j; b.location.x = 7 - u * 4.75 + j; q = max(0, t - 1.5)
         for o, d in zip(bits, v): o.hide_render = q <= 0; k = min(q, d[2] / 4.9 * 1.6); o.location = (d[0] * k, .3 + d[1] * k, max(.02, .6 + d[2] * k - 4.9 * k * k))
         if t > 2.6:
             for z, s, x in ((m, -1, -1.2), (w, 1, 1.2)):
@@ -37,9 +38,9 @@ def crash():
                 else: z.pose(x, -.75, -s * pi / 2 - s * .25, lean=.16 if on else -.04, rh=(.2, .52, 1.42 + g) if on else (.3, .1, .85), lh=(-.28, .42, 1.15 - g) if on else None)
             pass
     return up
-@shot(8, 6)
+@shot(8)
 def standoff():
-    lot(); car(-3.0, 2.6, .12, .5, False); car(3.0, 2.6, pi - .1, .07, False); A = car(-14, -.3, 0, .30, True, van=True, stripe=RED, sign=tower_sign); B = car(14, -.3, pi, .30, True, van=True, stripe=BROWN, sign=brolly_sign); m, w = P_('theo', 'jacket', .10, mood='angry'), P_('iris', 'coat', .42, mood='angry', wide=.86); G = [P_('guard', 'coat', .05, pin=RED), P_('guard', 'coat', .05, pin=RED), P_('man', 'coat', .08, pin=BROWN), P_('man', 'coat', .08, pin=BROWN)]; look((0, -8.4, 1.7), (0, 1, 1.15), 27)
+    lot(); car(-3.0, 2.6, .12, .5, False); car(3.0, 2.6, pi - .1, .07, False); A = car(-14, -.3, 0, .30, True, van=True, stripe=RED, sign=tower_sign); B = car(14, -.3, pi, .30, True, van=True, stripe=BROWN, sign=brolly_sign); m, w = P_('theo', 'jacket', .10, mood='angry'), P_('iris', 'coat', .42, mood='angry', wide=.86); G = [P_("guard", "coat", .05, pin=(*RED, 1)), P_("guard", "coat", .05, pin=(*RED, 1)), P_('man', 'coat', .08, pin=BROWN), P_('man', 'coat', .08, pin=BROWN)]; look((0, -8.4, 1.7), (0, 1, 1.15), 27)
     def up(t):
         u = ease(t / 2.4); A.location.x = -14 + 7.7 * u; B.location.x = 14 - 7.7 * ease((t - .5) / 2.4); m.pose(.75, -1.1, -pi / 2, lean=.08, rh=(.2, .5, 1.3 + .05 * math.sin(t * 5))); w.pose(-.75, -1.1, pi / 2, lean=.05, lh=(-.2, .45, 1.25 - .05 * math.sin(t * 5)))
         for i, g in enumerate(G):
@@ -47,14 +48,14 @@ def standoff():
             if 0 < h < 1: g.walk(mix(x0, x1, h), -1.3 - .35 * (i % 2), -s * pi / 2, t * 1.9)
             else: g.pose(x1 if h else x0, -1.3 - .35 * (i % 2), -s * pi / 2, lh=(-.08, .24, 1.10), rh=(.08, .24, 1.12))
     return up
-@shot(9, 6, gain=1.35)
+@shot(9, gain=1.35)
 def judge():
     s = office(); desk_chair(0, 2.6, pi); si = P_('silas', 'jacket', .12); m, w = P_('theo', 'jacket', .10, mood='away'), P_('iris', 'coat', .42, mood='nervous', wide=.86); lamp(0, .2, 2.7, 26, .3); cam = dolly((.2, -2.9, 1.65), (.1, -2.1, 1.6), (.0, 1.8, 1.15), (0, 2, 1.12), 9, 26)
     def up(t):
         k = ease(span(t, 2.6, 3.4)) - ease(span(t, 6.4, 7.2)); si.sit(0, 2.42, pi, .48, lh=(-.24, .55, .86), rh=(.26 - .06 * k, .50 + .06 * k, .86 + .62 * k), nod=-.05); f = span(t, 0, 2.4); h = ease(span(t, 5.4, 6.6)); g = .1 * math.sin(t * 7) * (1 - f)
         m.pose(-1.0, .25, .45 - .5 * (1 - f), nod=.45 * h, lean=.05 * h, rh=(.22, .46, 1.32 + g) if f < 1 else None); w.pose(1.0, .25, -.45 + .5 * (1 - f), nod=.45 * h, lean=.05 * h, lh=(-.22, .46, 1.3 - g) if f < 1 else None); cam(t)
     return up
-@shot(10, 6)
+@shot(10)
 def leaving():
     s = third_street(lit=(0, 1, 2), cafe=False); p = P_('silas', 'long', .07); p.hold(suitcase(), 'l'); q = third(); br = group([rod((0, 0, -1.0), (0, 0, .45), .014, .5), box(0, 0, -1.12, .34, .07, .16, .55)]); q.hold(br, 'm', (0, .02, 0), (.42, 0, 0)); cam = dolly((-1.6, -6.4, 1.5), (-2.8, -6.6, 1.6), (-.4, 2, 1.8), (-1.4, 2, 1.7), 10, 30)
     def up(t):
@@ -70,20 +71,21 @@ def ringing():
 
 # ---- day 2
 def cafe(night=False, tvset=True, lampon=True, counter=True, back=4.6, rack=None, broken=False, wall_tv=True):
-    paint(room(7, back, 2.9, .30, .12, holes=[(-2.6, .9, .55, 2.35), (1.5, 2.45, 0, 2.1)]), tiles()); cafe_things(back, counter, night); frame(-2.6, .9, .55, 2.35, back, bars=(0, 0), pane=not broken); door(1.975, back, m=mat(.08, .3))
+    paint(room(7, back, 2.9, .30, .12, holes=[(-2.6, .9, .55, 2.35), (1.5, 2.45, 0, 2.1)]), tiles()); cafe_things(back, counter, night, not broken); frame(-2.6, .9, .55, 2.35, back, bars=(0, 0), pane=not broken); door(1.975, back, m=mat(.08, .3))
     for x, y in ((-1.7, 3.1), (.35, 3.5)): round_table(x, y); chair(x - .5, y, -pi / 2); chair(x + .5, y + .05, pi / 2)
     if counter: box(2.95, 1.7, 0, .75, 2.6, 1.05, WOOD(.12)); box(2.9, 1.7, 1.05, .9, 2.7, .05, mat(.45, .3)); [rod((2.8, .9 + i * .16, 1.10), (2.8, .9 + i * .16, 1.2), .04, .8, .045, 12) for i in range(5)]; shelf(3.32, 1.7, 2.4, 2.4, .2, 4, books=False, rz=-pi / 2)
     ground(-20, 20, kerb=back + 1.6); facade(-14, -4.1, back + 10, 3, 5, lit=.2); facade(-4, 6, back + 10, 3, 6, lit=.2); facade(6.1, 16, back + 10, 3, 12, lit=.2); s = {'street': Lamp(-1.9, back + 2.2, watts=900 if night else 420)}
     if wall_tv: box(-3.40, 1.9, 1.70, .20, .8, .05, .08); s['tv'] = tv(-3.12, 1.9, 1.75, rz=pi / 2 + .30, on=not night) if tvset else None
+    if not night and wall_tv and life.S['seed']: passers(back + 2.3, seed=life.S['seed'])
     if lampon: s['l'] = [bulb(x, y, 2.15, 60, .75) for x, y in ((-1.7, 3.0), (.35, 3.3), (1.8, 1.2))]
     return s
 def rack(x, y): return group([rod((0, 0, 0), (0, 0, 1.85), .025, .08), *[rod((0, 0, 1.7), (.22 * math.cos(a), .22 * math.sin(a), 1.8), .013, .08) for a in np.linspace(0, 6.28, 7)[:6]], *[rod((0, 0, .1), (.3 * math.cos(a), .3 * math.sin(a), .02), .02, .08) for a in (0, 2.1, 4.2)]], x, y)
 def hung_coat(x, y, z=1.72, c=.34):
     m = mat(c, .9, noise=.15, scale=5); return group([rod((0, 0, -.02), (0, 0, -.42), .10, m, .19), rod((0, 0, -.40), (0, 0, -1.18), .19, m, .25), *[rod((q * .13, 0, -.12), (q * .24, -.02, -.72), .055, m, .05) for q in (-1, 1)], rod((0, -.13, -.30), (0, -.15, -.30), .016, mat(RED, emit=.6)), rod((0, -.20, -.42), (0, -.22, -.42), .014, .1), rod((0, -.215, -.56), (0, -.235, -.56), .014, .1)], x, y, z)
 def coat_goes(who, other):
-    s = cafe(); rack(1.05, 3.9); a = P_(who, 'long', .34, mood='smile'); b = P_(other, 'shirt', .30, mood='away'); look((-.4, -1.5, 1.5), (.3, 3.2, 1.2), 26)
+    s = cafe(); rack(1.05, 3.9); a = P_(who, 'long', .34, mood='smile'); b = P_(other, 'shirt', .30, mood='away'); b.hold(mug(), 'r', (0, .05, .01)); look((-.4, -1.5, 1.5), (.3, 3.2, 1.2), 26)
     def up(t):
-        u = span(t, .6, 5.6); a.walk(mix(.8, 2.0, u), mix(3.0, 4.3, u), mix(.9, .3, u), t * 1.7) if u else a.pose(.8, 3.0, 2.4, rh=(.05, .25, 1.15), lh=(-.05, .25, 1.05), nod=.25); b.sit(-1.2, 3.1, -pi / 2 - .5, .46, lh=(-.10, .22, 1.02), rh=(.12, .20, 1.0), look=1.0 + .35 * u, nod=.1)
+        u = span(t, .6, 5.6); a.walk(mix(.8, 2.0, u), mix(3.0, 4.3, u), mix(.9, .3, u), t * 1.7) if u else a.pose(.8, 3.0, 2.4, rh=(.05, .25, 1.15), lh=(-.05, .25, 1.05), nod=.25); b.sit(-1.2, 3.1, -pi / 2 - .5, .46, lh=(-.14, .40, .84), rh=drink(sip(t, -.4, 5.2), (.16, .40, .86)), look=1.0 + .35 * u - .9 * ease(span(t, 5.0, 5.6)), nod=.1 + .2 * ease(span(t, 5, 5.6)))
     return up
 @shot(7)
 def coat_dario(): return coat_goes('dario', 'milo')
@@ -123,7 +125,7 @@ def bump():
 # ---- day 3
 @shot(7)
 def cafe_shut():
-    s = third_street(lit=(0, 1), cafe=False); w = P_('iris', 'coat', .35, mood='away', wide=.86); w.hold(suitcase(.8), 'r'); [box(-5.6 + d, 3.0, 1.0 + d * .16, 2.6, .05, .18, .5, ry=-.16) for d in (0,)]; box(-5.6, 3.0, 1.7, 2.6, .05, .18, .5, ry=.13); look((-5.0, -4.8, 1.5), (-5.0, 3, 1.6), 28); return lambda t: w.pose(-4.4, 2.0, .25, look=-.2, nod=.0) if t < 3.5 else w.walk(-4.4 + (t - 3.5) * .75, 1.8, pi / 2, t * 1.6)
+    s = third_street(lit=(0, 1), cafe=False); w = P_('iris', 'coat', .35, mood='away', wide=.86); w.hold(suitcase(.8), 'r'); [box(-5.6 + d, 3.0, 1.42 + d * .16, 6.3, .05, .18, .5, ry=-.15) for d in (0,)]; box(-5.6, 2.94, 1.42, 6.3, .05, .18, .5, ry=.15); look((-5.0, -4.8, 1.5), (-5.0, 3, 1.6), 28); return lambda t: w.pose(-4.4, 2.0, .25, look=-.2, nod=.0) if t < 3.5 else w.walk(-4.4 + (t - 3.5) * .75, 1.8, pi / 2, t * 1.6)
 @shot(7)
 def bay_empty():
     lot(); bump_ = box(.4, .3, .02, 1.7, .10, .14, mat(.6, .3, metal=1), rz=.5); [box(random.Random(i).uniform(-1.2, 1.4), random.Random(i + 50).uniform(-.8, .9), .01, .09, .05, .02, .85, rz=i) for i in range(16)]; b = car(-5, 2.0, pi, .5); cam = dolly((.9, -4.2, 1.0), (.7, -3.0, .6), (.2, 1.5, .4), (.3, .8, .25), 7, 32); return lambda t: (setattr(b.location, 'x', -5 - t * 1.6), cam(t))
@@ -132,7 +134,7 @@ def mending():
     """He mends the lamp in front of the cafe. Inside they drink coffee and nobody looks up."""
     s = third_street(lit=(1,)); L = s['lamps'][0]; lad = ladder(3.5); lad.location = (-6.4, -.35, 0); lad.rotation_euler = (-.2, 0, 0); p = third(); a, b = P_('man', 'jacket', .1), P_('woman', 'dress', .4, wide=.86); look((-3.6, -5.6, 1.5), (-5.6, 1.8, 2.2), 28)
     def up(t):
-        k = flick(t, 5.6, True); L.power(k); r = .08 * math.sin(t * 6) * (t < 5.4); p.pose(-6.4, -.1, 0, z=1.72, lh=(-.2 + r, .46, 1.72), rh=(.16, .5, 1.74 - r) if t < 6.4 else (.2, .34, 1.2), lf=(-.1, .1, .16), rf=(.1, .12, .42), nod=.45); g = .06 * math.sin(t * 2.4); a.sit(-6.1, 4.5, pi / 2, .46, rh=(.12, .34, 1.02 + g)); b.sit(-5.1, 4.55, -pi / 2, .46, rh=(.14, .36, .98 - g))
+        k = flick(t, 5.6, True); L.power(k); r = .08 * math.sin(t * 6) * (t < 5.4); p.climb(lad, 6, left=None if t < 6.4 else 1.25, lh=('w', -6.54 + r, .38, 3.62) if t < 6.4 else None, rh=('w', -6.26, .38, 3.78 - r) if t < 6.4 else ('w', -6.18, .05, 3.0), lean=.16 if t < 6.4 else .04, nod=-.05); g = .06 * math.sin(t * 2.4); a.sit(-6.1, 4.5, pi / 2, .46, rh=(.12, .34, 1.02 + g)); b.sit(-5.1, 4.55, -pi / 2, .46, rh=(.14, .36, .98 - g))
     return up
 @shot(9)
 def dripping():
@@ -170,16 +172,16 @@ def workshop_empty():
 @shot(7)
 def workshop_plane():
     workshop(); q = P_('rufus', 'apron', .3, mood='calm', wide=1.1); pl = box(0, 0, 0, .34, .09, .10, WOOD(.35)); curls = [ball(-.6 + i * .16, 2.3 - (i % 3) * .1, .88 + .02 * (i % 2), .03, .8, (1.4, .6, 1)) for i in range(9)]; look((1.0, -.9, 1.55), (-.1, 2.8, 1.15), 28)
-    def up(t): u = .5 - .5 * math.cos(t * 2.6); pl.location = (-.75 + 1.1 * u, 2.45, .88); q.pose(-1.05 + .3 * u, 3.0, pi - .9, lean=.30 + .12 * u, lh=(-.30 + 0 * u, .45 + .25 * u, 1.03), rh=(-.02, .55 + .3 * u, 1.03))
+    def up(t): u = .5 - .5 * math.cos(t * 2.6); pl.location = (-.75 + .8 * u, 2.45, .88); q.pose(-.82 + .58 * u, 2.98, pi - .35, lean=.26 + .08 * u, nod=.30, lg=('w', pl.location.x + .13, 2.45, .99), rg=('w', pl.location.x - .13, 2.45, 1.00))
     return up
 @shot(8)
 def pencils():
     """Before dawn a sleeve and a hand put a sharpened pencil next to the others."""
-    s = office(); s['lamp'].data.energy = 22; m = [RED if i == 4 else c for i, c in enumerate((.6, .15, .7, .3, .5, .2))]; ps = [group([rod((0, 0, 0), (0, .20, 0), .006, c, n=6), rod((0, .2, 0), (0, .225, 0), .006, .8, .001, 6)], -.42 + i * .034, 1.30, .82) for i, c in enumerate(m)]; p = third(); look((-.12, .72, 1.18), (-.24, 1.42, .82), 38)
+    s = office(); s['lamp'].data.energy = 60; lamp(-.9, .9, 1.7, 9, .25); m = [RED if i == 4 else c for i, c in enumerate((.9, .7, .95, .75, .5, .85))]; ps = [group([rod((0, 0, 0), (0, .20, 0), .0075, c, n=6), rod((0, .2, 0), (0, .225, 0), .006, .8, .001, 6)], -.42 + i * .034, 1.30, .82) for i, c in enumerate(m)]; p = third(); look((-.02, .66, 1.24), (-.20, 1.50, .86), 34)
     def up(t):
         for i, g in enumerate(ps):
             at = .9 + i * 1.15; u = ease(span(t, at - .7, at)); g.location.z = .82 + .16 * (1 - u); g.location.x = -.42 + i * .034 + .28 * (1 - u); g.location.y = 1.30 + .12 * (1 - u); g.hide_render = t < at - .7; [setattr(c, 'hide_render', t < at - .7) for c in g.children]
-        i = min(5, max(0, int((t - .2) / 1.15))); u = ease(span(t, .2 + i * 1.15, .9 + i * 1.15)); gx = -.42 + i * .034 + .28 * (1 - u); gy = 1.30 + .12 * (1 - u) + .20; back = ease(span(t, 7, 8)); p.pose(-.02 + .1 * back, 2.16, pi, hip=.93, lean=.42, rh=(-(gx + .01) + .0, 2.16 - gy + .03 - .3 * back, .92 + .1 * (1 - u)), lh=(-.34, .42, .88), nod=.4)
+        i = min(5, max(0, int((t - .2) / 1.15))); u = ease(span(t, .2 + i * 1.15, .9 + i * 1.15)); gx = -.42 + i * .034 + .28 * (1 - u); gy = 1.30 + .12 * (1 - u) + .06; back = ease(span(t, 7, 8)); p.pose(-.10 + .1 * back, 2.02, pi, hip=.93, lean=.46, rg=('w', gx + .01 + .1 * back, gy - .02 + .3 * back, .865 + .16 * (1 - u) + .05 * back), lh=(-.34, .34, .88), nod=.4, grip=(-.25, 0, -1))
     return up
 @shot(10)
 def disc():
@@ -194,7 +196,7 @@ def theft():
     for i in range(26): a = r.uniform(.06, .22); o = quad([(-a, 0, 0), (a, 0, a * .3), (a * .1, 0, a * 1.6)], mat(.85, .1)); sh.append((o, r.uniform(-1.9, .4), r.uniform(.8, 2.1), r.uniform(-.5, .5), r.uniform(-2.2, -.6), r.uniform(-9, 9)))
     pole = [quad([(-2.6, 4.6, 2.35), (-1.9, 4.6, 2.35), (-2.5, 4.6, 1.7)], mat(.8, .1)), quad([(.9, 4.6, .55), (.2, 4.6, .55), (.8, 4.6, 1.2)], mat(.8, .1)), quad([(-2.6, 4.6, .55), (-2.0, 4.6, .55), (-2.55, 4.6, .95)], mat(.8, .1))]; stone = ball(0, 0, 0, .055, .05); bpy.context.view_layer.update(); home = T.matrix_world.copy()
     def up(t):
-        b = t > 1.4; g0.hide_render = b; [setattr(o, 'hide_render', not b) for o in pole]; q = max(0, t - 1.4); stone.location = (-.9, 9 - t * 3.14, 1.4 + .3 * math.sin(t * 2)) if not b else (-1.0 - .1 * min(q, .8), 4.6 - 1.8 * min(q, .9), max(.08, 1.4 - 4.9 * q * q))
+        b = t > 1.4; g0.hide_render = True; [setattr(o, 'hide_render', not b) for o in pole]; q = max(0, t - 1.4); stone.location = (-.9, 9 - t * 3.14, 1.4 + .3 * math.sin(t * 2)) if not b else (-1.0 - .1 * min(q, .8), 4.6 - 1.8 * min(q, .9), max(.08, 1.4 - 4.9 * q * q))
         for o, x, z, vx, vy, w in sh: k = min(q, math.sqrt(z / 4.9)); o.hide_render = not b; o.location = (x + vx * k, 4.55 + vy * k, max(.02, z - 4.9 * k * k)); o.rotation_euler = (w * k if z - 4.9 * k * k > .02 else pi / 2, 0, w)
         p.hide(t < 2.4)
         if t < 3.8: u = ease(span(t, 2.4, 3.8)); p.pose(mix(-.5, -.7, u), mix(5.4, 4.0, u), pi, z=.55 * math.sin(pi * span(u, .1, .95)), hip=.80, lean=.45, lh=(-.4, .35, 1.0), rh=(.4, .35, 1.0), rf=(.12, .35 * math.sin(pi * u) + .02, .07 + .25 * math.sin(pi * u)))
@@ -209,7 +211,7 @@ def theft():
 @shot(7)
 def morning_after():
     """Iris in the doorway: glass, a fallen chair, an empty bracket and a cable."""
-    s = cafe(tvset=False, broken=True, lampon=False); lamp(-1, 7.4, 4, 900, .5); lamp(1, -1.4, 2.5, 110, .6); [quad([(-2.6, 4.6, 2.35), (-1.9, 4.6, 2.35), (-2.5, 4.6, 1.7)], mat(.8, .1)), quad([(.9, 4.6, .55), (.2, 4.6, .55), (.8, 4.6, 1.2)], mat(.8, .1))]; chair(-.6, 1.9, .7, fallen=True); r = random.Random(4); [quad([(x := r.uniform(-1.9, .7), y := r.uniform(1.8, 4.2), .01), (x + r.uniform(.05, .2), y + .03, .012), (x + .05, y + r.uniform(.06, .2), .01)], mat(.9, .05)) for _ in range(34)]; tube([(-3.36, 1.9, 1.72), (-3.3, 1.9, 1.2), (-3.2, 1.95, .7), (-3.25, 2.0, .5)], .014, .02); box(-3.42, 1.9, 1.78, .02, .78, .6, .42); w = P_('iris', 'coat', .42, mood='nervous', wide=.86); look((2.4, -1.3, 1.5), (-1.2, 3.0, 1.35), 25)
+    s = cafe(tvset=False, broken=True, lampon=False); lamp(-1, 7.4, 4, 900, .5); lamp(1, -1.4, 2.5, 110, .6); [quad([(-2.6, 4.6, 2.35), (-1.9, 4.6, 2.35), (-2.5, 4.6, 1.7)], mat(.8, .1)), quad([(.9, 4.6, .55), (.2, 4.6, .55), (.8, 4.6, 1.2)], mat(.8, .1))]; chair(-.6, 1.9, .7, fallen=True); r = random.Random(4); [quad([(x := r.uniform(-1.9, .7), y := r.uniform(1.8, 4.2), .01), (x + r.uniform(.05, .2), y + .03, .012), (x + .05, y + r.uniform(.06, .2), .01)], mat(.9, .05)) for _ in range(34)]; tube([(-3.36, 1.9, 1.72), (-3.3, 1.9, 1.2), (-3.2, 1.95, .7), (-3.25, 2.0, .5)], .014, .02); [tube([(-3.38, y, 1.42), (-3.05, y, 1.70), (-3.38, y, 1.70)], .022, mat(.35, .4, emit=.02)) for y in (1.62, 2.18)]; [rod((-3.39, y, z), (-3.36, y, z), .02, .03) for y in (1.66, 2.14) for z in (1.95, 2.3)]; w = P_('iris', 'coat', .42, mood='nervous', wide=.86); look((2.4, -1.3, 1.5), (-1.2, 3.0, 1.35), 25)
     def up(t): u = ease(span(t, 2.4, 3.4)); w.pose(-.9, 2.6, -pi / 2 - .5, look=-.2, nod=-.12 * u, lh=mix((-.27, .06, .85), (-.16, .10, 1.62), u), rh=mix((.27, .06, .85), (.16, .10, 1.62), u))
     return up
 
@@ -217,7 +219,7 @@ def morning_after():
 @shot(7)
 def empty_chair():
     """Two sit, the third chair is empty, the coffee in front of it steams and stops."""
-    s = cafe(tvset=False); round_table(-.6, 1.5, .45); chair(-.6, 2.2, pi); a, b = P_('iris', 'apron', .3, wide=.86), P_('man', 'jacket', .10); chair(-1.4, 1.5, -pi / 2); chair(.2, 1.5, pi / 2); [rod((x, y, .75), (x, y, .83), .04, .9, .045, 14) for x, y in ((-.6, 1.72), (-.86, 1.45), (-.34, 1.42))]; cam = dolly((-.6, -1.5, 1.5), (-.6, -.7, 1.35), (-.6, 2, .95), (-.6, 2.1, .95), 7, 30); return lambda t: (a.sit(-1.4, 1.5, pi / 2, .46, look=-.3 * ease(span(t, 2, 3)), nod=.12), b.sit(.2, 1.5, -pi / 2, .46, look=.3 * ease(span(t, 3, 4)), nod=.12), cam(t))
+    s = cafe(tvset=False); round_table(-.6, 1.5, .45); chair(-.6, 2.2, pi); a, b = P_('iris', 'apron', .3, wide=.86), P_('man', 'jacket', .10); chair(-1.4, 1.5, -pi / 2); chair(.2, 1.5, pi / 2); [rod((x, y, .75), (x, y, .83), .04, .9, .045, 14) for x, y in ((-.6, 1.72),)]; cam = dolly((-.6, -1.5, 1.5), (-.6, -.7, 1.35), (-.6, 2, .95), (-.6, 2.1, .95), 7, 30); ma, mb = mug(), mug(.7); a.hold(ma, 'r', (0, .05, .01)); b.hold(mb, 'r', (0, .05, .01)); steam(-.6, 1.72, .85, .26, 1.2); door_ = lambda t: ease(span(t, 2.0, 2.5)) - ease(span(t, 3.4, 3.9)); return lambda t: (a.sit(-1.4, 1.5, pi / 2, .46, look=-.75 * door_(t), nod=.10, lean=.10 + .06 * ease(span(t, 4.6, 5.4)), rh=drink(sip(t, -.6, 5.0)), lh=mix((-.16, .44, .82), (-.10, .46, .84 + .02 * abs(math.sin(t * 9))), ease(span(t, 3.6, 4.0)))), b.sit(.2, 1.5, -pi / 2, .46, nod=.10 + .10 * ease(span(t, 5.6, 6.2)), lean=.06 - .10 * ease(span(t, 3.6, 4.4)), rh=drink(sip(t, 1.4)), lh=(-.15, .42, .82)), cam(t))
 @shot(9)
 def calling():
     """Night, rain, a telephone box. He dials and says nothing."""
@@ -256,7 +258,7 @@ def studio_dark():
 def web_works():
     """The page works: a cake on the screen, the same cake on the counter."""
     s = cafe(tvset=False); box(1.55, 1.7, 0, 1.6, .7, .78, WOOD(.18)); box(1.2, 1.85, .78, .5, .45, .44, mat(.55, .5), bevel=.02); box(1.2, 1.61, .84, .40, .01, .31, mat(.8, emit=1.6)); rod((1.2, 1.60, .92), (1.2, 1.59, .92), .0, .1); [box(1.2, 1.598, .90 + i * .06, .22 - i * .05, .005, .055, mat(.12, emit=.02)) for i in range(3)]; ball(1.2, 1.595, 1.10, .018, mat(RED, emit=1))
-    [rod((1.95, 1.6, .79 + i * .07), (1.95, 1.6, .855 + i * .07), .17 - i * .035, .9 if i % 2 else .7, n=28) for i in range(3)]; ball(1.95, 1.6, 1.03, .03, mat(RED, .2)); lamp(1.2, 1.0, 1.1, 8, .2); lamp(1.9, .6, 2.0, 22, .2); p, q = P_('iris', 'apron', .3, mood='smile', wide=.86), P_('milo', 'shirt', .28, mood='smile'); look((1.0, -1.1, 1.45), (1.5, 2.2, 1.15), 32); return lambda t: (p.pose(1.95, 2.55, pi + .2, nod=.35, lh=(-.10, .42, 1.0 + .02 * math.sin(t * 3)), rh=(.12, .42, 1.0), lean=.1), q.pose(1.05, 2.65, pi - .1, nod=.30, rh=(.12, .35, 1.0), lean=.12))
+    [rod((1.95, 1.6, .79 + i * .07), (1.95, 1.6, .855 + i * .07), .17 - i * .035, .9 if i % 2 else .7, n=28) for i in range(3)]; ball(1.95, 1.6, 1.03, .03, mat(RED, .2)); lamp(1.2, 1.0, 1.1, 8, .2); lamp(1.9, .6, 2.0, 22, .2); p, q = P_('iris', 'apron', .3, mood='smile', wide=.86), P_('milo', 'shirt', .28, mood='smile'); look((1.0, -1.1, 1.45), (1.5, 2.2, 1.15), 32); return lambda t: (p.pose(mix(1.95, 1.78, ease(span(t, .6, 1.6))), 2.55, pi + .2 + .25 * ease(span(t, .6, 1.4)), nod=.34 - .3 * ease(span(t, 4.4, 5.0)), rh=mix((.20, .34, 1.02), (.36, .50, 1.18), ease(span(t, 1.0, 1.6)) - ease(span(t, 2.8, 3.4))), lh=mix((-.14, .36, 1.0), (-.05, .16, 1.42), ease(span(t, 4.5, 5.1))), lean=.14, tilt=.10 * ease(span(t, 4.4, 5))), q.pose(1.05, 2.65, pi - .1, nod=.30 - .22 * ease(span(t, 3.4, 4)), look=-.55 * ease(span(t, 3.4, 4.0)), rh=(.12, .35, 1.0 + .015 * abs(math.sin(t * 13)) * (t < 2.6)), lh=(-.12, .35, 1.0 + .015 * abs(math.sin(t * 11)) * (t < 2.6)), lean=.12 - .10 * ease(span(t, 3.4, 4.2))))
 @shot(8)
 def lampout6():
     def ex(L):
@@ -267,9 +269,9 @@ def lampout6():
 @shot(10)
 def rent():
     """The landlord at door 3. A hand gives him coins, he counts them and shows a paper: out by Thursday."""
-    s = corridor(70, open3=-1.15); lamp(-1.6, 3.6, 2.0, 34, .2); q = P_('landlord', 'jacket', .10, mood='angry', wide=1.18); p = third(); pap = group([box(0, 0, 0, .26, .004, .36, .85), *[box(0, -.004, .26 - i * .05, .18, .002, .014, .1) for i in range(4)], box(.05, -.004, .03, .08, .002, .05, mat(RED))]); coins = [rod((-.02 + .02 * i, .01 * (i % 2), .01 * i), (-.02 + .02 * i, .01 * (i % 2), .01 * i + .006), .022, mat(.8, .2, metal=1), n=12) for i in range(5)]; cg = group(coins); p.hold(cg, 'r', (0, .04, .03)); q.hold(pap, 'l', (0, .05, -.06), (0, 0, .5)); lamp(1.4, .4, 2.3, 30, .3); look((1.45, 1.0, 1.42), (-1.5, 1.72, 1.24), 33)
+    s = corridor(70, open3=-1.15); lamp(-1.6, 3.6, 2.0, 34, .2); q = P_('landlord', 'jacket', .10, mood='angry', wide=1.18); p = third(); pap = group([box(0, 0, 0, .26, .004, .36, .85), *[box(0, -.004, .26 - i * .05, .18, .002, .014, .1) for i in range(4)], box(.05, -.004, .03, .08, .002, .05, mat(RED))]); coins = [rod((-.02 + .02 * i, .01 * (i % 2), .01 * i), (-.02 + .02 * i, .01 * (i % 2), .01 * i + .006), .022, mat(.8, .2, metal=1), n=12) for i in range(5)]; cg = group(coins); p.hold(cg, 'r', (0, .04, .03)); q.hold(pap, 'r', (0, .05, -.06), (0, 0, .5)); lamp(1.4, .4, 2.3, 30, .3); look((1.45, 1.0, 1.42), (-1.5, 1.72, 1.24), 33)
     def up(t):
-        u = ease(span(t, 1.0, 2.2)) - ease(span(t, 4.4, 5.2)); sh = ease(span(t, 5.2, 6.2)); p.pose(-1.5, 2.12, pi, rh=mix((.24, .08, .86), (.05, .46, 1.15), u), nod=.35 + .25 * sh, look=0); n = .25 * math.sin(t * 4) * (3 < t < 4.6); q.pose(-1.5, .95, 0, lean=-.05, rh=mix((.26, .2, .95), (.10, .42, 1.10), 1 if t < 5 else 0), lh=mix((-.27, .1, .90), (-.10, .48, 1.42), sh), look=0, nod=.25 * (2.4 < t < 5) - n * .2)
+        u = ease(span(t, 1.0, 2.2)) - ease(span(t, 4.4, 5.2)); sh = ease(span(t, 5.2, 6.2)); p.pose(-1.5, 2.12, pi, rh=mix((.24, .08, .86), (.05, .46, 1.15), u), nod=.35 + .25 * sh, look=0); n = .25 * math.sin(t * 4) * (3 < t < 4.6); [setattr(o, 'hide_render', t < 5.2) for o in (pap, *pap.children_recursive)]; q.pose(-1.5, .95, 0, lean=-.05, rh=(.10, .42, 1.10) if t < 4.5 else mix((.27, .06, .95), (.12, .48, 1.40), sh), look=0, nod=.25 * (2.4 < t < 5) - n * .2)
     return up
 def ballroom(n=50, light=1):
     room(13, 11, 4.6, .32, .20, holes=[(-5, -3.6, 1.2, 3.6), (-2.6, -1.2, 1.2, 3.6), (1.2, 2.6, 1.2, 3.6), (3.6, 5, 1.2, 3.6)]); hall_things(); [frame(a, a + 1.4, 1.2, 3.6, 11, bars=(1, 2)) for a in (-5, -2.6, 1.2, 3.6)]; m = mat(.5, .35); k = 0
@@ -304,21 +306,21 @@ def greetings():
     market(); p = third(); c1 = crate(1.); p.hold(c1, 'm', (0, .20, -.02)); c2 = crate(1.); p.hold(c2, 'm', (0, .20, .32)); A = [P_('abel', 'jacket', .14, mood='smile'), P_('woman', 'coat', .3, mood='smile', wide=.86), P_('man', 'coat', .08, mood='smile'), P_('nora', 'coat', .10, mood='smile', wide=.86)]; X = [(-3.3, 1.7, pi / 2), (-2.1, 1.75, -pi / 2), (1.5, 1.6, pi / 2), (2.7, 1.7, -pi / 2)]; look((-.3, -5.0, 1.5), (-.2, 2.2, 1.35), 27)
     def up(t):
         p.walk(-6 + t * 1.15, .55, pi / 2, t * 1.9, lh=(-.25, .34, 1.05), rh=(.25, .34, 1.05), lean=-.05)
-        for i, (a, (x, y, w)) in enumerate(zip(A, X)): s = t - (.6 + (i // 2) * 3.6 + (i % 2) * .8); h = ease(s / .5) - ease((s - 2.0) / .5); a.pose(x, y, w, rh=mix((.27, .06, .85), (.30, .18, 1.72 + .05 * math.sin(t * 11)), h), nod=.1 * h)
+        for i, (a, (x, y, w)) in enumerate(zip(A, X)): s = t - (.6 + (i // 2) * 3.6 + (i % 2) * .8); h = ease(s / .5) - ease((s - 2.0) / .5); a.pose(x, y, w, rh=mix((.27, .06, .85), (.44 + .05 * math.sin(t * 11), .16, 1.66), h), re=mix((.45, -.8, -.4), (.9, -.35, -.9), h), nod=.1 * h)
     return up
 @shot(9)
 def stepover():
     """People climb your stairs and step over him. He takes off his cap to each of them."""
     s = stairs(50, light=26); p = third(); y, z = s['step'](2); W_ = [P_('man', 'coat', .08), P_('woman', 'coat', .32, wide=.86)]; look((.10, -3.7, 1.5), (0, 1.6, 1.40), 30)
     def up(t):
-        p.sit(-.42, y + .10, pi - .1, .02, z=z, lf=(-.11, .52, -.32), rf=(.11, .52, -.32), lh=(-.05, .42, .30), rh=(.06, .42, .30), lean=.42, nod=.35 - .25 * ((1.5 < t < 3) or (5 < t < 6.4)), look=-.4 * ((1.5 < t < 3.4) or (5 < t < 6.6)), kl=(-.1, .5, 1), kr=(.1, .5, 1))
+        g = ease(span(t, 1.3, 1.8)) - ease(span(t, 3.0, 3.6)) + ease(span(t, 4.8, 5.3)) - ease(span(t, 6.3, 6.9)); p.sit(-.42, y + .10, pi - .1, .02, z=z, lf=(-.11, .52, -.32), rf=(.11, .52, -.32), lh=(-.05, .42, .30), rh=(.06, .42, .30), lean=.42, nod=.58 - .08 * g, look=-.45 * g, kl=(-.1, .5, 1), kr=(.1, .5, 1))
         for i, w in enumerate(W_):
             st = (t - i * 3.4) * 1.55 - 1.6; k = max(-6, st); w.hide(k < -2 or k > 14); f = k % 1; n = math.floor(k); step = lambda q: (-.27 + q * .27, 0) if q < 0 else ((min(q, 13) + .5) * .27, (min(q, 13) + 1) * .19); (ya, za), (yb, zb) = step(n), step(n + 1); (y0, z0) = step(n - 1); py, pz = mix(ya, yb, f) - .05, mix(za, zb, ease(f)); sw = (mix(y0, yb, f) - py, mix(z0, zb, ease(f)) + .12 * math.sin(pi * f) - pz + .07); stt = (ya - py, za - pz + .07); L_, R_ = (sw, stt) if n % 2 else (stt, sw); w.pose(.30, py, 0, z=pz, lean=.12, lf=(-.09, *L_), rf=(.09, *R_), rh=(.32, .25, 1.0))
     return up
 @shot(8)
 def punch():
     """Through the window of the bar: two shapes, one sentence, one blow."""
-    third_street(lit=(1,), left=True) if False else None; ground(-20, 20); facade(-5.4, 5.4, 3.2, 2, 9, shop=1, lit=.3, c=.10); box(0, 6.6, 0, 10, .1, 3, mat(.75, .9)); box(0, 5, 2.95, 10, 3.6, .05, .3); box(0, 5, .0, 10, 3.6, .1, .1); [lamp(x, 6.0, 2.6, 150, .3) for x in (-3, 0, 3)]; box(0, 2.98, 2.76, 10, .10, .5, mat(.03)); text('BAR', 0, 2.9, 3.02, .5, mat(RED, emit=6)); a, b = P_('rufus', 'jacket', .03, .02, wide=1.15), P_('abel', 'jacket', .03, .02); O = [P_('man', 'jacket', .03, .02), P_('woman', 'coat', .03, .02, wide=.86)]; st = chair(-1.9, 4.6); look((.2, -4.4, 1.6), (0, 4, 1.65), 30); Lamp(-4.6, .6, watts=200)
+    third_street(lit=(1,), left=True) if False else None; ground(-20, 20); facade(-5.4, 5.4, 3.2, 2, 9, shop=1, lit=.3, c=.10); box(0, 6.6, 0, 10, .1, 3, mat(.75, .9)); box(0, 5, 2.95, 10, 3.6, .05, .3); box(0, 5, .0, 10, 3.6, .1, .1); [lamp(x, 6.0, 2.6, 150, .3) for x in (-3, 0, 3)]; box(0, 2.98, 2.76, 10, .10, .5, mat(.03)); text('BAR', 0, 2.9, 3.02, .5, mat(RED, emit=6)); a, b = P_('rufus', 'jacket', .03, .02, wide=1.15), P_('abel', 'jacket', .03, .02); O = [P_('man', 'jacket', .03, .02), P_('woman', 'coat', .03, .02, wide=.86)]; st = chair(-1.9, 4.6); box(0, 5.9, .1, 7.2, .5, 1.05, WOOD(.12)); box(0, 5.88, 1.15, 7.4, .62, .05, mat(.45, .3)); [box(0, 6.42, z, 6.4, .22, .04, WOOD(.2)) for z in (1.72, 2.16)]; r_ = random.Random(4); [put(bottle(r_.uniform(.22, .32), r_.choice((.04, .12, .5))), -3.0 + i * .30 + r_.uniform(-.05, .05), 6.40, 1.76 + .44 * (i % 2)) for i in range(21)]; [put(mug(), x, 5.8, 1.25) for x in (-2.2, .15, 1.9)]; [bulb(x, 5.0, 2.55, 30, .4) for x in (-1.6, 1.8)]; look((.2, -4.4, 1.6), (0, 4, 1.65), 30); Lamp(-4.6, .6, watts=200)
     def up(t):
         h = span(t, 3.2, 3.45); back = ease(span(t, 3.4, 4.3)); w = .1 * math.sin(t * 6) * (t < 3); a.pose(-.62 + .22 * h, 4.4, pi / 2, lean=.10 + .20 * h, rh=mix((.18, .30, 1.25 + w), (-.02, .62, 1.52), h) if t < 3.9 else (.27, .1, .85), lh=(-.2, .25, 1.15), z=.1); b.pose(.45 + .75 * back, 4.4, -pi / 2, z=.1, lean=-.05 - .42 * back + .3 * ease(span(t, 4.6, 6)), hip=.94 - .12 * back, rh=mix((.25, .3, 1.1 - w), (.05, .14, 1.60), ease(span(t, 4.3, 5))), lh=(-.3, .1 - .2 * back, 1.1), nod=-.35 * back + .7 * ease(span(t, 4.6, 6)))
         for i, o in enumerate(O): o.pose(-2.9 + i * 5.6, 4.7, (pi / 2, -pi / 2)[i], z=.1, lean=-.08 * back, lh=mix((-.27, .06, .85), (-.1, .3, 1.5), back))
