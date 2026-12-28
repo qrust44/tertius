@@ -80,7 +80,7 @@ const slips = (body, cls = '') => `<div class="choices slips ${cls}">${body}</di
 const NOTE = '<path d="M4 1h7v8H8V7h1V3H6v7H3V8h1z"/>', HORN = '<path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1zM8 4h1v4H8zM10 2h1v8h-1z"/>', SLASH = '<path class="cut" d="M0 11h1v-1h1V9h1V8h1V7h1V6h1V5h1V4h1V3h1V2h1V1h1V0h1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H5v1H4v1H3v1H2v1H1v1H0z"/>';
 /** Note and loudspeaker for the corner; the words stay for screen readers and as a hint under the mouse. */
 const icons = () => [['music', NOTE, off.music ? 'off' : 'on'], ['sound', HORN, off.sound ? 'off2' : 'on2']].map(([k, d, w]) => btn(`toggle:${k}`, `<svg viewBox="0 0 12 12" aria-hidden="true">${d}${off[k] ? SLASH : ''}</svg>`, 'icon', `aria-pressed="${!off[k]}" aria-label="${t(k)}" title="${t(k)}: ${t(w)}"`)).join('');
-const langs = () => `<span class="langs" role="group" aria-label="${t('lang')}">${btn('lang:en', 'EN', 'small', `lang="en" aria-label="English" title="English" aria-pressed="${lang === 'en'}"`)}${btn('lang:cs', 'CS', 'small', `lang="cs" aria-label="Čeština" title="Čeština" aria-pressed="${lang === 'cs'}"`)}</span>`;
+const langs = () => `<span class="langs" role="group" aria-label="${t('lang')}">${btn('lang:en', 'EN', 'small', `lang="en" aria-label="EN, English" title="English" aria-pressed="${lang === 'en'}"`)}${btn('lang:cs', 'CS', 'small', `lang="cs" aria-label="CS, Čeština" title="Čeština" aria-pressed="${lang === 'cs'}"`)}</span>`;
 const hears = () => btn('toggle:music', `${t('music')}: ${t(off.music ? 'off' : 'on')}`, 'small', `aria-pressed="${!off.music}"`) + btn('toggle:sound', `${t('sound')}: ${t(off.sound ? 'off2' : 'on2')}`, 'small', `aria-pressed="${!off.sound}"`);
 const phone = (k, label) => `<button type="button" data-k="${k}" class="phone"><i aria-hidden="true"></i><span>${label}</span></button>`;
 
@@ -454,7 +454,9 @@ function strings() {
 addEventListener('resize', strings);
 /** A scrollbar or a late font moves the papers, the thread has to follow. */
 const taut = new ResizeObserver(strings);
-const save = () => what || trip || store.set(KEY, JSON.stringify(s));
+// The first save also asks the browser to keep the game's data instead of clearing it when space runs low.
+let kept = false;
+const save = () => { if (!kept) { kept = true; navigator.storage?.persist?.().catch(() => {}); } return what || trip || store.set(KEY, JSON.stringify(s)); };
 /** Every day as it began, kept apart from the game itself, so that somebody can go back to it. A game from before this version has its days put together from its own log. */
 const MORNINGS = 'tertius.days';
 const mornings = () => { try { const x = JSON.parse(store.get(MORNINGS)); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch { return {}; } };
