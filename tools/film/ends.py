@@ -1,9 +1,11 @@
 """The last film and the year after."""
 from sets import *
 from shots import shot
-from days1 import P_, third, lot, cafe, clock, set_clock, market, stall, table
+from days1 import P_, row, third, lot, cafe, clock, set_clock, market, stall, table
 from days2 import ironhold, court, dog, paperpile, drawers
 def evening(**k): return third_street(**{**dict(lit=(0, 1, 2)), **k})
+def kid(p, x, w, t, mine, h):
+    q = ease(span(t, 4.6, 5.6)); k = row(min(t, 4.4), mine, h); k['nod'] += .35 * q; return p.pose(x, .75, w, z=.12, **k)
 @shot(12)
 def candles():
     """The avenue without a lamp. One window after another gets a candle."""
@@ -53,7 +55,7 @@ def lamps_iron():
     return lamps_after([0, 1, 4, 5, 8, 9, 12, 13], ex=ex)
 @shot(8)
 def lamps_own():
-    def ex(L): [(bulb(x, y, 2.4, 40, .2)) for x, y in ((-1.8, 2.7), (5, 2.7), (12, 2.7), (3, -10.1), (17, -10.1))]; return lambda t: None
+    def ex(L): [(bulb(x, y, 2.4, 40, .2)) for x, y in ((-1.8, 2.7), (5, 2.7), (12, 2.7), (3, -10.1), (17, -10.1))]; lamp(6, -14, 12, 1500, 2.5, 'AREA', (12, 0, 0), size=8); p = P_('woman', 'coat', .34, wide=.86); return lambda t: p.walk(1.4 + t * .85, -3.3, pi / 2, t * 1.6)
     return lamps_after(0, ex=ex)
 @shot(8)
 def lamps_none():
@@ -97,7 +99,7 @@ def y_talk():
 @shot(8)
 def y_law():
     """Children play the arbiter: a box for a desk, two who quarrel, one who lifts a finger."""
-    s = evening(); box(-.6, 1.2, .12, .9, .5, .5, .4); c = [P_('milo', 'shirt', .5, size=.66), P_('ada', 'dress', .5, size=.66, wide=.8), P_('nora', 'dress', .2, size=.62, wide=.8)]; candle(-.4, 1.15, .62, .1, 3); look((-.6, -3.6, 1.1), (-.6, 2, 1.0), 30); return lambda t: (c[0].pose(-.6, 1.75, pi, z=.12, rh=(.2, .25, 1.5 + .2 * ease(span(t, 4, 5)))), c[1].pose(-1.6, .75, .9, z=.12, rh=(.15, .45, 1.2 + .1 * math.sin(t * 8) * (t < 4)), nod=.4 * ease(span(t, 5, 6))), c[2].pose(.4, .75, -.9, z=.12, lh=(-.15, .45, 1.2 - .1 * math.sin(t * 8) * (t < 4)), nod=.4 * ease(span(t, 5, 6))))
+    s = evening(); box(-.6, 1.2, .12, .9, .5, .5, .4); c = [P_('milo', 'shirt', .5, size=.66), P_('ada', 'dress', .5, size=.66, wide=.8), P_('nora', 'dress', .2, size=.62, wide=.8)]; candle(-.4, 1.15, .62, .1, 3); look((-.6, -3.6, 1.1), (-.6, 2, 1.0), 30); return lambda t: (c[0].pose(-.6, 1.75, pi, z=.12, rh=mix((.20, .30, 1.02), (.18, .26, 1.62), ease(span(t, 3.2, 3.8)) - ease(span(t, 5.8, 6.5)))), kid(c[1], -1.6, .9, t, [(.3, 1.6), (2.7, 3.4)], 1), kid(c[2], .4, -.9, t, [(1.7, 2.7)], -1))
 @shot(8)
 def y_names():
     """A wall with a list of names. Somebody looks for theirs."""
@@ -108,7 +110,7 @@ def y_gone():
     s = third_street(lit=(1,), cafe=False, glow=.03, shut='shop'); [box(x, 3.0, .7 + i * .5, 2.6, .05, .26, .35, ry=(-1) ** i * .04) for x in (-12.4, -7.0, -4.2) for i in range(4)]; lamp(-6, -6, 5, 260, 1.); d, legs, tail = dog(); look((-5.6, -5.8, 1.5), (-5.8, 2, 1.7), 27); return lambda t: (setattr(d, 'location', (-9.4 + t * .9, 1.2, .12)), setattr(d, 'rotation_euler', (0, 0, -pi / 2)), [setattr(l, 'rotation_euler', (.5 * math.sin(t * 9 + i * 2.3), 0, 0)) for i, l in enumerate(legs)])
 @shot(8)
 def y_quarrel():
-    lot(); car(-3.2, 1.2, 0, .3); car(1.3, 1.0, pi - .1, .1); m, w = P_('landlord', 'jacket', .10, mood='angry', wide=1.1), P_('nora', 'coat', .42, mood='angry', wide=.86); look((-.6, -6.2, 1.6), (-.6, 1.5, 1.2), 28); return lambda t: (m.pose(-1.7, -.6, pi / 2, lean=.15, rh=(.2, .5, 1.4 + .15 * math.sin(t * 7))), w.pose(-.2, -.6, -pi / 2, lean=.12, lh=(-.2, .5, 1.35 - .15 * math.sin(t * 6))))
+    lot(); car(-3.2, 1.2, 0, .3); car(1.3, 1.0, pi - .1, .1); m, w = P_('landlord', 'jacket', .10, mood='angry', wide=1.1), P_('nora', 'coat', .42, mood='angry', wide=.86); look((-.6, -6.2, 1.6), (-.6, 1.5, 1.2), 28); return lambda t: (m.pose(-1.55, -.6, pi / 2, **row(t, [(.9, 2.2), (5.6, 7)], 1, 1.3)), w.pose(-.35, -.6, -pi / 2, **row(t, [(2.4, 3.4), (3.9, 5.6)], -1, 1.2)))
 # who holds the power, a year later
 @shot(8)
 def y_tax():
@@ -147,7 +149,7 @@ def a_empty():
     s = third_street(lit=(1,)); P = [P_('man', 'coat', .1), P_('woman', 'coat', .3, wide=.86)]; look((.8, -6.0, 1.6), (.6, 2, 2.3), 27); return lambda t: [p.walk((-4.4 + t * 1.0, 6 - t * .95)[i], 1.0 + .4 * i, (1, -1)[i] * pi / 2, t * 1.8) for i, p in enumerate(P)]
 @shot(8)
 def a_divided():
-    s = evening(); P = [P_(w, 'coat', c, wide=q) for w, c, q in (('man', .06, 1), ('landlord', .08, 1.1), ('theo', .1, 1), ('woman', .4, .86), ('nora', .35, .86), ('abel', .35, 1))]; look((-.1, -4.4, 1.6), (-.1, 2.5, 1.6), 27); return lambda t: [p.pose((-1.3 - .75 * i) if i < 3 else (1.1 + .75 * (i - 3)), 1.5 - .3 * (i % 3), pi / 2 if i < 3 else -pi / 2, rh=(.2, .45, 1.35 + .1 * math.sin(t * 6 + i)) if i in (0, 4) else None) for i, p in enumerate(P)]
+    s = evening(); P = [P_(w, 'coat', c, wide=q) for w, c, q in (('man', .06, 1), ('landlord', .08, 1.1), ('theo', .1, 1), ('woman', .4, .86), ('nora', .35, .86), ('abel', .35, 1))]; look((-.1, -4.4, 1.6), (-.1, 2.5, 1.6), 27); return lambda t: [p.pose((-1.3 - .75 * i) if i < 3 else (1.1 + .75 * (i - 3)), 1.5 - .3 * (i % 3), pi / 2 if i < 3 else -pi / 2, **(row(t, [[(1, 2.8), (5.6, 6.6)], [(2.9, 3.6)], [(6.4, 7.4)], [(2.2, 3.0)], [(3.8, 5.4)], [(5.2, 6.2)]][i], (1, -1)[i % 2]) if i in (0, 4) or i % 2 else dict(lh=(-.10, .22, 1.08), rh=(.10, .24, 1.12), look=.3 * math.sin(t * .9 + i)))) for i, p in enumerate(P)]
 @shot(9)
 def a_away():
     s = third_street(lit=(1,), you=False, cafe=True); p = P_('theo', 'jacket', .16, mood='nervous'); box(-.1, 2.94, 1.30, .3, .01, .22, .9); look((-1.6, -3.2, 1.5), (-.1, 2.6, 1.6), 30); return lambda t: p.pose(-.1, 2.2, 0, rh=(.18, .5, 1.05 + .03 * math.sin(t * 14) * (1 < t < 2.4 or 3.4 < t < 4.4)), nod=0 if t < 5 else -.5, look=0)

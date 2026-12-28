@@ -13,7 +13,7 @@ export const LINES = {
   // day 1
   lamplighter: [p('Third Street, nine in the evening', 'Třetí ulice, devět večer', 1.4)],
   lampsrow: [l(4, 'woman', 'They’re on. Come inside!', 'Už svítí. Pojď domů!', 1)],
-  crash: [p('The car park by the cinema', 'Parkoviště u kina', .2), l(3, 'him', 'Where did you come from?', 'Odkud jste se tu vzala?', -1), l(5.4, 'driver', 'I was going straight on!', 'Já jela rovně!', 1)],
+  crash: [p('The car park by the cinema', 'Parkoviště u kina', .4), l(7.6, 'him', 'Where did you come from?', 'Odkud jste se tu vzala?', -1), l(10, 'driver', 'I was going straight on!', 'Já jela rovně!', 1)],
   standoff: [l(3, 'guard', 'Ironhold. She pays us.', 'Ironhold. Tahle paní platí nás.', -1), l(5.5, 'brolly', 'Sureguard. And he pays us.', 'Sureguard. A tenhle pán zase nás.', 1)],
   judge: [p('The arbiter’s office', 'Kancelář rozhodce', .3), l(2.7, 'silas', 'Half each. And shake hands.', 'Každý půlku. A podejte si ruce.'), l(5.9, 'him', 'All right.', 'Dobře.', -1)],
   leaving: [p('A year later, October', 'Po roce, v říjnu', .3), l(3, 'third', 'Good night, Silas.', 'Dobrou noc, pane Silasi.', 1)],
@@ -27,12 +27,12 @@ export const LINES = {
   n2_book: [l(1.6, 'otis', 'And when do you want it back?', 'A kdy to chcete vrátit?', 1), l(5, 'iris', 'When this table stops wobbling.', 'Až se tenhle stůl přestane viklat.', -1), l(8.4, 'otis', 'But it doesn’t wobble.', 'Vždyť se neviklá.', 1)],
   n2_cup: [l(1.8, 'iris', 'That one’s yours. It’s paid for.', 'Tahle je pro vás. Je zaplacená.', -1), l(5, 'iris', 'Every evening somebody pays one for whoever comes last.', 'Každý večer tu někdo zaplatí jednu pro toho, kdo přijde poslední.', -1)],
   // day 2
-  coat_dario: [l(1, 'dario', 'I said that it was mine.', 'Říkal jsem, že je můj.', 1), l(4, 'milo', 'It’s cold out there. That’s all.', 'Je tam zima. Nic víc.', -1)],
-  coat_milo: [l(1, 'milo', 'I’ll be going, then. It’s cold.', 'Tak já půjdu. Je zima.', 1), l(4, 'dario', 'Wear it, then.', 'Tak si ho noste.', -1)],
+  coat_dario: [l(1, 'dario', 'I said that it was mine.', 'Říkal jsem, že je můj.', 1), l(5, 'milo', 'It’s cold out there. That’s all.', 'Je tam zima. Nic víc.', -1)],
+  coat_milo: [l(1, 'milo', 'I’ll be going, then. It’s cold.', 'Tak já půjdu. Je zima.', 1), l(5, 'dario', 'Wear it, then.', 'Tak si ho noste.', -1)],
   coat_cafe: [l(1.4, 'iris', 'Then let it hang here.', 'Tak ať tu visí.', 1)],
-  lampout2: [p('Monday, before dawn', 'Pondělí před svítáním'), l(3.6, 'him', 'Wasn’t there a light here?', 'Tady se nesvítilo?', -1)],
+  lampout2: [p('Monday, before dawn', 'Pondělí před svítáním')],
   sitting: [p('Your stairs', 'Tvoje schody'), l(3.6, 'third', ...MORNING)],
-  bump: [p('The car park by the cinema, eight o’clock', 'Parkoviště u kina, osm ráno'), l(3.9, 'iris', 'That’s my car!', 'To je moje auto!', -1), l(5.9, 'theo', 'I didn’t see it there.', 'Já ho neviděl.', 1)],
+  bump: [p('The car park by the cinema, eight o’clock', 'Parkoviště u kina, osm ráno'), l(9.1, 'iris', 'That’s my car!', 'To je moje auto!', -1), l(10.5, 'theo', 'I didn’t see it there.', 'Já ho neviděl.', 1)],
   // day 3
   cafe_shut: [l(2, 'iris', 'No car, no flour.', 'Bez auta není mouka.', 1)],
   mending: [l(1.6, 'woman', 'It’s flickering again.', 'Už to zase bliká.', 1), l(4.8, 'him', 'Somebody will see to it.', 'Někdo to spraví.', 1)],
@@ -52,9 +52,8 @@ export const LINES = {
   milo_night: [l(1.6, 'milo', 'It works here. Why not there?', 'Tady to jde. Proč to nejde tam?')],
   // day 6
   studio_dark: [l(1.8, 'milo', 'It was only a page with cakes.', 'Byla to jen stránka s dorty.')],
-  web_works: [l(1, 'iris', 'That’s my cake.', 'To je můj dort.', 1), l(3.6, 'milo', 'And somebody has just ordered it.', 'A někdo si ho právě objednal.', -1)],
-  lampout6: [l(2.4, 'her', 'There goes another one.', 'Zase jedna zhasla.', 1)],
-  rent: [p('Friday, flat 3', 'Pátek, byt 3', .2), l(2, 'landlord', 'And the rest?', 'A zbytek?', -1), l(4.2, 'third', 'On Thursday.', 'Ve čtvrtek.', 1), l(6.6, 'landlord', 'On Thursday you’re out.', 'Ve čtvrtek jste venku.', -1)],
+  web_works: [l(2.2, 'iris', 'That’s my cake!', 'To je můj dort!', 1), l(7.6, 'woman', 'It looks just like the picture.', 'Je přesně jako na obrázku.', -1)],
+  rent: [p('Friday, the second floor', 'Pátek, druhé patro', .2), l(2.6, 'landlord', 'And the rest?', 'A zbytek?', -1), l(4.2, 'third', 'On Thursday.', 'Ve čtvrtek.', 1), l(6.3, 'landlord', 'Read this.', 'Přečtěte si to.', -1)],
   tables_half: [p('Grandhotel, the ballroom', 'Hotel, taneční sál', .3), l(2, 'nora', 'Eighteen, nineteen, twenty.', 'Osmnáct, devatenáct, dvacet.'), l(5.2, 'nora', 'I ordered fifty.', 'Objednala jsem padesát.')],
   // day 7
   tables_full: [l(1.2, 'nora', 'Thirty-one. And I have the date of the rest in writing.', 'Jednatřicet. A na zbytek mám datum písemně.', -1)],
@@ -71,7 +70,6 @@ export const LINES = {
   // day 9
   court_libra: [l(1.4, 'woman', 'Libra says so. That’s that.', 'Říká to Libra. Hotovo.', -1)],
   court_candor: [l(1.4, 'woman', 'Candor says it wasn’t him. And so do I.', 'Candor říká, že to nebyl on. A já taky.', 1)],
-  lampout9: [l(2.4, 'woman', 'Take a torch with you.', 'Vezmi si baterku.', 1)],
   stairs_empty: [p('Monday, seven in the morning', 'Pondělí, sedm ráno')],
   leash: [p('By the river, behind the sawmill', 'U řeky, za pilou', .1), l(1.2, 'abel', 'Come on, Friday.', 'Pojď, Pátku.', -1)],
   // day 10

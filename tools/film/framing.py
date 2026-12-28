@@ -4,10 +4,10 @@ import math
 from kit import bpy, Vector
 import people, life
 CLOSE = dict(
-    lamplighter=(1.2, .02, .03), lampsrow=(1.5, -.05, -.04), crash=(1.4, 0, -.035), standoff=(1.25, 0, -.03), judge=(1.25, 0, 0), leaving=(1.15, .02, -.03, -.08), coat_dario=(1.5, -.02, -.02), coat_milo=(1.5, -.02, -.02), coat_cafe=(1.35, .06, 0), lampout2=(1.2, 0, -.02),
-    sitting=(1.2, 0, -.02), cafe_shut=(1.5, .10, -.05, .20), mending=(1.15, -.03, .05), dripping=(1.15, .02, 0), crooked=(1.35, -.02, -.03, .06), workshop_empty=(1.25, .02, -.02), workshop_plane=(1.4, -.03, 0), disc=(1.6, .24, -.07, -.26), theft=(1.35, -.12, 0, .10), morning_after=(1.5, -.08, -.02),
-    calling=(1.35, 0, -.02), milo_night=(1.5, -.08, -.02), studio_dark=(1.25, .02, 0, .14), web_works=(1.25, 0, -.02), lampout6=(1.2, 0, -.02), rent=(1.1, 0, 0), tables_half=(1.25, -.14, -.02, .10), tables_full=(1.25, -.03, -.03), tables_street=(1.5, .17, -.07),
-    greetings=(1.15, .02, -.03), stepover=(1.5, -.02, -.04), punch=(1.9, 0, -.05), abel_alone=(1.5, -.10, -.04), abel_greeted=(1.6, -.14, -.04), clockback=(1.1, .04, 0), twice=(1.4, .02, -.05), court_libra=(1.35, -.16, -.03), court_candor=(1.35, .16, -.03), lampout9=(1.2, 0, -.02),
+    lamplighter=(1.2, .02, .03), lampsrow=(1.5, -.05, -.04), crash=(1.15, 0, -.02), standoff=(1.25, 0, -.03), judge=(1.25, 0, 0), leaving=(1.15, .02, -.03, -.08), coat_dario=(1.5, -.02, -.02), coat_milo=(1.5, -.02, -.02), coat_cafe=(1.35, .06, 0), lampout2=(1.2, 0, -.02),
+    sitting=(1.2, 0, -.02), cafe_shut=(1.5, .10, -.05, .20), mending=(1.15, -.03, .05), dripping=(1.15, .02, 0), crooked=(1.35, -.02, -.03, .06), workshop_empty=(1.25, .02, -.02), workshop_plane=(1.4, -.03, 0), theft=(1.1, 0, 0), disc=(1.6, .24, -.07, -.26), morning_after=(1.5, -.08, -.02),
+    calling=(1.35, 0, -.02), milo_night=(1.5, -.08, -.02), studio_dark=(1.25, .02, 0, .14), web_works=(1.1, 0, 0), lampout6=(1.2, 0, -.02), rent=(1.1, 0, 0), tables_half=(1.25, -.14, -.02, .10), tables_full=(1.25, -.03, -.03), tables_street=(1.5, .17, -.07),
+    greetings=(1.15, .02, -.03), stepover=(1.5, -.02, -.04), punch=(2.5, 0, -.045), abel_alone=(1.5, -.10, -.04), abel_greeted=(1.6, -.14, -.04), clockback=(1.1, .04, 0), twice=(1.4, .02, -.05), court_libra=(1.35, -.16, -.03), court_candor=(1.35, .16, -.03), lampout9=(1.2, 0, -.02),
     leash=(1.3, -.02, -.07, .02), otis_came=(1.35, .06, -.07), otis_away=(1.5, -.02, -.07), papers3=(1.1, 0, -.035), nohandle=(1.4, .02, -.03), dario_locked=(1.5, -.02, -.05), dario_free=(1.3, .06, -.05, .16), windy=(1.5, -.08, -.04), branch=(1.25, .04, .02), stump=(1.6, .08, -.07), tree_stands=(1.2, 0, 0),
     vans3=(1.3, .06, -.04), wrongdoor=(1.35, 0, 0), iron_dark=(1.5, .10, -.03), iron_lit=(1.4, -.04, -.05), avenuedark=(1.35, -.22, -.04), dangling=(1.3, 0, 0), nameless=(1.6, -.18, -.04, -.02), candor_shut=(1.45, -.12, -.03, .10), candor_open=(1.6, -.06, -.04, .20), stickers=(1.6, -.16, -.03, .24),
     queue=(1.15, 0, 0), searching=(1.5, -.08, -.05), return_silas=(1.12, .02, .01, .02, .06), ada_desk=(1.25, 0, 0), threechairs=(1.1, .04, 0), lamps_street=(1.5, -.16, -.01), lamps_iron=(1.5, -.10, -.05), lamps_you=(1.6, -.16, -.05), lamps_few=(1.15, 0, 0), lamps_own=(1.15, 0, 0), lamps_none=(1.2, -.08, -.03),
@@ -27,16 +27,17 @@ def light(name, gain):
     """Three suns that only people see. No wall can stand in their way."""
     for m in bpy.data.materials:   # armbands keep their colour whatever the exposure is
         if m.name.startswith('band'): next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Emission Strength'].default_value = min(1, (.68 / gain) ** 2.2)
-    k = GLOW.get(name, 1.) / gain; obs = {o for p in ALL for o in p.root.children_recursive if o.type == 'MESH'}
+    k = GLOW.get(name, 1.) / gain; obs = {o for p in ALL if not hasattr(p, 'extra') for o in p.root.children_recursive if o.type == 'MESH'}
     if not obs or not k: return []
     rec, blo = bpy.data.collections.new('seen'), bpy.data.collections.new('none'); [rec.objects.link(o) for o in obs]; e = bpy.data.objects.new('nobody', bpy.data.meshes.new('nobody')); blo.objects.link(e)
     return [(_sun('edge-l', (rec, blo), 4.2 * k, .1), (-.95, .55, -.75)), (_sun('edge-r', (rec, blo), 2.6 * k, .1), (.95, .6, -.7)), (_sun('front', (rec, blo), .75 * k, .4), (.45, -.8, -.5))]
-def hold(name, act, secs):
+def hold(name, act, secs, cut=0):
     """The camera never moves: every dot of the picture would jump with it. A shot that was built with a long move becomes two still ones with a cut between them, a short move becomes one. Gives a function: second -> where the camera stands."""
     cam = bpy.context.scene.camera; c = CLOSE.get(name, (1, 0, 0))
     def at(u):
         act(u * secs); q = u * u * (3 - 2 * u); z, x, y = c[:3]; x += ((c[3] if len(c) > 3 else x) - x) * q; y += ((c[4] if len(c) > 4 else y) - y) * q
         return cam.location.copy(), cam.rotation_euler.copy(), cam.data.lens, z, x, y
+    if cut: x, y = at(cut / secs * .5), at((1 + cut / secs) / 2); return lambda t: x if t < cut else y   # the shot says itself where it is cut
     a, m, b = at(.22), at(.5), at(.78); f = lambda s: s[1].to_matrix() @ Vector((0, 0, -1)); w = lambda s: 36 / (s[2] * s[3])   # w: how wide the picture is a metre away
     turn = f(a).angle(f(b)) / w(m); shift = abs(a[4] - b[4]) * m[3] + abs(a[5] - b[5]) * m[3]; go = (a[0] - b[0]).length / 4 / w(m); size = max(w(a) / w(b), w(b) / w(a))
     far = turn + shift + go; two = far > .22 or size > 1.3

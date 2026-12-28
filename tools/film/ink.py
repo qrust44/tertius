@@ -25,8 +25,8 @@ def flat(v, who, near=.10, steps=(1, 1)):
             for x in (-1, 0, 1): q = shift(v, y * d, x * d); g = np.exp(-((q - v) / near) ** 2) * (shift(who, y * d, x * d) == who); s += q * g; k += g
         v = s / k
     return v
-def draw(rgb, who, mask, glow=None, gain=1., back=1., fig=1., air=1.):
-    """rgb: 0..1, who: 1..127 people (eight parts each), 128.. things; mask: bits 1 outline, 2 crease, 4 inner side of an outline. Gives the level (0..4) and the ramp (0 grey, 1 red, 2 brown). back: how much the place steps back, fig: how much people are lit up against it."""
+def draw(rgb, who, mask, glow=None, gain=1., back=1., fig=1., air=1., veil=False):
+    """rgb: 0..1, who: 1..127 people (eight parts each), 128.. things; mask: bits 1 outline, 2 crease, 4 inner side of an outline. Gives the level (0..4) and the ramp (0 grey, 1 red, 2 brown). back: how much the place steps back, fig: how much people are lit up against it, veil: faces and hands stay in the dark."""
     # brown is the red that has more green than blue; a red thing that shines has as much of both
     a = np.clip(rgb * gain, 0, 1.5); a = np.where(a > .75, .75 + (a - .75) * .33, a); v = np.clip(a.max(-1), 0, 1); red = ((a[..., 0] - a[..., 1]) > .08) & (a[..., 1] < a[..., 0] * .66); brown = red & (a[..., 1] > a[..., 0] * .36) & (a[..., 1] - a[..., 2] > .12 * a[..., 0]); man = who < 128
     v = np.where(man, flat(v, who), flat(v, who, .13, (1, 1, 2, 4, 6, 3, 1))); v = np.clip(v + .55 * (v - blur(v, 9)) + .35 * (v - blur(v, 2.5)), 0, 1)
@@ -55,6 +55,7 @@ def draw(rgb, who, mask, glow=None, gain=1., back=1., fig=1., air=1.):
     part = man & shift(man, 1, 0) & shift(man, 0, 1) & ((shift(who, 1, 0) != who) | (shift(who, 0, 1) != who)); L[part] = np.maximum(0, L[part].astype(int) - 2)   # hair and face, collar and coat, one person and the next
     around = blur(np.where(man, 0, lv), 3) / np.maximum(.05, blur((~man).astype(float), 3)); rim = inn & man & (around < 1.2); L[rim] = np.maximum(L[rim], np.minimum(3, lv[rim] + 1)); L[rim & (lv < 2)] = 2 if fig > .5 else 1
     dark = inn & ~man & (lv < 1) & ~thin; L[dark] = 1   # black on black: the nearer thing gets a thin grey edge instead
+    if veil: L[man & ((who - 1) % 8 == 4)] = np.minimum(1, L[man & ((who - 1) % 8 == 4)])
     return L.astype('uint8'), np.where(brown, 2, np.where(red, 1, 0)).astype('uint8')
 def head(who, skin):
     """Only the face out of all the skin of one person (the hands are the same part)."""

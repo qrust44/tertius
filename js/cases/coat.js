@@ -18,7 +18,7 @@ export default {
     { id: 'chook', at: [236, 66], spot: t('The next hook', 'Vedlejší háček'), title: t('The empty hook next to it', 'Prázdný háček vedle'), rows: [
       t('Under it there is [[hook|a fresh puddle on the floor]]. Something wet hung here too.', 'Pod ním je [[hook|čerstvá louže]]. Viselo tu ještě něco mokrého.')] },
     { id: 'nail', at: [352, 66], spot: t('A nail by the back door', 'Hřebík u zadních dveří'), title: t('A nail by the back door', 'Hřebík u zadních dveří'), rows: [
-      t('An old grey coat hangs on it, a third one, its cuffs singed. “That one is here every evening,” says Iris. “Whose it is? I’ve never asked.”', 'Visí na něm starý šedý kabát, už třetí. Má ožehlé manžety. „Ten tu visí každý večer,“ říká Iris. „Čí je? Nikdy jsem se neptala.“')] },
+      t('An old grey coat hangs on it, already the third one. “That one has been hanging here as long as I can remember,” says Iris.', 'Visí na něm starý šedý kabát, už třetí. „Ten tu visí, co si pamatuju,“ říká Iris.')] },
     { id: 'milo', by: 'milo', title: t('What Milo wrote', 'Co napsal Milo'), rows: [
       t('“I’ve had it for three years.', '„Mám ho tři roky.'),
       t('[[never|Nobody ever mended anything on it]].', '[[never|Nikdy se na něm nic nespravovalo]].'),

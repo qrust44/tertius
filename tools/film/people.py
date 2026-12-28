@@ -229,7 +229,7 @@ class Person:
         if right: k['rg'] = rail(right, 1)
         return self.pose(bx, y, 0, z=z, lf=foot(0, -.10), rf=foot(up, .10), **{**dict(hip=.92, lean=.10), **k})
     def pose(self, x, y, yaw=0, **k):
-        if NOW[0] is None: return self.draw(x, y, yaw, **k)
+        if NOW[0] is None: k.pop('heavy', 0); return self.draw(x, y, yaw, **k)
         return life.live(self, x, y, yaw, k)
     def draw(self, x, y, yaw=0, z=0, hip=.94, lean=0, side=0, bend=0, look=0, nod=0, tilt=0, lh=None, rh=None, lf=None, rf=None, le=None, re=None, kl=None, kr=None, twist=0, grip=None, lg=None, rg=None, talk=0, breath=0, blink=0, toe=None, glance=0):
         """hip: height of the hips (sitting ~.5), lean: forward lean of the back, look/nod/tilt: head; lh/rh hands, lf/rf feet, all in the own frame."""
@@ -258,8 +258,8 @@ class Person:
         for s, sg, hnd, el in (('L', -1, lh_, le), ('R', 1, rh_, re)):
             gr = lg if s == 'L' else rg; sh_ = next((h for h in self.held.values() if h[1] == 's' + s.lower()), None); hnd = gr or hnd; rest = hnd is None; hnd = r(sg * .235, .05, .83) if rest else r(*hnd); hnd = hnd + r(0, 0, hip - .94) if rest else shift(hnd); c = I(f'clavicle.{s}'); lift = np.clip((hnd[2] - P[c][2]) * .8 + .04, -.13, .45) + breath * .035; R[c] = rot(Y, -sg * lift) @ R[I('spine01')]; done[c] = True
             a, e, w = I(f'upperarm01.{s}'), I(f'lowerarm01.{s}'), I(f'wrist.{s}'); go(I(f'shoulder01.{s}')); go(a); S = P[a]; l1 = np.linalg.norm(J0[e] - J0[a]); l2 = np.linalg.norm(J0[w] - J0[e]); hint = r(*el) if el else r(sg * .45, -.8, -.4); hint = R[I('spine01')] @ hint if rest else hint
-            if sh_:   # a ladder on the shoulder: the upper rail lies next to the neck, the hand has the lower one
-                d = r(0, 1, sh_[3][0]); d /= np.linalg.norm(d); U = S + r(-sg * .030, -.01, .075); n_ = r(sg * .30, 0, -1); n_ -= d * (n_ @ d); n_ /= np.linalg.norm(n_); G = U + d * .40 + n_ * sh_[2]; sh_[4].update(U=U, d=d, n=n_); gr = G; hint = r(sg * .5, -.5, -.8)
+            if sh_:   # a ladder lies flat on the shoulder: one rail next to the neck, the hand holds the outer one from below
+                d = r(0, 1, sh_[3][0]); d /= np.linalg.norm(d); U = S + r(-sg * .055, -.01, .098); n_ = r(sg, 0, -.10); n_ -= d * (n_ @ d); n_ /= np.linalg.norm(n_); G = U + d * .30 + n_ * sh_[2] - r(0, 0, .012); sh_[4].update(U=U, d=d, n=n_); gr = G; hint = r(sg * .55, -.1, -1)
             E, Wp = limb(S, hnd if gr is None else r(*gr), l1, l2, hint)
             if gr is not None:
                 for _ in range(3): fd = r(*gr) - E; fd /= np.linalg.norm(fd) + 1e-9; E, Wp = limb(S, r(*gr) - fd * .085, l1, l2, hint)   # the palm is at the point, not the wrist

@@ -30,11 +30,11 @@ export const TRIFLES = [
       { id: 'same', text: t('That both were the same.', 'Že byly oba stejné.'), reply: t('So neither of them will be pleased and I’ll have peace. That’s how you do it here?', 'Takže nebude mít radost žádná a já budu mít klid. Tak se to tady dělá?'), late: t('Ada said that both cakes were the same. Now she gets two every week.', 'Ada řekla, že byly oba koláče stejné. Teď dostává každý týden dva.') },
       { id: 'taste', text: t('Let them taste each other’s.', 'Ať ochutnají jedna od druhé.'), reply: t('Oh. And what if they both like the awful one?', 'No jo. A co když bude oběma chutnat ten hrozný?'), late: t('The two of them tasted each other’s cake. They agreed that the third one was the best. Nobody baked a third one.', 'Ty dvě ochutnaly jedna od druhé. Shodly se, že nejlepší byl ten třetí. Třetí nikdo nepekl.') }] },
 ];
-/** What she adds at the door to somebody who has begun to notice things, by the day: about the other neighbour whom nobody has seen. */
+/** What she adds at the door to somebody who has begun to notice things, by the day: about the other neighbour whom nobody has seen. Never more than a remark. */
 export const ADDS = {
-  2: { when: '@2', ...t('And that gentleman on your stairs in the mornings, is he one of yours? He always says good morning so nicely.', 'A ten pán, co u vás ráno sedává na schodech, to je váš? Tak hezky zdraví.') },
-  5: { when: '@5', ...t('Did the telephone wake you as well? There was somebody in the booth down there. I can see it from my window.', 'Vás taky vzbudil ten telefon? Dole v budce někdo stál. Vidím na ni z okna.') },
-  9: { when: '@8', ...t('Have you noticed that nobody sits on your stairs any more? I’ve been listening for it since Sunday.', 'Všimli jste si, že už u vás na schodech nikdo nesedí? Poslouchám to od neděle.') },
+  2: { when: '@2', ...t('You keep your stairs so nice and clean.', 'Máte to na schodech hezky čisté.') },
+  5: { when: '@5', ...t('Did the telephone wake you as well? A wrong number, I suppose.', 'Vás taky vzbudil ten telefon? Asi omyl.') },
+  9: { when: '@8', ...t('It’s gone quiet on your stairs.', 'Nějak to u vás na schodech ztichlo.') },
 };
 /** Two evenings when she has no trifle. The answers come back in the last case (flags ada12a to ada14c). */
 export const TALKS = {
@@ -93,5 +93,5 @@ export const BACK = {
 /** What the evening paper writes in short on the day of such a visit. */
 export const RETURNED = { change: t('The arbiter on Third Street has taken back an earlier verdict. New evidence came up.', 'Rozhodce z Třetí ulice vzal zpátky dřívější verdikt. Objevil se nový důkaz.'), keep: t('The arbiter on Third Street refused to change an earlier verdict.', 'Rozhodce z Třetí ulice odmítl změnit dřívější verdikt.') };
 
-/** The other hand in the notebook. It counts, and on the last page it asks. stray() in rules.js says when. */
-export const STRAY = [t('Thirteen up.', 'Nahoru třináct.'), t('Thirteen up. Fourteen down.', 'Nahoru třináct. Dolů čtrnáct.'), t('There’s light upstairs. I’ll wait.', 'Nahoře se svítí. Počkám.'), t('Good morning. I’ve only come to sharpen the pencils.', 'Dobré ráno. Jdu jen ořezat tužky.'), t('Who is the other side?', 'Kdo je druhá strana?'), t('It can’t be done without the other side.', 'Bez druhé strany to nejde.'), t('When is it my turn?', 'Kdy přijdu na řadu?')];
+/** The other hand in the notebook that lies on the desk in the office. Only numbers, no word about whose they are; the one sentence comes on the last day, when everything has been told. stray() in rules.js says when. */
+export const STRAY = [t('13', '13'), t('13 / 14', '13 / 14'), t('2:10', '2:10'), t('When is it my turn?', 'Kdy přijdu na řadu?')];

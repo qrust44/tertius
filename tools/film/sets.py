@@ -10,7 +10,8 @@ def passers(y, x0=-7, x1=8, secs=12, n=2, seed=0):
     r = random.Random(seed); L = []
     for i in range(n):
         who = r.choice(('man', 'woman')); p = Person(who, 'coat', r.uniform(.14, .34), wide=.86 if who == 'woman' else 1.); p.extra = True; s = -1 if i % 2 else 1; L.append((p, s, r.uniform(1.0, 1.35), r.uniform(-1.5, 3.) + 5.5 * i, y + .5 * i))
-        if r.random() < .5: p.hold(umbrella(r.choice((.05, .12))), 'r', (0, 0, .1)); p.brolly = True
+        if r.random() < .4: p.hold(umbrella(.05), 'r', (0, 0, .1)); p.brolly = True
+        dim = mat(.045, 1.); [(setattr(q, 'link', 'OBJECT'), setattr(q, 'material', dim)) for o in p.root.children_recursive for q in getattr(o, 'material_slots', ())]   # only shapes: the story is on this side of the glass
     def go(t):
         for p, s, v, late, yy in L: q = (x0 if s > 0 else x1) + s * v * (t + late); p.hide(not x0 - 1 < q < x1 + 1); p.walk(q, yy, s * pi / 2, t, **({'rh': (.12, .25, 1.35)} if hasattr(p, 'brolly') else {}))
     TICKS.append(go)

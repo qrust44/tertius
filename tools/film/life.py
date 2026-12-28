@@ -7,8 +7,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 S = dict(words=[], amount=1., stiff=1., loop=0, draw=True, last=0., seed=0)
 QUIET = {'third'}   # nobody ever sees his face, so he doesn't look around
 MEN = dict(him=0, brolly=0, guard=0, man=0, her=1, driver=1, woman=1)
-AMOUNT = dict(wreath=0, stepover=.5, nohandle=.6, wrongdoor=.5, theft=.3, n1_hand=.3, pencils=.3, punch=.7, y_tables=1.2, coat_cafe=.8, queue=1.2)
-STIFF = dict(theft=4, workshop_plane=3, clockback=3, pencils=4, rent=2, n1_hand=2, n2_book=2, n2_cup=2, n2_apron=2, l_door=3, wrongdoor=2, y_paid=2, disc=2)
+AMOUNT = dict(wreath=0, stepover=.5, nohandle=.6, wrongdoor=.5, theft=.8, n1_hand=.3, pencils=.3, punch=.7, y_tables=1.2, coat_cafe=.8, queue=1.2)
+STIFF = dict(theft=1.4, workshop_plane=3, clockback=3, pencils=4, n1_hand=2, n2_book=2, n2_cup=2, n2_apron=2, l_door=3, wrongdoor=2, y_paid=2, disc=2)
 def start(name, secs, loop=0):
     """Before a shot: who says what in it and when (js/lines.js)."""
     global LINES
@@ -44,7 +44,18 @@ def spring(s, k, to, w, z, dt):
     for _ in range(n): a[1] += (w * w * (to - a[0]) - 2 * z * w * a[1]) * h; a[0] += a[1] * h
     return a[0]
 def mix(a, b, u): return tuple(p + (q - p) * u for p, q in zip(a, b))
+def glide(p, x, y, yaw, k):
+    """Where the body really is: it needs a moment to get going and to stop, it cuts corners and it turns after its own head. Only for people on their feet who don't stand on something."""
+    s = p.soul; t = S['t']; dt = None if s.t is None or not 0 <= t - s.t <= .3 else t - s.t; q = s.v.get('px'); s.lead = s.push = 0.
+    if 'lf' in k or 'rf' in k or k.get('hip', .94) <= .8 or k.get('z') : [s.v.pop(n, None) for n in ('px', 'py', 'pw')]; return x, y, yaw
+    if q is None or dt is None or math.hypot(q[0] - x, s.v['py'][0] - y) > .7: [s.v.pop(n, None) for n in ('px', 'py', 'pw')]; dt = None
+    old = (s.v['px'][1], s.v['py'][1]) if 'px' in s.v else (0., 0.)
+    if 'pw' in s.v: yaw = s.v['pw'][0] + (yaw - s.v['pw'][0] + pi) % TAU - pi
+    a, b, c = spring(s, 'px', x, 8.5, 1., dt), spring(s, 'py', y, 8.5, 1., dt), spring(s, 'pw', yaw, 8., .95, dt)
+    if dt: ax, ay = (s.v['px'][1] - old[0]) / dt, (s.v['py'][1] - old[1]) / dt; s.push = max(-.09, min(.09, .030 * (ax * math.sin(c) + ay * math.cos(c))))
+    s.lead = max(-.7, min(.7, (yaw - c) * .9)); return a, b, c
 def live(p, x, y, yaw, k):
+    x, y, yaw = glide(p, x, y, yaw, k); heavy = k.pop('heavy', 0)
     for n in ('lh', 'rh', 'lf', 'rf'):
         if n in k:
             if k[n] is None: del k[n]
@@ -66,10 +77,12 @@ def live(p, x, y, yaw, k):
         if u < 1.2: fy, fz, toe = L * (.6 - u), .07, (-.28 * (1 - u / .16) if u < .16 else .55 * ease((u - .85) / .35)); fz += .055 * ease((u - .85) / .35)
         else: w = (u - 1.2) / .8; fy = L * (-.6 + 1.2 * ease(w)); fz = .07 + .055 * (1 - ease(w * 2)) + (.05 + .035 * min(1.5, V)) * math.sin(pi * w); toe = .55 * (1 - ease(w * 1.6)) - .28 * ease((w - .6) / .4)
         base = (sg * (.115 + .01 * s.r_(i)), .03 + .05 * s.r_(2) * sg, .07); feet.append((mix(base, (sg * .075, fy, fz), g), toe * g))
-    c = math.cos(pi * ph); W['side'] = -.022 * math.sin(pi * ph) * g; W['bend'] = .014 * math.sin(pi * ph) * g; W['twist'] = .11 * c * g; W['lean'] = (.02 + .035 * V) * g * ('lean' not in k)
+    c = math.cos(pi * ph); W['side'] = -.022 * math.sin(pi * ph) * g; W['bend'] = .014 * math.sin(pi * ph) * g; W['twist'] = (.10 + .05 * min(1.4, V)) * c * g; W['lean'] = (.02 + .035 * V) * g * ('lean' not in k)
     if stand and not own and 'hip' not in k: k['hip'] = .94 - g * (.030 - .020 * (.5 - .5 * math.cos(TAU * ph))) - .004 * (1 - g)
     swing = .10 + .13 * min(1.6, V); c2 = math.cos(pi * (ph - .10))
     for i, sg in ((0, -1), (1, 1)): f = -sg * -c2 * swing; R[i] = (sg * (.235 + .012 * s.r_(3 + i)), .05 + f * g, .83 + (.055 * max(0, f / max(.05, swing)) + .01) * g)
+    W['lean'] += s.push; W['look'] += s.lead
+    if heavy: W['lean'] -= .13 * heavy; W['side'] *= 1 + .8 * heavy; W['bend'] += .05 * heavy * math.sin(pi * ph) * g; W['twist'] *= .4; k['hip'] = k.get('hip', .94) - .035 * heavy; feet = [((f[0] + (.03 * heavy) * (2 * i - 1), f[1] * (1 - .12 * heavy), f[2]), a) for i, (f, a) in enumerate(feet)]
     # ---- standing and sitting
     q = 1 - g; sh = math.tanh(2.4 * wave(1 / s.T, s.ph[0])) * A; k_ = 1 if stand else .45
     if not own: W['side'] += .034 * sh * q * k_; W['bend'] -= .020 * sh * q * k_

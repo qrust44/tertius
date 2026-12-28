@@ -1,128 +1,78 @@
-// All sound is made here on the spot, there are no recordings: rain, sixteen quiet pieces of music, the noises of an office and of every place, and a voice for everybody.
+// What is heard and when: the air of every place, the rain, the noises of the films, everybody's voice and the music. Everything is made on the spot from js/synth.js, there are no recordings.
 // Browsers allow sound only after the first click or key, so nothing plays before it.
-let ac = null, master, music, speaker, wire, fx, rainGain, rainTone, noise, want = { rain: 0, inside: false }, next = 0;
+import { R, hz, tone, hiss, placed, plug, utter, lasts, NOISES, BEDS, AROUND, SPAN, TAIL } from './synth.js';
+let ac = null, master, music, speaker, sound, air, wire, fx, send, rainGain, rainAir = {}, noise, want = { rain: 0, inside: false }, next = 0;
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 export const off = { music: store.get('tertius.music') === 'off', sound: store.get('tertius.sound') === 'off' };
-const R = (a, b) => a + Math.random() * (b - a), hz = (n) => 440 * 2 ** ((n - 69) / 12);
 
 export function wake() {
   if (ac) { if (ac.state === 'suspended' && !document.hidden) ac.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  ac = new AC(); master = ac.createDynamicsCompressor(); master.connect(ac.destination);
+  ac = new AC(); master = ac.createDynamicsCompressor(); master.threshold.value = -15; master.knee.value = 14; master.ratio.value = 7; master.connect(ac.destination);
   noise = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate); const d = noise.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = .97 * b + .03 * w; d[i] = w * .35 + b * 2.4; }
-  const gain = (v) => { const g = ac.createGain(); g.gain.value = v; g.connect(master); return g; };
-  music = gain(off.music ? 0 : ducked ? .14 : .5); speaker = ac.createBiquadFilter(); speaker.type = 'highpass'; speaker.frequency.value = 130; { const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 3400; speaker.connect(l).connect(music); } fx = gain(off.sound ? 0 : 1); wire = ac.createBiquadFilter(); wire.type = 'bandpass'; wire.frequency.value = 1500; wire.Q.value = .9; wire.connect(fx);
-  const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; rainTone = ac.createBiquadFilter(); rainTone.type = 'lowpass'; rainTone.frequency.value = 900; rainGain = ac.createGain(); rainGain.gain.value = 0; s.connect(rainTone).connect(rainGain).connect(fx); s.start();
-  next = ac.currentTime + .6; setInterval(tick, 200); setInterval(murmur, 250); weather(want.rain, want.inside);
+  const gain = (v, to = master) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
+  music = gain(loud()); speaker = ac.createBiquadFilter(); speaker.type = 'highpass'; speaker.frequency.value = 130; { const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 3400; speaker.connect(l).connect(music); }
+  sound = gain(off.sound ? 0 : 1); air = gain(AIR, sound); rainGain = gain(0, sound); fx = gain(1, sound); send = gain(0, sound); send.disconnect(); fx.connect(send); wire = ac.createBiquadFilter(); wire.type = 'bandpass'; wire.frequency.value = 1500; wire.Q.value = .9; wire.connect(fx);
+  plug(ac, fx, wire, noise); next = ac.currentTime + .6; setInterval(tick, 200); setInterval(murmur, 250); weather(want.rain, want.inside); breathe(.2);
 }
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-export function toggle(k) { off[k] = !off[k]; store.set(`tertius.${k}`, off[k] ? 'off' : 'on'); wake(); if (ac) (k === 'music' ? music : fx).gain.setTargetAtTime(off[k] ? 0 : k === 'music' ? .5 : 1, ac.currentTime, .15); }
+export function toggle(k) { off[k] = !off[k]; store.set(`tertius.${k}`, off[k] ? 'off' : 'on'); wake(); if (ac) (k === 'music' ? music : sound).gain.setTargetAtTime(k === 'music' ? loud() : off.sound ? 0 : 1, ac.currentTime, .15); }
 
-/** While somebody speaks, the music and the rain step back, otherwise nobody would hear the voice. */
-let ducked = false;
-export function duck(on) { if (ducked === !!on) return; ducked = !!on; if (!ac) return; music.gain.setTargetAtTime(off.music ? 0 : on ? .14 : .5, ac.currentTime, on ? .06 : .5); rainGain.gain.setTargetAtTime(want.rain * (want.inside ? .13 : .2) * (on ? .5 : 1), ac.currentTime, on ? .08 : .6); }
+/** While somebody speaks, the music, the rain and the room step back, otherwise nobody would hear the voice. In the films the music is quieter, there the place itself is what one should hear. */
+let ducked = false; const AIR = .62;
+const loud = () => (off.music ? 0 : ducked ? .13 : ['film', 'film2', 'night'].includes(want2) ? .3 : .46), pours = () => want.rain * (want.inside ? .5 : .8) * (ducked ? .55 : 1);
+export function duck(on) { if (ducked === !!on) return; ducked = !!on; if (!ac) return; const slow = on ? .07 : .5; music.gain.setTargetAtTime(loud(), ac.currentTime, slow); rainGain.gain.setTargetAtTime(pours(), ac.currentTime, slow); air.gain.setTargetAtTime(on ? AIR * .6 : AIR, ac.currentTime, slow); }
 
-/** level 0 to 1; inside the office the rain is behind glass. */
-export function weather(level, inside) { want = { rain: level, inside }; if (!ac) return; rainGain.gain.setTargetAtTime(level * (inside ? .13 : .2), ac.currentTime, .9); rainTone.frequency.setTargetAtTime(inside ? 650 : 3200, ac.currentTime, .6); }
-
-/* ---- building blocks ---- */
-function tone(f, o = {}) {
-  const { to = f, at = 0, len = .2, vol = .2, type = 'sine', out = fx, attack = .005, cut = 0 } = o, t = Math.max(ac.currentTime, o.when || 0) + at, a = ac.createOscillator(), g = ac.createGain(); a.type = type; a.frequency.setValueAtTime(f, t); if (to !== f) a.frequency.exponentialRampToValueAtTime(to, t + len);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0008, t + len);
-  let n = a; if (cut) { const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = cut; n = a.connect(l); } n.connect(g).connect(out); a.start(t); a.stop(t + len + .05);
+/* ---- places ---- */
+/** How a room answers: [seconds it rings, how much of it, how dull]. */
+const ROOMS = { room: [.45, .16, 3600], box: [.16, .32, 2600], hall: [2.7, .42, 4200], stairs: [1.6, .4, 3000], cellar: [1.2, .34, 1700], street: [1.1, .15, 2200] }, answers = {};
+function ring(name) {
+  const [secs, , dull] = ROOMS[name], n = Math.ceil(ac.sampleRate * secs), b = ac.createBuffer(2, n, ac.sampleRate), k = Math.exp(-2 * Math.PI * dull / ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y = k * y + (1 - k) * (Math.random() * 2 - 1); d[i] = y * (1 - i / n) ** 2 * 10 ** (-2 * i / n); }
+    if (name === 'street') for (const [at, v] of [[.09, 6], [.21, 4], [.38, 2]]) d[Math.min(n - 1, (at + c * .013) * ac.sampleRate | 0)] += v * .1; }
+  const v = ac.createConvolver(), g = ac.createGain(); v.buffer = b; g.gain.value = 0; send.connect(v).connect(g).connect(sound); return g;
 }
-function hiss(o = {}) {
-  const { at = 0, len = .2, vol = .3, f = 2000, to = f, q = .8, type = 'bandpass', attack = .01, out = fx } = o, t = Math.max(ac.currentTime, o.when || 0) + at, s = ac.createBufferSource(), l = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = noise; s.loop = true; l.type = type; l.Q.value = q; l.frequency.setValueAtTime(f, t); if (to !== f) l.frequency.exponentialRampToValueAtTime(to, t + len);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(l).connect(g).connect(out); s.start(t, R(0, 3)); s.stop(t + len + .05);
+/** The bed of a place, painted once off to the side. The last few are kept. */
+const beds = new Map();
+const bed = (name) => { if (beds.has(name)) { const p = beds.get(name); beds.delete(name); beds.set(name, p); return p; } const p = paint(name).catch(() => null); beds.set(name, p); if (beds.size > 8) beds.delete([...beds.keys()].find((k) => !['rain', 'pane', place].includes(k))); return p; };
+async function paint(name) {
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, rate = 32000, o = new OC(2, (SPAN + TAIL) * rate, rate); { const l = o.createBiquadFilter(); l.type = 'lowshelf'; l.frequency.value = 260; l.gain.value = -9; l.connect(o.destination); plug(o, l, l, noise); } try { BEDS[name][2](); } finally { plug(ac, fx, wire, noise); }
+  // how loud it is counts from about 400 Hz up: the speakers of a notebook don't play the rest, but headphones do, so that has a limit as well
+  const all = await o.startRendering(), n = SPAN * rate, b = ac.createBuffer(2, n, rate); let sum = 0, high = 0;
+  for (let c = 0; c < 2; c++) { const s = all.getChannelData(c), d = b.getChannelData(c); d.set(s.subarray(0, n)); for (let i = n; i < s.length; i++) d[i - n] += s[i]; let low = 0; for (let i = 0; i < n; i++) { low += .0755 * (d[i] - low); sum += d[i] * d[i]; high += (d[i] - low) ** 2; } }
+  const rms = (x) => Math.sqrt(x / (2 * n)) || 1; return { b, k: Math.min(BEDS[name][0] * .75 / rms(high), BEDS[name][0] * 1.7 / rms(sum)) };
 }
+function loop(q, to) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = q.b; s.loop = true; g.gain.value = 0; s.connect(g).connect(to); s.start(ac.currentTime, R(0, SPAN)); return { s, g, k: q.k }; }
 
-/* ---- noises ---- */
-/** Everybody speaks in blips of their own: pitch, waveform, how dull it sounds, how much it jumps up and down, how long a blip is. */
-const VOICE = { iris: [262, 'square', 1500, .16, .055], theo: [168, 'triangle', 1500, .10, .06], magnus: [92, 'sawtooth', 620, .04, .085], silas: [118, 'sawtooth', 820, .09, .08], dario: [146, 'square', 900, .20, .05], rufus: [82, 'square', 520, .07, .09], milo: [205, 'square', 1900, .24, .045], abel: [128, 'triangle', 800, .08, .08], nora: [226, 'triangle', 2200, .06, .055], vera: [196, 'sawtooth', 1100, .03, .06], otis: [98, 'sawtooth', 560, .16, .10], ada: [298, 'triangle', 1700, .13, .07],
-  // people from the cutscenes
-  him: [138, 'triangle', 900, .12, .06], her: [232, 'square', 1500, .10, .055], woman: [246, 'triangle', 1800, .12, .06], driver: [270, 'square', 1500, .16, .055], guard: [104, 'sawtooth', 700, .05, .065], brolly: [122, 'square', 760, .06, .065], landlord: [96, 'sawtooth', 640, .10, .08], child: [392, 'triangle', 2600, .22, .05], third: [156, 'triangle', 560, .05, .10] };
-const NOISES = {
-  voice: (o) => {
-    const { who, n = 1, up = false, wire: far = false } = typeof o === 'string' ? { who: o } : o, [base, type, cut, jump, len] = VOICE[who] || VOICE.theo, out = far ? wire : fx, loud = ({ triangle: .3, square: .14, sawtooth: .2 })[type] * (far ? 1.9 : 1);
-    for (let i = 0; i < n; i++) { const f = base * (1 + R(-jump, jump)) * (up ? 1.12 + i * .07 : 1); tone(f, { to: f * (up ? 1.08 : R(.9, 1.03)), at: i * .062, len, vol: loud, type, cut: cut + 700, out, attack: .003 }); tone(f * 2.52, { at: i * .062, len: len * .5, vol: loud * .22, out, attack: .002 });
-      const m = f * Math.round(1100 / f); tone(m, { to: m * (up ? 1.06 : .94), at: i * .062, len: len * .8, vol: loud * (far ? .1 : .3), type: 'triangle', out, attack: .003 }); }   // the last one is what small speakers in a notebook can play: they don't reach the deep voices
-  },
-  click: () => { hiss({ len: .03, vol: .25, f: 3200 }); tone(420, { to: 180, len: .035, vol: .05 }); },
-  touch: () => hiss({ len: .05, vol: .035, f: 4200, to: 3000 }),
-  slide: () => { hiss({ len: .2, attack: .05, vol: .2, f: 1500, to: 3800, q: .7 }); hiss({ at: .17, len: .04, vol: .18, f: 900 }); },
-  hangup: () => { hiss({ len: .05, vol: .5, f: 900 }); tone(150, { to: 70, len: .09, vol: .35 }); tone(1500, { at: .03, len: .3, vol: .02, type: 'triangle' }); },
-  paper: () => { for (let i = 0; i < 4; i++) hiss({ at: i * .05 + R(0, .03), len: R(.05, .13), vol: R(.12, .28), f: R(2500, 5200), to: R(1800, 4200), q: .6 }); },
-  pencil: () => { for (let i = 0; i < 3; i++) hiss({ at: i * .07, len: .06, vol: .16, f: 3800 + i * 500, q: 2.5 }); },
-  whirl: () => { for (let i = 0; i < 6; i++) hiss({ at: i * .16, len: .15, attack: .06, vol: .05 + i * .035, f: 700 + i * 90, to: 1500 + i * 160, q: 1.4 }); },
-  stamp: () => { tone(120, { to: 38, len: .28, vol: .9 }); hiss({ len: .07, vol: .9, f: 500, q: .5 }); hiss({ at: .3, len: .25, vol: .1, f: 2600, to: 900 }); tone(62, { at: .02, len: .4, vol: .3 }); },
-  knock: () => { for (const at of [0, .34, .62]) { tone(190, { to: 88, at, len: .08, vol: .3 }); hiss({ at, len: .035, vol: .16, f: 620, q: 1.4 }); } },
-  coin: () => { for (const [i, n] of [96, 100, 103].entries()) tone(hz(n), { at: i * .07, len: .22, vol: .07, type: 'triangle' }); },
-  steps: () => { hiss({ len: .22, vol: .1, f: 380, to: 900, q: 6 }); for (let i = 0; i < 4; i++) { tone(92, { to: 50, at: .16 + i * .24, len: .09, vol: .32 }); hiss({ at: .16 + i * .24, len: .04, vol: .16, f: 900 }); } },
-  ring: () => { for (const s of [0, .55]) for (let i = 0; i < 10; i++) tone(i % 2 ? 1180 : 940, { at: s + i * .04, len: .06, vol: .06, type: 'square', cut: 2600 }); },
-  pickup: () => { hiss({ len: .05, vol: .5, f: 1500 }); tone(180, { to: 90, len: .06, vol: .3 }); tone(350, { at: .12, len: .5, vol: .04, attack: .02 }); tone(440, { at: .12, len: .5, vol: .04, attack: .02 }); },
-  train: () => { hiss({ len: 9, attack: 4, vol: .24, f: 160, to: 110, q: .7 }); for (let i = 0; i < 16; i++) { const v = .13 * Math.sin((i + 1) / 17 * Math.PI); for (const j of [0, .13]) hiss({ at: 1 + i * .5 + j, len: .07, vol: v, f: 420 }); } },
-  thunder: () => { hiss({ at: .9, len: 4.5, attack: .35, vol: .9, f: 130, to: 50, type: 'lowpass' }); hiss({ at: 1.5, len: 3, attack: .5, vol: .5, f: 90, type: 'lowpass' }); },
-  // what an old house does at night: nothing loud, nothing sudden
-  creak: () => { for (let i = 0; i < 7; i++) hiss({ at: i * .09 + R(0, .05), len: .05, vol: .14 + i * .02, f: 300 + i * 34, q: 14 }); },
-  sag: () => { tone(98, { to: 82, len: 1.5, attack: .3, vol: .09, type: 'sawtooth', cut: 240 }); tone(49, { len: 1.8, attack: .3, vol: .12 }); },
-  horn: () => { for (const [at, len] of [[0, 2.4], [3.4, 3.6]]) { tone(87, { at, len, attack: .7, vol: .07, type: 'triangle', cut: 260 }); tone(92.5, { at, len, attack: .9, vol: .045, type: 'triangle', cut: 220 }); } },
-  // the radio: a turn of the dial, and somebody reading the news through a small speaker
-  tune: () => { hiss({ len: .5, vol: .14, f: 1200, to: 3400, q: 1.2 }); hiss({ at: .3, len: .35, vol: .1, f: 3000, to: 1700, q: 2 }); tone(620, { to: 1500, at: .1, len: .3, vol: .02 }); },
-  news: () => { for (const [i, n] of [79, 76, 72].entries()) tone(hz(n), { at: i * .22, len: .4, vol: .05, type: 'triangle' }); let at = 1; for (let i = 0; i < 34; i++) { const f = R(132, 178); tone(f, { to: f * R(.85, 1.08), at, len: .1, vol: .06, type: 'sawtooth', cut: R(700, 1500) }); at += R(0, 1) < .16 ? .42 : R(.11, .17); } },
-  // small things in the films and around the table
-  clink: () => { tone(1870, { len: .5, vol: .05 }); tone(2790, { len: .32, vol: .028 }); hiss({ len: .02, vol: .12, f: 5200 }); },
-  drop: () => { tone(900, { to: 1500, len: .06, vol: .07 }); tone(620, { to: 980, at: .05, len: .09, vol: .035 }); },
-  crash: () => { hiss({ len: .5, vol: .7, f: 900, q: .5 }); tone(140, { to: 55, len: .35, vol: .5 }); for (let i = 0; i < 9; i++) tone(R(1400, 4600), { at: .08 + R(0, .5), len: R(.05, .2), vol: .035, type: 'triangle' }); hiss({ at: .75, len: .6, vol: .1, f: 2600, to: 900, q: 3 }); },
-  ticking: () => { for (let i = 0; i < 9; i++) { hiss({ at: i * .9, len: .025, vol: .22, f: i % 2 ? 2100 : 2900, q: 5 }); tone(i % 2 ? 410 : 520, { at: i * .9, len: .04, vol: .035 }); } },
-  low: () => { tone(41, { len: 6, attack: 2, vol: .3 }); tone(43.5, { len: 6, attack: 2.4, vol: .24 }); hiss({ len: 5, attack: 2.4, vol: .09, f: 260, to: 120, q: 3 }); },
-  wind: () => { for (const [at, len, f] of [[0, 3.6, 420], [2.2, 4.4, 560]]) hiss({ at, len, attack: len * .5, vol: .3, f: f * .6, to: f * 1.5, q: 4 }); },
-  gust: () => hiss({ len: 3.4, attack: 1.5, vol: .13, f: R(260, 380), to: R(480, 760), q: 4.5 }),
-  door: () => { NOISES.creak(); hiss({ at: .8, len: .3, vol: .5, f: 300, q: .7 }); tone(105, { to: 48, at: .8, len: .3, vol: .5 }); },
-  up: () => { for (let i = 0; i < 9; i++) tread(i * .78, .16 + i * .03); },
-  thirteen: () => { for (let i = 0; i < 13; i++) tread(.5 + i * .75, .13 + i * .025); },
-  fourteenth: () => { tread(1.6, .6); hiss({ at: 2.7, len: 1.1, attack: .5, vol: .05, f: 900, q: 3 }); },
-  dial: () => { for (const at of [.3, 3.2]) { tone(425, { at, len: 1.1, attack: .03, vol: .06, out: wire }); tone(450, { at, len: 1.1, attack: .03, vol: .04, out: wire }); } },
-  lampout: () => { tone(120, { to: 116, len: .5, vol: .06, type: 'sawtooth', cut: 900 }); for (const at of [0, .16, .31, .52]) hiss({ at, len: .03, vol: .2, f: 4200, q: 3 }); tone(1500, { to: 240, at: .56, len: .4, vol: .035 }); },
-  lampon: () => { for (const at of [0, .2, .34]) hiss({ at, len: .03, vol: .18, f: 4200, q: 3 }); tone(100, { at: .5, len: 3, attack: .2, vol: .05, type: 'sawtooth', cut: 500 }); tone(1870, { at: .5, len: .7, vol: .03 }); },
-  thud: () => { tone(150, { to: 66, len: .12, vol: .3 }); hiss({ len: .06, vol: .18, f: 700 }); },
-  pull: () => { for (let i = 0; i < 6; i++) hiss({ at: i * .035, len: .03, vol: .06 + i * .015, f: 2200 + i * 420, q: 7 }); tone(330, { to: 392, at: .2, len: .35, vol: .05, type: 'triangle' }); },
-  wrong: () => { tone(196, { to: 175, len: .16, vol: .08, type: 'triangle', cut: 700 }); hiss({ len: .05, vol: .06, f: 1500 }); },
-  drawer: () => { hiss({ len: .38, attack: .1, vol: .16, f: 480, to: 900, q: 1.6 }); NOISES.thud(); },
-  chair: () => { hiss({ len: .34, attack: .05, vol: .13, f: 420, to: 560, q: 9 }); },
-  // what can be heard around a place
-  drip: () => { const f = R(760, 1100); tone(f, { to: f * 1.6, len: .06, vol: .045 }); },
-  pipe: () => { tone(R(170, 230), { len: .5, vol: .05, type: 'triangle', cut: 800 }); tone(R(300, 340), { at: .3, len: .35, vol: .025 }); },
-  tick2: () => { hiss({ len: .02, vol: .07, f: 2700, q: 5 }); hiss({ at: 1, len: .02, vol: .055, f: 2100, q: 5 }); },
-  crackle: () => { for (let i = 0; i < 5; i++) hiss({ at: R(0, .7), len: .014, vol: R(.06, .16), f: R(1300, 4200), q: 2 }); },
-  glasses: () => { for (let i = 0; i < 2 + (R(0, 2) | 0); i++) tone(R(1700, 3200), { at: i * R(.09, .16), len: .2, vol: .017 }); },
-  cups: () => { hiss({ len: .03, vol: .06, f: 3600, q: 3 }); tone(R(1300, 1700), { at: .02, len: .14, vol: .022, type: 'triangle' }); },
-  crowd: () => { const f = R(95, 220); for (let i = 0; i < 5 + R(0, 5); i++) tone(f * R(.85, 1.15), { at: i * R(.11, .16), len: .09, vol: .016, type: 'sawtooth', cut: 480 }); },
-  buzz: () => tone(100, { len: R(1, 2.4), attack: .05, vol: .022, type: 'sawtooth', cut: 700 }),
-  echo: () => { const f = R(380, 620); for (let i = 0; i < 4; i++) hiss({ at: i * .24, len: .05, vol: .09 / (i + 1), f, q: 3 }); },
-  bark: () => { for (const at of R(0, 1) < .5 ? [0, .24] : [0]) { tone(420, { to: 210, at, len: .1, vol: .03, type: 'sawtooth', cut: 800 }); hiss({ at, len: .08, vol: .03, f: 700 }); } },
-  belfry: () => { for (const [k, v] of [[1, .05], [2.4, .02], [3.1, .01]]) tone(196 * k, { len: 3.6, vol: v, attack: .02 }); },
-  passing: () => hiss({ len: 3.2, attack: 1.5, vol: .1, f: 300, to: 170, q: .8 }),
-  leaves: () => { for (let i = 0; i < 6; i++) hiss({ at: i * .11 + R(0, .06), len: .09, vol: .05, f: R(2800, 5200), q: 1 }); },
-  neighbour: () => { for (let i = 0; i < 4; i++) tone(74, { to: 48, at: i * .52, len: .1, vol: .08 }); },
-  hush: () => { rainGain.gain.cancelScheduledValues(ac.currentTime); rainGain.gain.setTargetAtTime(0, ac.currentTime, .09); tone(55, { len: 2.4, attack: .5, vol: .16 }); setTimeout(() => weather(want.rain, want.inside), 1500); },
-  // the nights: a match, a flame that goes out, a fuse, a cup, somebody small and offended
-  match: () => { hiss({ len: .09, vol: .3, f: 2600, to: 5200, q: 1.5 }); hiss({ at: .08, len: .5, attack: .04, vol: .16, f: 1500, to: 700, q: .6 }); },
-  puff: () => { hiss({ len: .35, attack: .03, vol: .3, f: 900, to: 260, q: .6 }); hiss({ at: .3, len: .5, vol: .04, f: 4200, q: 2 }); },
-  spark: () => { for (let i = 0; i < 6; i++) hiss({ at: i * .045 + R(0, .03), len: .03, vol: R(.12, .3), f: R(2500, 6000), q: 1 }); tone(100, { len: .4, vol: .12, type: 'sawtooth', cut: 500 }); },
-  screw: () => { for (let i = 0; i < 4; i++) hiss({ at: i * .13, len: .09, vol: .13, f: 1300 + i * 160, q: 8 }); tone(1250, { at: .55, len: .12, vol: .05, type: 'triangle' }); },
-  cup: () => { tone(1420, { len: .12, vol: .04, type: 'triangle' }); tone(2350, { len: .07, vol: .02 }); hiss({ len: .03, vol: .06, f: 3000 }); },
-  cat: () => { tone(420, { to: 760, len: .22, attack: .05, vol: .09, type: 'sawtooth', cut: 1700 }); tone(760, { to: 380, at: .2, len: .42, vol: .09, type: 'sawtooth', cut: 1400 }); for (let i = 0; i < 5; i++) hiss({ at: .7 + i * .1, len: .03, vol: .07, f: 700 }); },
-  van: () => { hiss({ len: 2, attack: .9, vol: .3, f: 180, to: 300, q: 1.2 }); tone(48, { to: 70, len: 1.8, attack: .7, vol: .16, type: 'sawtooth', cut: 260 }); hiss({ at: 1.5, len: .35, vol: .06, f: 2600, to: 1900, q: 9 }); },
-};
-const tread = (at, v) => { tone(96, { to: 46, at, len: .12, vol: v }); hiss({ at, len: .05, vol: v * .5, f: 820 }); hiss({ at: at + .13, len: .1, vol: v * .2, f: 340, q: 10 }); };
-/** What can be heard at a place besides the rain, and how many seconds pass between two of each on average. */
-const AROUND = { street: [['passing', 16], ['bark', 34], ['belfry', 95], ['gust', 40]], desk: [['tick2', 2], ['pipe', 38], ['neighbour', 60], ['chair', 50]], office: [['tick2', 2], ['pipe', 36], ['passing', 42], ['neighbour', 55]], cafe: [['cups', 7], ['crowd', 11], ['chair', 24], ['glasses', 19]], closed: [['buzz', 9], ['pipe', 26], ['passing', 20]], lot: [['passing', 9], ['buzz', 14], ['bark', 40]], kitchen: [['drip', 3], ['pipe', 24], ['cups', 28]], studio: [['buzz', 5], ['tick2', 4], ['neighbour', 40]], ballroom: [['glasses', 6], ['echo', 15], ['chair', 18]], bar: [['crowd', 4], ['glasses', 5], ['thud', 26]], hall: [['echo', 8], ['belfry', 70], ['chair', 26]], cabin: [['crackle', 1.6], ['gust', 12], ['creak', 30], ['bark', 44]], cell: [['buzz', 4], ['echo', 12], ['passing', 24]], yard: [['leaves', 3], ['gust', 9], ['bark', 30]], flat: [['pipe', 18], ['neighbour', 22], ['passing', 24]], vault: [['echo', 11], ['paper', 19], ['drawer', 34]], third: [['tick2', 2], ['neighbour', 34], ['pipe', 26], ['drip', 20]], stairs: [['creak', 14], ['pipe', 20], ['drip', 18]], corridor: [['buzz', 7], ['drip', 9], ['creak', 22]], avenue: [['gust', 11], ['bark', 26], ['passing', 24]], booth: [['buzz', 4], ['passing', 18]], lamp: [['buzz', 3], ['gust', 9]], pencils: [['tick2', 2], ['creak', 20]] };
-let place = 'street', due = {};
-export function around(p) { if (p === place || !AROUND[p]) return; place = p; due = {}; }
-function murmur() { if (!ac || off.sound || ac.state !== 'running') return; for (const [n, s] of AROUND[place]) { due[n] ??= ac.currentTime + (s < 3 ? s : R(.3, 1.3) * s); if (ac.currentTime >= due[n]) { due[n] = ac.currentTime + (s < 3 ? s : R(.5, 1.6) * s); NOISES[n](); } } }
+/** level 0 to 1; inside the rain is behind glass. */
+export function weather(level, inside) {
+  const same = want.rain === level && want.inside === inside; want = { rain: level, inside }; if (!ac || (same && rainAir.on)) return; rainGain.gain.setTargetAtTime(pours(), ac.currentTime, .7); if (!level) return; rainAir.on = true;
+  for (const n of ['rain', 'pane']) bed(n).then((q) => { if (!q) return; const x = rainAir[n] ||= loop(q, rainGain); x.g.gain.setTargetAtTime((n === 'pane') === want.inside ? x.k : 0, ac.currentTime, .4); });
+}
+let place = 'street', due = {}, now = null;
+/** The place somebody is in: its bed, its echo and what passes by. quick: a cut in a film doesn't fade. */
+export function around(p, quick = false) { if (p === place || !AROUND[p]) return; place = p; due = {}; if (ac) breathe(quick ? .12 : .7); }
+/** Get the air of the next places ready. */
+export const foresee = (all) => { if (ac && !off.sound) for (const p of all) bed(p === 'desk' ? 'office' : p); };
+function breathe(slow) {
+  const name = place === 'desk' ? 'office' : place, room = BEDS[name][1]; for (const r of Object.keys(ROOMS)) if (answers[r] || r === room) (answers[r] ||= ring(r)).gain.setTargetAtTime(r === room ? ROOMS[r][1] : 0, ac.currentTime, .1);
+  send.gain.value = 1; if (now?.name === name) return; const old = now, mine = now = { name }; bed(name).then((q) => { if (now !== mine) return old?.x && fade(old.x, slow); if (old?.x) fade(old.x, slow); if (!q) return; mine.x = loop(q, air); mine.x.g.gain.setTargetAtTime(q.k, ac.currentTime, slow); });
+}
+const fade = (x, slow) => { if (x.over) return; x.over = true; x.g.gain.setTargetAtTime(0, ac.currentTime, slow); x.s.stop(ac.currentTime + slow * 8); };
+function murmur() { if (!ac || off.sound || ac.state !== 'running') return; for (const [n, s] of AROUND[place]) { due[n] ??= ac.currentTime + R(.15, 1.2) * s; if (ac.currentTime >= due[n]) { due[n] = ac.currentTime + R(.5, 1.6) * s; placed({ pan: R(-.85, .85), vol: R(.45, 1), cut: R(0, 1) < .4 ? R(900, 2400) : 0 }, NOISES[n]); } } }
+
+/* ---- noises, voices, films ---- */
+NOISES.hush = () => { for (const g of [rainGain, air]) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .09); } tone(55, { len: 2.4, attack: .5, vol: .16 }); setTimeout(() => { rainGain.gain.setTargetAtTime(pours(), ac.currentTime, .6); air.gain.setTargetAtTime(ducked ? AIR * .6 : AIR, ac.currentTime, .6); }, 1500); };
 export const noises = () => Object.keys(NOISES);
-export function sfx(name, arg) { if (!ac || off.sound || ac.state !== 'running') return; NOISES[name]?.(arg); }
+const ready = () => ac && !off.sound && ac.state === 'running';
+export function sfx(name, arg) { if (ready()) NOISES[name]?.(arg); }
+/** One word in somebody's voice. Gives back how long it takes, also when nothing can be heard, so that the text keeps the same pace. */
+export function say(who, word, o) { if (ready()) utter(who, word, o); return lasts(who, word); }
+/** What is heard in one shot of a film: [second, noise, pan, how loud]. A new shot cuts off the one before; nothing is left over from it. */
+let track = null;
+export function foley(hits = []) {
+  if (track) { const g = track; track = null; g.gain.setTargetAtTime(0, ac.currentTime, .06); setTimeout(() => g.disconnect(), 700); } if (!ac || off.sound || !hits.length) return;
+  track = ac.createGain(); track.connect(fx); for (const [at, name, pan = 0, vol = 1, cut = 0] of hits) if (NOISES[name]) placed({ at, pan, vol, cut, out: track }, NOISES[name]);
+}
 
 /* ---- music: sixteen short pieces, all in the same few keys. Every screen has a mood; a piece plays through, then there is only rain for a while, then another one. ---- */
 /** bpm, beats in a bar, chords (bass first), top (notes to improvise with), lead and back (instruments), feel (how the bar is played), bars (how long the piece is). */
@@ -151,7 +101,7 @@ const MOODS = { title: ['lamp', 'river'], film: ['river', 'hollow'], film2: ['ho
 let want2 = 'title', song = null, bars = 0, step = 0, heard = '', tape = null;
 /** Which kind of music belongs to this screen. The one that plays fades out within a bar and the next one waits a moment. */
 export function mood(m) {
-  if (m === want2) return; want2 = m; if (!ac || !song || pieces().includes(song)) return;
+  if (m === want2) return; want2 = m; if (ac) music.gain.setTargetAtTime(loud(), ac.currentTime, .6); if (!ac || !song || pieces().includes(song)) return;
   tape.gain.setTargetAtTime(0, ac.currentTime, .7); song = null; next = ac.currentTime + 2.6;
 }
 export const playing = () => song;

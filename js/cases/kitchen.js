@@ -33,7 +33,7 @@ export default {
       t('He should look behind his own sink.”', 'Ať se podívá za svůj dřez.“')] },
     { id: 'wall', at: [96, 78], spot: t('Behind the sink', 'Za dřezem'), title: t('The wall behind the sink', 'Zeď za dřezem'), rows: [
       t('[[mould|A black patch of mould]], painted over at least once.', '[[mould|Černá mapa od plísně]], aspoň jednou přetřená.'), t('When it’s quiet, something drips inside the wall.', 'Když je ticho, ve zdi něco kape.'),
-      t('Behind the wall is flat 3. The landlord says that nobody lives there. In the evening there is a light in it.', 'Za zdí je byt 3. Domácí říká, že v něm nikdo nebydlí. Večer se v něm svítí.')] },
+      t('Behind the wall is flat 3. The landlord says that it’s empty.', 'Za zdí je byt 3. Domácí říká, že je prázdný.')] },
     { id: 'cupboard', at: [252, 52], spot: t('The cupboards', 'Skříňky'), title: t('Cupboards and doors', 'Skříňky a dvířka'), rows: [
       t('Fourteen doors, all bent, held by rubber bands. [[stand|The cupboards themselves are straight]].', 'Čtrnáct dvířek, všechna zkroucená, na gumičkách. [[stand|Samotné skříňky jsou rovné]].')] },
     { id: 'expert', paid: 400, sale: t('Sureguard recommends its own expert for 400 nokts. Quick and tidy.', 'Sureguard doporučuje svého znalce za 400 noktů. Rychle a pořádně.'), title: t('Report by an expert Sureguard uses', 'Posudek znalce, kterého používá Sureguard'), rows: [

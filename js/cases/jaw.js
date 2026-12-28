@@ -25,7 +25,7 @@ export default {
       t('Small print at the bottom: [[made|drawn by Milo, today’s date]]. The colour isn’t dry.', 'Dole drobným písmem: [[made|kreslil Milo, dnešní datum]]. Barva ještě neschne.')] },
     { id: 'leaflet', at: [70, 62], spot: t('The board by the door', 'Nástěnka u dveří'), title: t('House of restitution: rules', 'Dům nápravy: řád'), rows: [
       t('He works, the victim gets his wages. He leaves when it is paid. [[neutral|The house belongs to neither side]].', 'Pracuje a jeho mzdu dostává oběť. Odejde, až bude zaplaceno. [[neutral|Dům nepatří žádné ze stran]].'),
-      t('Empty beds are let by the night. Bed 15: paid in coins until Saturday, no name. Empty since.', 'Volné postele se pronajímají na noc. Postel 15: zaplaceno v drobných do soboty, beze jména. Od té doby prázdná.')] },
+      t('Empty beds are let by the night. One has been free since Sunday.', 'Volné postele se pronajímají na noc. Od neděle je jedna volná.')] },
     { id: 'owner', paid: 700, sale: t('A clerk at the depot will show you who the house sends its bills to. 700 nokts.', 'Úřednice v depu ti ukáže, komu dům posílá účty. 700 noktů.'), title: t('The accounts of the house', 'Účty domu nápravy'), rows: [
       t('Paid for every occupied bed: 60 nokts a day. [[bed|Owner: Ironhold, 70 %]].', 'Za každou obsazenou postel: 60 noktů denně. [[bed|Majitel: Ironhold, 70 %]].')] },
   ],

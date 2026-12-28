@@ -11,6 +11,9 @@ def marks():
         if o.type == 'MESH' and any(m and m == kit.MATS.get('glass') for m in o.data.materials): o.hide_render = True   # a pane is there in one dot and gone in the next, which would draw lines all over the window
         if o.type in ('MESH', 'CURVE', 'FONT'): o.pass_index = 128 + n % 127; n += 1
     for i, p in enumerate(framing.ALL):
+        if hasattr(p, 'extra'):   # somebody behind the window: one dark shape, like a thing
+            for o in p.root.children_recursive: o.pass_index = 250 - i % 8
+            continue
         mine = [x[1] for x in p.obs]
         for o in p.root.children_recursive:
             if o.type in ('MESH', 'CURVE', 'FONT'): o.pass_index = 8 * (i % 15 + 1) - 8 + 1 + (KIND.get(p.obs[mine.index(o)][0].kind, 4) if o in mine else 5 if o == p.skirt else 6)
@@ -58,7 +61,7 @@ def main():
         try: take(n, out, tries, tmp)
         except Exception: import traceback; traceback.print_exc()
 def take(n, out, tries, tmp):
-        t0 = time.time(); fn, secs, fps, opt = shots.SHOTS[n]; people.NOW[0] = None; s = kit.reset(opt.get('spp', 4), opt.get('amb', .004)); s.cycles.seed = 1; s.cycles.use_animated_seed = False; framing.ALL.clear(); life.S['seed'] = sum(map(ord, n)); act = fn(); suns = []; stand = framing.hold(n, act, secs)
+        t0 = time.time(); fn, secs, fps, opt = shots.SHOTS[n]; people.NOW[0] = None; s = kit.reset(opt.get('spp', 4), opt.get('amb', .004)); s.cycles.seed = 1; s.cycles.use_animated_seed = False; framing.ALL.clear(); life.S['seed'] = sum(map(ord, n)); act = fn(); suns = []; stand = framing.hold(n, act, secs, opt.get('cut', 0))
         def up(t): act(t); [f(t) for f in kit.TICKS]; framing.frame(stand(t), suns)
         N = max(1, int(secs * fps)); s.render.filepath = tmp; pics = []
         ts = [secs * (i + .5) / tries for i in range(tries)] if tries else [i / fps for i in range(N)]

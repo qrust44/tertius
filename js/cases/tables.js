@@ -23,7 +23,7 @@ export default {
       t('[[wedding|Wedding cancelled because of the tables: 15,000]].', '[[wedding|Svatba zrušená kvůli stolům: 15 000]].')] },
     { id: 'under', at: [88, 118], spot: t('Under a table', 'Pod stolem'), title: t('The underside of a table', 'Stůl zespodu'), rows: [
       t('A number in chalk, in Rufus’s hand: [[chalk|31]].', 'Číslo křídou, Rufusovou rukou: [[chalk|31]].'),
-      t('On the floor below it there is a folded blanket and an empty box from a light bulb. Somebody sleeps here at night.', 'Na zemi pod ním je složená deka a prázdná krabička od žárovky. Někdo tu v noci spí.')] },
+      t('On the floor below it there is an empty box from a light bulb.', 'Na zemi pod ním je prázdná krabička od žárovky.')] },
     { id: 'book', paid: 600, sale: t('The night porter will open the hotel’s book of events for 600 nokts. He is new and he likes to be liked.', 'Noční vrátný ti za 600 noktů otevře hotelovou knihu akcí. Je nový a chce, aby ho měli lidé rádi.'), title: t('The hotel’s book of events', 'Hotelová kniha akcí'), rows: [
       t('Saturday, wedding, 160 people: [[off|called off by the bride on Tuesday]]. Deposit kept.', 'Sobota, svatba, 160 osob: [[off|odřekla nevěsta v úterý]]. Záloha propadla.')] },
   ],

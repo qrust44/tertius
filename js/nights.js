@@ -1,4 +1,4 @@
-// The nights: what somebody can do in the evening instead of going to sleep. No verdicts, no money, nothing that has to be known for the cases: a small game of its own, a few shots around it and one thing to keep.
+// The nights: what somebody can do in the evening instead of going to sleep. No verdicts, nothing that has to be known for the cases: a small game of its own, a few shots around it and one thing to keep.
 // NIGHTS is data. A game paints on a canvas of 480 × 200, film.js turns it into the same dots as the films; people speak through `say`, nobody explains anything.
 import M from './places.js';
 const t = (en, cs) => ({ en, cs });
@@ -10,12 +10,12 @@ export const NIGHTS = {
       { film: [f('n1_dark', 8, { ...W, sfx: 'lampout', late: 3 }), f('n1_ada', 9, { sfx: 'creak' }), f('n1_down', 8, { sfx: 'creak', late: 3.6 })] },
       { game: 'cellar' }, { game: 'board' }, { film: [f('n1_hand', 7.5, { sfx: 'creak', late: 1.4 }), f('n1_turn', 6.5, { sfx: 'steps', late: .3 })] }, { game: 'last' },
       { film: [f('n1_light', 8), f('n1_lamp', 9, { ...W, sfx: 'lampon', late: 1.2 })] },
-      { keep: 'fuse', pic: 'f0', name: t('A burnt fuse', 'Vyhořelá pojistka'), text: t('The old one, from the fourth socket. On its label somebody has written in pencil: lamp under the window.', 'Ta stará, ze čtvrté zdířky. Na štítku je tužkou napsáno: lampa pod oknem.') }] },
+      { keep: 'fuse', pic: 'f0', name: t('A burnt fuse', 'Vyhořelá pojistka'), text: t('The old one, from the fourth socket. On its label somebody has written in pencil: lamp under the window. The house has put 300 nokts together for your trouble.', 'Ta stará, ze čtvrté zdířky. Na štítku je tužkou napsáno: lampa pod oknem. Dům se ti za tu práci složil na 300 noktů.') }] },
   2: { name: t('After closing time', 'Po zavíračce'), face: 'n2_apron', call: t('Ten at night. The café is closed, but there is still light in it. Iris is waving at you.', 'Deset večer. Kavárna má zavřeno, ale ještě se v ní svítí. Iris na tebe mává.'), go: t('Go over', 'Zajít tam'), morning: t('Your sleeves still smell of coffee.', 'Rukávy ještě voní po kávě.'),
     steps: [
       { film: [f('n2_sign', 8, { ...W, sfx: 'clink', late: 1 }), f('n2_apron', 9, { sfx: 'cups' })] }, { game: 'cafe' },
       { film: [f('n2_book', 11, { sfx: 'cups' }), f('n2_cup', 9, { sfx: 'clink', late: 1.6 }), f('n2_coin', 10, { ...W, sfx: 'coin', late: 4.6 })] },
-      { keep: 'slip', paper: t('1 coffee / for whoever comes last / PAID', '1 káva / pro toho, kdo přijde poslední / ZAPLACENO'), name: t('A slip from the café', 'Lístek z kavárny'), text: t('It lay under the cup. The same hand has written one for every evening, for a year.', 'Ležel pod hrnkem. Stejná ruka takový píše na každý večer, už rok.') }] },
+      { keep: 'slip', paper: t('1 coffee / for whoever comes last / PAID', '1 káva / pro toho, kdo přijde poslední / ZAPLACENO'), name: t('A slip from the café', 'Lístek z kavárny'), text: t('It lay under the cup. The same hand has written one for every evening. Next to it Iris has counted out 300 nokts for your help.', 'Ležel pod hrnkem. Stejná ruka takový píše na každý večer. Vedle ti Iris za pomoc odpočítala 300 noktů.') }] },
 };
 const pic = (src) => { const i = new Image(); i.src = `img/nights/${src}`; return i; }, ready = (i) => i.complete && i.naturalWidth > 0, PICS = {}, get = (n) => PICS[n] ||= pic(n);
 export const soon = (d) => { for (const n of d === 1 ? ['cellar.webp', 'pieces.webp', 'lines.png', 'board.webp', 'things.png'] : ['things.png']) get(n); };

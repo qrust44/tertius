@@ -26,7 +26,7 @@ export default {
       t('[[none|We have received no invitation]].', '[[none|Žádná pozvánka nám nepřišla]].')] },
     { id: 'lamp', at: [892, 230], spot: t('The street lamp', 'Pouliční lampa'), title: t('The street lamp opposite the café', 'Lampa naproti kavárně'), rows: [
       t('It shines. An old note is still taped to it: [[dark|out of order from Sunday to Thursday]], waiting for the glass. Sorry.', 'Svítí. Pořád je na ní starý lístek: [[dark|od neděle do čtvrtka nesvítí]], čekám na sklo. Omlouvám se.'),
-      t('No signature. Nobody on the street knows who mends the lamps. Everybody thinks that somebody pays him.', 'Bez podpisu. Kdo tu spravuje lampy, v ulici nikdo neví. Každý si myslí, že ho někdo platí.')] },
+      t('No signature. The hand is neat, the pencil sharp.', 'Bez podpisu. Písmo je úhledné, tužka ostrá.')] },
     { id: 'lock', at: [980, 250], spot: t('The café door', 'Dveře kavárny'), title: t('The lock on the café door', 'Zámek u kavárny'), rows: [
       t('Not a scratch. Whoever came in had a key, or the door was open.', 'Ani škrábnutí. Kdo šel dovnitř, měl klíč, nebo bylo otevřeno.')] },
     { id: 'pawn', paid: 700, sale: t('The pawnbroker by the station will show you his book for 700 nokts.', 'Zastavárník u nádraží ti za 700 noktů ukáže svoji knihu.'), title: t('The pawnbroker’s book', 'Kniha ze zastavárny'), rows: [

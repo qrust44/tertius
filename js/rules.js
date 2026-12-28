@@ -4,6 +4,8 @@
 
 export const SAVE_VERSION = 5;
 export const WHO = ['sureguard', 'ironhold', 'pennywatch', 'people'];
+/** What looking brings in, so that there is something to buy evidence with. Both sides leave a deposit that they tell the truth: whoever is caught in a contradiction loses a part of it. Whoever has looked at everything at the place itself is paid for the walk, and work in the evening is paid as well. The last case has only one side and nobody pays for it. */
+export const CAUGHT = 150, WALK = 100, NIGHT = 300;
 export const LIVING = 900;   // rent and food, paid at the end of every day
 /** Whose client comes back. */
 const SIDE = { theo: 'sureguard', iris: 'ironhold', rufus: 'pennywatch', nora: 'sureguard' };
@@ -39,6 +41,9 @@ export const marks = (s, cs) => documents(s, cs).flatMap((d) => d.rows.flatMap((
 export const forSale = (s, cs) => cs.documents.filter((d) => on(s, d) && d.paid && !s.bought.includes(d.id));
 /** Traces lying at the place itself: free, but somebody has to look. */
 export const traces = (s, cs) => cs.documents.filter((d) => on(s, d) && d.at);
+/** What has been earned by looking so far in this case: { caught, walk }. */
+export function dug(s, cs) { const all = traces(s, cs); return { caught: cs.third ? 0 : CAUGHT * s.found.filter((id) => cs.links.find((l) => l.id === id)?.against).length, walk: !cs.third && all.length && all.every((d) => s.bought.includes(d.id)) ? WALK : 0 }; }
+const gain = (s, cs) => { const d = dug(s, cs); return d.caught + d.walk; };
 /** What opens further questions and options: a contradiction that was found, or something that was said. */
 const keys = (s) => [...s.found, ...(s.said || [])];
 export const questions = (s, cs) => cs.questions.filter((q) => on(s, q) && (!q.needs || keys(s).includes(q.needs)) && !s.asked.includes(q.id));
@@ -47,7 +52,7 @@ export const replies = (s, cs) => { const q = s.phase === 'hearing' && cs.questi
 /** Three things add up over the whole game: how often somebody asked about the one nobody asks about (heard), made two people speak to each other (talk) and didn't let Silas slip away on the phone (phone). */
 const ADDS = { heard: ['listens', 5], talk: ['joins', 5], phone: ['pressed', 3] };
 function tell(s, id) { (s.said ||= []).push(id); const kind = id.split('-')[0], x = ADDS[kind]; if (!x) return; s.flags[`n_${kind}`] = (s.flags[`n_${kind}`] || 0) + 1; if (s.flags[`n_${kind}`] >= x[1]) s.flags[x[0]] = true; }
-/** The days on which one can ask Silas once more, and from what trail on: before that he hasn't been asked anything that he could dodge. */
+/** The days on which one can ask Silas once more, and from what trail on: the answer is an ordinary one. */
 export const CALLS = { 4: 3, 6: 5, 7: 6, 9: 0, 10: 8, 11: 9, 12: 0 };
 export const questionsLeft = (s, cs) => cs.maxQuestions - s.asked.length;
 export const linkOf = (cs, a, b) => cs.links.find((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
@@ -64,6 +69,12 @@ export function tidy(s, cs, v) {
 
 /** An earlier verdict in a similar case that people will hold the arbiter to. */
 export const echo = (s, cs) => { const e = cs.echo && s.log.find((l) => l.case === cs.echo && l.p && !l.revised); return e && cs.reasons.some((r) => r.p === e.p) ? e : null; };
+/** Whether today's reason really goes against the earlier one: the old reason would have carried this verdict as well and another one was given. A verdict of a different kind needs a different reason and nobody wonders. That somebody lied or proved nothing belongs to one case only, so it is never held against the arbiter. Twice in a game is enough. */
+const OWN = ['honest', 'proof'];
+export function clash(s, cs, v) {
+  const e = echo(s, cs), p = principle(cs, v); if (!e || e.overturned || e.p === p || OWN.includes(e.p) || OWN.includes(p) || s.log.filter((l) => l.at.how).length > 1) return null;
+  return cs.reasons.find((r) => r.p === e.p).fits(v) ? e : null;
+}
 
 /** What the player adds to the first verdict of all, if anything. Nobody mentions it until the last case (`wrote`). One line, no longer than fits on a wall, always with a full stop. */
 export const WORDS = 90;
@@ -85,7 +96,7 @@ export function comeback(s, cases) {
 
 /** Which line in another hand stands on the notebook page of case n: the number of the text, or null. */
 export const NOTES = 1200;
-export const stray = (n) => ({ 2: 0, 4: 1, 6: 2, 8: 3, 10: 4, 12: 5, 14: 6 })[n] ?? null;
+export const stray = (n) => ({ 2: 0, 4: 1, 6: 2, 14: 3 })[n] ?? null;
 
 /** Every legal action except the many combinations of a verdict. */
 export function actions(s, cases) {
@@ -101,7 +112,7 @@ export function actions(s, cases) {
   if (s.phase === 'hearing' && questionsLeft(s, cs) > 0) for (const q of questions(s, cs)) out.push({ t: 'ask', q: q.id });
   for (const r of replies(s, cs)) out.push({ t: 'reply', r: r.id });
   if (s.phase === 'offer') for (const o of Object.keys(cs.offer.options)) out.push({ t: 'offer', o });
-  if (s.phase === 'explain') out.push({ t: 'explain', how: 'explain' }, { t: 'explain', how: 'silent' });
+  if (s.phase === 'explain') out.push(...['explain', 'mistake', 'silent'].map((how) => ({ t: 'explain', how })));
   if (visitor(s, cases) !== null) for (let o = 0; o < ANSWERS; o++) out.push({ t: 'guest', o });
   if (s.phase === 'after' && NIGHTS.includes(cs.day) && !s.flags[`night${cs.day}`]) out.push({ t: 'night' });
   if (s.phase === 'after') out.push({ t: 'next' });
@@ -122,6 +133,7 @@ export function act(state, a, cases) {
   const s = copy(state), cs = cases[s.n], { t: _, ...v } = a;
   const legal = a.t === 'verdict' ? s.phase === 'verdict' && legalVerdict(s, cs, v) : actions(s, cases).some((x) => JSON.stringify(x) === JSON.stringify(a));
   if (!legal) throw new Error(`Illegal action ${JSON.stringify(a)} in ${s.phase}`);
+  const had = gain(s, cs);
   switch (a.t) {
     case 'guest': s.guests.push({ ...visitor(s, cases), o: a.o }); break;
     // both answers cost something: the fee and the weight of the old reason, or the trust of those who saw the paper
@@ -131,16 +143,16 @@ export function act(state, a, cases) {
     case 'decline': finish(s, cases, 'refuse'); break;
     case 'go': s.phase = a.to; break;
     case 'buy': s.bought.push(a.d); s.money -= cs.documents.find((d) => d.id === a.d).paid; break;
-    case 'look': s.bought.push(a.d); break;
-    case 'link': s.found.push(linkOf(cs, a.a, a.b).id); break;
+    case 'look': s.bought.push(a.d); s.money += gain(s, cs) - had; break;
+    case 'link': s.found.push(linkOf(cs, a.a, a.b).id); s.money += gain(s, cs) - had; break;
     case 'ask': s.asked.push(a.q); s.talk = a.q; break;
     case 'reply': tell(s, a.r); break;
     case 'phone': tell(s, `phone-${cs.day}`); break;
     case 'close': s.phase = cs.offer ? 'offer' : 'verdict'; break;
     case 'offer': s.offer = a.o; s.phase = 'verdict'; break;
-    case 'verdict': { v.words = words(v.words); if (!v.words) delete v.words; s.verdict = v; const e = echo(s, cs); if (e && e.p !== principle(cs, v)) s.phase = 'explain'; else finish(s, cases, 'settle'); break; }
+    case 'verdict': { v.words = words(v.words); if (!v.words) delete v.words; s.verdict = v; if (clash(s, cs, v)) s.phase = 'explain'; else finish(s, cases, 'settle'); break; }
     case 'explain': finish(s, cases, 'settle', a.how); break;
-    case 'night': s.flags[`night${cs.day}`] = true; break;   // changes no verdict and no ending, only what one can ask later
+    case 'night': s.flags[`night${cs.day}`] = true; s.money += NIGHT; break;   // changes no verdict, only what one can ask later and what one can afford
     case 'next': { const g = s.guests.find((x) => x.day === cs.day); if (g && g.i === null) s.flags[`ada${g.day}${'abc'[g.o]}`] = true;   // what Ada was told on her last two evenings comes back in the last case
       s.n++; Object.assign(s, fresh()); s.world = { theo: s.flags.theoOut ? 'dark' : 'lit', cafe: 'lit' };
       if (s.n === cases.length - 2) s.flags.silent = trail(s) >= SILENT;
@@ -183,8 +195,11 @@ function kit(s, cs, res) {
 function finish(s, cases, how, explained) {
   const cs = cases[s.n], before = { money: s.money, trust: { ...s.trust } }, at = copy({ money: s.money, trust: s.trust, flags: s.flags, world: s.world, found: s.found, asked: s.asked, bought: s.bought, offer: s.offer, said: s.said || [], how: explained || null, back: s.back?.at === s.n ? s.back.how : null }), res = { events: [], income: 0, living: 0, vars: {}, overturned: false, declined: how === 'refuse' }, k = kit(s, cs, res);
   if (explained) {
-    const e = echo(s, cs), good = explained === 'explain' && k.why.points >= 2; res.vars.old = e.case;
-    k.ev(good ? 'turned-explained' : explained === 'explain' ? 'turned-weak' : 'turned'); k.move('people', good ? -1 : explained === 'explain' ? -5 : -9);
+    const e = echo(s, cs), good = k.why.points >= 2, more = s.log.some((l) => l.at.how === explained); res.vars.old = e.case;
+    // the same way out a second time is worth less, and somebody else writes about it
+    if (explained === 'explain') { k.ev(!good ? 'turned-weak' : more ? 'turned-explained-again' : 'turned-explained'); k.move('people', good ? (more ? -3 : -1) : -5); }
+    else if (explained === 'mistake') { k.ev(more ? 'turned-mistake-again' : 'turned-mistake'); k.move('people', more ? -6 : 2); for (const a of ['ironhold', 'sureguard', 'pennywatch']) k.move(a, more ? -5 : -3); }
+    else { k.ev(more ? 'turned-again' : 'turned'); k.move('people', more ? -9 : -6); }
   }
   cs[how](k); const late = res.events.filter((e) => cs.events[e]?.late); res.events = [...res.events.filter((e) => !late.includes(e)), ...late];
   res.living = LIVING;
@@ -236,11 +251,12 @@ export function onwards(state, log, cases) {
   while (s.phase !== 'end') {
     const l = log[s.n], cs = cases[s.n];
     if (comeback(s, cases)) { if (l.at.back) s = act(s, { t: 'back', how: l.at.back }, cases); else s.back = { at: s.n }; }
-    for (const id of l.at.bought) { const d = cs.documents.find((x) => x.id === id); if (on(s, d) && (!d.paid || d.paid <= s.money)) { s.bought.push(id); s.money -= d.paid || 0; } }
+    const due = gain({ ...s, found: l.at.found, bought: l.at.bought }, cs);   // what was found that day paid for some of it
+    for (const id of l.at.bought) { const d = cs.documents.find((x) => x.id === id); if (on(s, d) && (!d.paid || d.paid <= s.money + due)) { s.bought.push(id); s.money -= d.paid || 0; } }
     const said = l.at.said || []; if (said.includes(`phone-${cs.day}`)) tell(s, `phone-${cs.day}`);
+    const m = marks(s, cs); s.found = l.at.found.filter((id) => { const x = cs.links.find((y) => y.id === id); return m.includes(x.a) && m.includes(x.b); }); s.money += gain(s, cs);
     if (l.declined) s = act(s, { t: 'decline' }, cases);
     else {
-      const m = marks(s, cs); s.found = l.at.found.filter((id) => { const x = cs.links.find((y) => y.id === id); return m.includes(x.a) && m.includes(x.b); });
       s.asked = l.at.asked.filter((id) => { const q = cs.questions.find((x) => x.id === id); if (!on(s, q) || (q.needs && !keys(s).includes(q.needs))) return false; const r = q.more?.find((x) => said.includes(x.id) && on(s, x)); if (r) tell(s, r.id); return true; });
       s.offer = l.at.offer; s.phase = 'verdict';
       const v = {}; for (const p of cs.parts) { if (!shown(keys(s), p, v)) continue; const o = options(s, p, v); v[p.id] = o.some((x) => x.id === l.verdict[p.id]) ? l.verdict[p.id] : o[0].id; }
