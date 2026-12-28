@@ -25,7 +25,7 @@ export async function show(next) {
   const files = next.kind === 'room' ? [P || 'room-back', P ? `${P}-table` : next.phone ? 'room-call' : 'room-front', 'candle', 'flame', ...(next.who ? [`${next.who}-${next.mood}`] : [])] : next.kind === 'desk' ? [`desk-${next.case}`, 'candle-top', 'flame'] : [...(next.day && next.sky !== 'storm' ? ['city-day', 'rail-day'] : ['city-night', 'rail-night']), `street-${next.theo}-${next.cafe}`, 'cars', 'boards'];
   const want = next, imgs = (await Promise.all([...(last = files), ...more].map(load))).slice(0, files.length); if (last !== files) return;
   const enters = want.kind === 'room' && want.who && (now?.kind !== 'room' || now.who !== want.who), same = now?.kind === want.kind && !!now?.title === !!want.title && now?.place === want.place;
-  if (enters) { since = 0; on.event('steps'); } if (!same) { drops = []; puffs = []; folk = []; traffic = []; pan = null; places(); }
+  if (enters) { since = 0; on.event('steps'); } if (!same) { drops = []; puffs = []; folk = []; traffic = []; leaves = []; sheet = null; pan = null; places(); }
   if (want.kind === 'room' && want.props?.fresh && now?.props?.length !== want.props.length) laid = t;
   now = { ...want, talk: false }; pic = imgs; el.setAttribute('aria-label', now.label); frame(); if (!timer) loop();
 }
@@ -87,7 +87,9 @@ function fog(level) {
   if (!cloth) { cloth = document.createElement('canvas'); cloth.width = 512; cloth.height = 120; const c = cloth.getContext('2d'), B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; c.fillStyle = G[2]; for (let y = 0; y < 120; y++) for (let x = 0; x < 512; x++) { const a = x / 512 * Math.PI * 2, v = .25 * Math.sin(y / 120 * Math.PI) * (1.1 + .6 * Math.sin(a * 3 + Math.sin(y / 17)) + .5 * Math.sin(a * 5 + y / 23)); if (v > (B[(y % 4) * 4 + (x % 4)] + .5) / 16) c.fillRect(x, y, 1, 1); } }
   for (const [y, v] of [[ROAD - 104, .35], [ROAD - 46, -.55]].slice(0, level)) { const o = Math.floor(((t * v) % 512 + 512) % 512); for (let x = Math.floor(cam.x / 512) * 512 - o; x < cam.x + cam.w; x += 512) g.drawImage(cloth, x, y); }
 }
-const drawSmoke = () => { for (const p of puffs) { const s = 1 + p.a / 14 | 0, x = p.x + Math.sin(p.a / 6 + p.life) * 2 + p.a / 9, y = p.y - p.a * .7; for (let i = 0; i < s; i++) for (let j = 0; j < s; j++) if ((i + j + p.a) % 2 === 0) box(x + i * 2, y + j * 2, 1, 1, p.c); } };
+const BALL = [[0, 0, 2, 2], [-1, 0, 4, 2], [-1, -1, 4, 4], [-2, -1, 6, 4], [-3, -2, 8, 6]];
+/** Smoke starts dense, grows, thins out from the middle and drifts with the wind. */
+const drawSmoke = () => { for (const p of puffs) { const k = p.a / p.life, [dx, dy, w, h] = BALL[Math.min(4, k * 6 | 0)], x = Math.round(p.x + Math.sin(p.a / 7 + p.life) * 1.6 + p.a * p.a / 130), y = Math.round(p.y - p.a * .75); if (k < .45) { box(x + dx, y + dy, w, h, p.c); box(x + dx, y + dy + h - 1, w - 1, 1, G[G.indexOf(p.c) - 1]); } else for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if ((i + j) % 2 === 0 && (k < .72 || (i + p.a) % 4 < 2)) box(x + dx + i, y + dy + j, 1, 1, p.c); } };
 
 /* ---- the street: coordinates of the wide picture; OLD shifts the first houses, which were drawn before the city grew ---- */
 const X0 = 720, Y0 = 60, shift = (f) => { g.save(); g.translate(X0, Y0); f(); g.restore(); };
@@ -96,19 +98,38 @@ const outside = (x, y) => y < SH && !ROOMS.some((r) => x >= r[0] - 1 && x <= r[2
 /** A small person. y is the ground, f faces right (1) or left (-1). */
 const ground = (y) => now.kind === 'street' && y > (g.getTransform().f === Y0 - cam.y ? 212 : ROAD);
 function man(x, y, o = {}) {
-  x = Math.round(x); y = Math.round(y); const { coat = G[2], hair = G[1], skin = G[4], f = 1, walk = false, arm = 0, band = null, hat = false, sit = 0 } = o, s = walk ? [0, 1, 2, 1][(t >> 1) % 4] : 1, b = y - 7 + sit;
-  const leg = ground(y) ? G[2] : G[0]; box(x + 1, y - 6, 2, 6 - (s === 0 ? 1 : 0), leg); box(x + 5 - (s === 2 ? 1 : 0), y - 6, 2, 6 - (s === 2 ? 1 : 0), leg); if (ground(y)) box(x - 1, y, 10, 1, G[0]);
-  box(x + 1, b - 8, 6, 9 - sit, coat); box(x, b - 7, 1, 6, coat); box(x + 7, b - 7, 1, 6, coat);
-  box(x + 2, b - 13, 4, 5, skin); box(x + 1, b - 15, 6, 3, hair); box(x + (f > 0 ? 1 : 5), b - 12, 2, 3, hair); box(x + (f > 0 ? 5 : 2), b - 11, 1, 1, G[0]);
-  if (band) box(x + (f > 0 ? 6 : 0), b - 6, 2, 2, band); if (hat) box(x, b - 13, 8, 1, hair);
-  if (arm) { box(f > 0 ? x + 7 : x - 4, b - 7 - arm, 5, 2, coat); box(f > 0 ? x + 12 : x - 5, b - 7 - arm, 1, 2, skin); }
+  const at = x; x = Math.round(x); y = Math.round(y); const { coat = G[2], hair = G[1], skin = G[4], walk = false, arm = 0, band = null, hat = false, sit = 0, bag = '', long = false, skirt = false, over = false } = o, out = ground(y);
+  const f0 = o.f ?? 1, bored = !walk && !arm && !sit && out && !calm.matches && ((t + (x * 37) % 211) / 46 | 0) * 7 % 5 === 0, f = bored ? -f0 : f0, lo = out ? G[2] : G[0], shade = G[Math.max(0, G.indexOf(coat) - 1)] || G[1];
+  const p = walk ? (((at * f0) % 12) + 12) % 12 / 12 : 0, foot = (q) => (q < .5 ? [3 - q * 12, 0] : [-3 + (q - .5) * 12, q > .55 && q < .95 ? 1 : 0]), [a, ua] = walk ? foot(p) : [-2, 0], [c, uc] = walk ? foot((p + .5) % 1) : [2, 0], b = y - 7 + sit - (walk && Math.abs(a) < 1.6 ? 1 : 0);
+  // a black line all round, so nobody melts into the wall behind
+  if (out) { box(x - 1, b - 8, 10, 8, G[0]); box(x, b - 16, 8, 9, G[0]); box(x, b, 8, 2, G[0]); box(x - 2, y, 12, 1, G[0]); }
+  const leg = (d, u, col) => { const e = d * f0; box(x + 3 + e / 3, y - 6, 2, 2, col); box(x + 3 + e * .7, y - 4, 2, 3 - u, col); box(x + 3 + e - (f0 < 0 ? 1 : 0), y - 1 - u, 3, 1, out ? G[1] : G[0]); if (out) { box(x + 2 + e * .7, y - 4, 1, 3 - u, G[0]); box(x + 5 + e * .7, y - 4, 1, 3 - u, G[0]); } };
+  if (sit) { box(x + 1, y - 6, 2, 6, lo); box(x + 5, y - 6, 2, 6, lo); } else { leg(c, uc, out ? G[1] : G[0]); leg(a, ua, lo); }
+  if (skirt) { box(x + 1, b + 1, 6, 2, coat); box(x, b + 2, 8, 1, coat); }
+  box(x + 1, b - 8, 6, 9 - sit, coat); box(x, b - 7, 1, 6, coat); box(x + 7, b - 7, 1, 6, coat); box(x + (f > 0 ? 0 : 7), b - 7, 1, 6, shade); if (coat !== G[0]) box(x + (f > 0 ? 5 : 2), b - 7, 1, 7 - sit, shade);
+  box(x + 2, b - 13, 4, 5, skin); box(x + 2, b - 9, 4, 1, G[Math.max(1, G.indexOf(skin) - 1)] || skin); box(x + 1, b - 15, 6, 3, hair); box(x + (f > 0 ? 1 : 5), b - 12, 2, long ? 6 : 3, hair); box(x + (f > 0 ? 5 : 2), b - 11, 1, 1, G[0]);
+  if (hat) { box(x + 1, b - 16, 6, 2, hair); box(x - 1, b - 14, 10, 1, hair); }
+  if (arm) { box(f > 0 ? x + 6 : x - 4, b - 8 - arm, 6, 4, G[0]); box(f > 0 ? x + 7 : x - 4, b - 7 - arm, 5, 2, coat); box(f > 0 ? x + 12 : x - 5, b - 7 - arm, 1, 2, skin); }
+  else if (over) { box(x + (f > 0 ? 6 : 0), b - 14, 2, 8, coat); box(x - 1, b - 17, 10, 1, G[4]); box(x, b - 16, 8, 1, G[3]); }
+  else if (walk && out) { const e = -a * f0 * .6; box(x + 3 + e * .4, b - 7, 2, 3, shade); box(x + 3 + e, b - 4, 2, 3, shade); box(x + 3 + e * 1.1, b - 1, 2, 1, skin); if (bag === 'case') { box(x + 1 + e, b, 6, 4, G[0]); box(x + 1 + e, b, 6, 1, G[2]); } if (bag === 'sack') { box(x + 2 + e, b, 4, 5, G[4]); box(x + 2 + e, b + 4, 4, 1, G[3]); } }
+  if (bag === 'back') { box(x + (f > 0 ? -2 : 7), b - 8, 3, 6, G[0]); box(x + (f > 0 ? -1 : 7), b - 7, 2, 4, G[3]); }
+  if (band) box(x + (f > 0 ? 6 : 0), b - 6, 2, 2, band);
 }
+/** A child, half the size, holds somebody's hand. */
+function child(x, y, f, c, o = {}) { const at = x; x = Math.round(x); const p = o.walk ? ((at / 3 | 0) % 4 + 4) % 4 : 1, u = o.walk && p % 2 ? 1 : 0; box(x - 1, y - 14 - u, 7, 13, G[0]); box(x + (p === 0 ? 0 : 1), y - 3, 1, 3, G[2]); box(x + (p === 2 ? 4 : 3), y - 3, 1, 3, G[2]); box(x, y - 8 - u, 5, 5, c); box(x + 1, y - 12 - u, 3, 4, G[4]); box(x, y - 13 - u, 5, 2, o.hair || G[2]); box(x + (f > 0 ? 3 : 1), y - 11 - u, 1, 1, G[0]); if (o.hand) box(f > 0 ? x - 2 : x + 5, y - 8 - u, 2, 1, c); }
+/** What stands on a wet road is seen in it once more, upside down and broken by the water. */
+function mirror(x, y, w, h, c, k = 1) { if (now.rain < .25) return; for (let i = 0; i < h; i++) if ((i + (t >> 1)) % 3) box(x + Math.sin(t / 4 + i) * k, y + 2 + i, Math.max(1, w - (i >> 3)), 1, i > h * .6 ? G[Math.max(1, G.indexOf(c) - 1)] || c : c); }
+/** Light in front of a car, only after dark. */
+function beam(x, y, f, n = 46) { if (light()) return; g.fillStyle = G[4]; for (const [k, al] of [[1, .10], [.55, .14]]) { g.globalAlpha = al; for (let i = 0; i < n * k; i++) { const h = 2 + i * .2; g.fillRect(x + i * f, Math.round(y - h * .35), 1, Math.round(h)); } } g.globalAlpha = 1; }
+/** Water thrown up by the wheels. */
+const spray = (x, y, f) => { if (now.rain > .3) for (let i = 0; i < 7; i++) box(x - f * (2 + rnd(11)), y - rnd(5), 1, 1, G[2 + (i % 2)]); };
+const wheel = (x, y, r = 7) => { box(x + 1, y - r, r - 2, r, G[0]); box(x, y - r + 1, r, r - 2, G[0]); const c = x + (r >> 1); box(c - 1, y - (r >> 1) - 2, 3, 3, G[2]); const s = t % 4; box(c + [0, 1, 0, -1][s], y - (r >> 1) - 1 + [-1, 0, 1, 0][s], 1, 1, G[4]); };
 function van(x, y, f, c, mark) {
   x = Math.round(x); const m = (a, w) => (f > 0 ? x + a : x + 50 - a - w), roll = t % 2;
   box(m(-1, 50), y - 5, 50, 6, G[0]); box(m(0, 34), y - 24, 34, 20, G[2]); box(m(0, 34), y - 24, 34, 1, G[3]); box(m(34, 14), y - 18, 14, 14, G[2]); box(m(36, 9), y - 16, 9, 6, G[0]); box(m(34, 12), y - 18, 12, 1, G[3]);
   box(m(0, 48), y - 9, 48, 2, c); box(m(47, 2), y - 8, 2, 3, G[4]); box(m(0, 1), y - 8, 1, 3, RED);
-  mark(m(12, 11), y - 21); for (const w of [7, 37]) { box(m(w, 8), y - 6, 8, 6, G[0]); box(m(w + 3, 2), y - 4 + roll % 1, 2, 2, G[3]); }
-  if (f) for (let i = 0; i < 22; i += 2) box(m(50 + i, 1), y - 6 + (i % 4 ? 1 : 0), 1, 2 + (i >> 3), i < 9 ? G[3] : G[2]);
+  box(m(36, 9), y - 16, 9, 6, G[0]); box(m(39, 3), y - 14, 3, 4, G[3]); box(m(39, 3), y - 15, 3, 1, G[1]); box(m(33, 1), y - 23, 1, 15, G[0]); mark(m(12, 11), y - 21); for (const w of [7, 37]) wheel(m(w, 8), y, 8);
+  if (f) { beam(f > 0 ? x + 50 : x - 1, y - 7, f); spray(m(7, 8) + 4, y, f); }
 }
 const tower = (x, y) => { box(x, y, 11, 11, RED); for (const i of [2, 5, 8]) box(x + i - (i > 5 ? 0 : 0), y + 2, 1, 2, G[4]); box(x + 2, y + 4, 7, 5, G[4]); box(x + 5, y + 6, 1, 3, RED); };
 const brolly = (x, y) => { box(x, y, 11, 11, BROWN); box(x + 3, y + 2, 5, 1, G[4]); box(x + 2, y + 3, 7, 2, G[4]); box(x + 1, y + 5, 9, 1, G[4]); box(x + 5, y + 5, 1, 4, G[4]); box(x + 4, y + 8, 1, 1, G[4]); };
@@ -116,20 +137,32 @@ const lantern = (x, y) => { box(x, y, 11, 11, G[3]); box(x + 4, y + 1, 3, 1, G[0
 /** Cars going somewhere else. */
 let traffic = [];
 function sedan(x, y, f, c, taxi) {
-  x = Math.round(x); const m = (a, w) => (f > 0 ? x + a : x + 42 - a - w); box(m(0, 42), y - 10, 42, 7, c); box(m(9, 20), y - 16, 20, 6, c); box(m(11, 7), y - 15, 7, 5, G[0]); box(m(20, 7), y - 15, 7, 5, G[0]); box(m(9, 20), y - 17, 20, 1, G[3]); box(m(0, 42), y - 7, 42, 1, G[0]);
-  if (taxi) { box(m(17, 6), y - 20, 6, 3, G[4]); for (let i = 0; i < 40; i += 4) box(m(i, 2), y - 9, 2, 2, G[0]); }
-  box(m(41, 1), y - 9, 1, 2, G[4]); box(m(0, 1), y - 9, 1, 2, RED); for (const w of [6, 29]) { box(m(w, 7), y - 5, 7, 5, G[0]); box(m(w + 3, 1), y - 3, 1, 1, G[3]); }
-  for (let i = 0; i < 18; i += 2) box(m(43 + i, 1), y - 8 + (i % 4 ? 1 : 0), 1, 2 + (i >> 3), i < 8 ? G[3] : G[2]);
+  x = Math.round(x); const m = (a, w) => (f > 0 ? x + a : x + 42 - a - w), up = G[Math.min(4, G.indexOf(c) + 1)]; box(m(-1, 44), y - 11, 44, 9, G[0]); box(m(7, 25), y - 18, 25, 8, G[0]);
+  box(m(0, 42), y - 10, 42, 7, c); box(m(1, 40), y - 10, 40, 1, up); box(m(9, 20), y - 17, 20, 7, c); box(m(8, 1), y - 14, 1, 4, c); box(m(29, 1), y - 15, 1, 5, c); box(m(30, 1), y - 13, 1, 3, c); box(m(10, 18), y - 17, 18, 1, up);
+  box(m(10, 8), y - 15, 8, 5, G[0]); box(m(20, 9), y - 15, 9, 5, G[0]); box(m(22, 3), y - 14, 3, 3, G[3]); box(m(22, 3), y - 15, 3, 1, G[1]); box(m(21, 5), y - 11, 5, 1, G[2]); box(m(11, 2), y - 15, 1, 4, G[2]);
+  box(m(19, 1), y - 9, 1, 5, G[0]); box(m(21, 2), y - 8, 2, 1, G[0]); box(m(0, 42), y - 4, 42, 1, G[0]);
+  if (taxi) { box(m(16, 8), y - 21, 8, 4, G[0]); box(m(17, 6), y - 20, 6, 3, G[4]); for (let i = 0; i < 40; i += 4) { box(m(i, 2), y - 7, 2, 1, G[0]); box(m(i + 2, 2), y - 6, 2, 1, G[0]); } }
+  box(m(40, 2), y - 9, 2, 2, G[4]); box(m(0, 1), y - 9, 1, 2, RED); for (const w of [6, 29]) wheel(m(w, 7), y);
+  beam(f > 0 ? x + 42 : x - 1, y - 7, f); mirror(m(40, 2), y, 2, 9, G[4]); mirror(m(0, 1), y, 1, 6, RED2); spray(m(6, 7) + 3, y, f);
+}
+/** A lorry with whatever a city needs before morning. */
+function lorry(x, y, f, c, _, word = 'BREAD') {
+  x = Math.round(x); const m = (a, w) => (f > 0 ? x + a : x + 64 - a - w); box(m(-1, 46), y - 31, 46, 28, G[0]); box(m(0, 44), y - 30, 44, 25, G[3]); box(m(0, 44), y - 30, 44, 1, G[4]); box(m(0, 44), y - 9, 44, 4, G[2]); letters(word, m(22 - word.length * 2, word.length * 4), y - 21, G[0]); box(m(4, 36), y - 14, 36, 1, G[2]);
+  box(m(44, 20), y - 22, 20, 19, G[0]); box(m(46, 16), y - 21, 16, 16, c); box(m(51, 9), y - 19, 9, 7, G[0]); box(m(54, 3), y - 17, 3, 4, G[3]); box(m(54, 3), y - 18, 3, 1, G[1]); box(m(46, 18), y - 5, 18, 1, G[2]); box(m(62, 2), y - 9, 2, 2, G[4]); box(m(0, 1), y - 8, 1, 2, RED); for (const w of [6, 16, 50]) wheel(m(w, 8), y, 8);
+  beam(f > 0 ? x + 64 : x - 1, y - 7, f, 54); mirror(m(62, 2), y, 2, 9, G[4]); mirror(m(0, 1), y, 1, 6, RED2); spray(m(6, 8) + 4, y, f);
 }
 function bus(x, y, f) {
-  x = Math.round(x); const m = (a, w) => (f > 0 ? x + a : x + 78 - a - w); box(m(0, 78), y - 28, 78, 25, G[2]); box(m(0, 78), y - 28, 78, 1, G[3]); box(m(0, 78), y - 8, 78, 2, G[1]); for (let i = 0; i < 6; i++) { box(m(4 + i * 11, 9), y - 23, 9, 9, i % 4 === 1 ? G[3] : G[4]); if (i % 2) { box(m(7 + i * 11, 4), y - 19, 4, 5, G[0]); box(m(8 + i * 11, 2), y - 21, 2, 2, G[0]); } }
-  box(m(70, 7), y - 23, 7, 14, G[0]); box(m(50, 18), y - 28, 18, 5, G[0]); letters('N 8', m(52, 11), y - 28, G[4]); box(m(77, 1), y - 8, 1, 3, G[4]); box(m(0, 1), y - 9, 1, 3, RED); for (const w of [10, 58]) { box(m(w, 9), y - 7, 9, 7, G[0]); box(m(w + 4, 1), y - 4, 1, 1, G[3]); }
+  x = Math.round(x); const m = (a, w) => (f > 0 ? x + a : x + 78 - a - w); box(m(-1, 80), y - 30, 80, 27, G[0]); box(m(0, 78), y - 28, 78, 25, G[2]); box(m(1, 76), y - 29, 76, 1, G[3]); box(m(0, 78), y - 11, 78, 1, G[3]); box(m(0, 78), y - 8, 78, 2, G[1]); box(m(20, 14), y - 31, 14, 2, G[2]);
+  for (let i = 0; i < 5; i++) { box(m(3 + i * 11, 10), y - 24, 10, 11, G[0]); box(m(4 + i * 11, 8), y - 23, 8, 9, i % 4 === 1 ? G[3] : G[4]); if (i !== 2) { const h = (i * 5) % 3; box(m(6 + i * 11, 5), y - 18, 5, 4, G[1]); box(m(7 + i * 11, 3), y - 21 + (h & 1), 3, 3, G[2]); box(m(7 + i * 11, 3), y - 22 + (h & 1), 3, 1, G[0]); } }
+  box(m(59, 9), y - 24, 9, 20, G[0]); box(m(60, 3), y - 23, 3, 17, G[3]); box(m(64, 3), y - 23, 3, 17, G[3]); box(m(70, 7), y - 23, 7, 12, G[0]); box(m(72, 3), y - 19, 3, 4, G[3]); box(m(71, 5), y - 21, 5, 1, G[2]); box(m(34, 22), y - 30, 22, 6, G[0]); letters('N 8', m(40, 11), y - 29, G[4]);
+  box(m(77, 1), y - 8, 1, 3, G[4]); box(m(0, 1), y - 9, 1, 3, RED); for (const w of [10, 58]) wheel(m(w, 9), y, 9);
+  beam(f > 0 ? x + 78 : x - 1, y - 6, f, 54); mirror(m(4, 50), y, 50, 6, G[3], 2); mirror(m(76, 2), y, 2, 9, G[4]); spray(m(10, 9) + 4, y, f);
 }
 /** The Pennywatch patrol. */
 function bike(x, y, f) { x = Math.round(x); const w = (t >> 1) % 2; for (const a of [0, 14]) { box(x + a + 1, y - 7, 4, 1, G[3]); box(x + a + 1, y - 1, 4, 1, G[3]); box(x + a, y - 6, 1, 5, G[3]); box(x + a + 5, y - 6, 1, 5, G[3]); } box(x + 3, y - 8, 13, 1, G[3]); box(x + 9, y - 6 + w, 2, 3, G[2]); box(x + 6, y - 18, 7, 9, G[1]); box(x + (f > 0 ? 9 : 5), y - 23, 4, 5, G[4]); box(x + (f > 0 ? 8 : 4), y - 25, 6, 2, G[3]); box(x + (f > 0 ? 12 : 3), y - 15, 5, 1, G[1]); box(x + (f > 0 ? 20 : -2), y - 9, 2, 2, G[4]); box(x + 8, y - 15, 3, 3, G[3]); }
 function roll() {
-  if (t % 40 === 0 && traffic.length < 2 && rnd() < .5) { const f = rnd() < .5 ? 1 : -1; if (!traffic.some((c) => c.f === f)) traffic.push({ f, x: f > 0 ? cam.x - 50 : cam.x + cam.w + 10, v: 3.5 + rnd(2), c: G[1 + (rnd(3) | 0)], taxi: rnd() < .4, kind: rnd() < .22 ? 'bus' : rnd() < .2 ? 'bike' : '' }); if (traffic.at(-1)?.kind === 'bike') traffic.at(-1).v = 1.4; }
-  traffic = traffic.filter((c) => (c.x += c.v * c.f) > cam.x - 80 && c.x < cam.x + cam.w + 80); for (const c of [...traffic].sort((a, b) => a.f - b.f)) ({ bus, bike }[c.kind] || sedan)(c.x, c.f > 0 ? 299 : 290, c.f, c.c, c.taxi);
+  if (t % 40 === 0 && traffic.length < 2 && rnd() < .5) { const f = rnd() < .5 ? 1 : -1; if (!traffic.some((c) => c.f === f)) traffic.push({ f, x: f > 0 ? cam.x - 50 : cam.x + cam.w + 10, v: 3.5 + rnd(2), c: G[1 + (rnd(3) | 0)], taxi: rnd() < .4, kind: rnd() < .18 ? 'bus' : rnd() < .2 ? 'lorry' : rnd() < .2 ? 'bike' : '', word: ['BREAD', 'MILK', 'ICE', 'LINEN'][rnd(4) | 0] }); if (traffic.at(-1)?.kind === 'bike') traffic.at(-1).v = 1.4; }
+  traffic = traffic.filter((c) => (c.x += c.v * c.f) > cam.x - 80 && c.x < cam.x + cam.w + 80); for (const c of [...traffic].sort((a, b) => a.f - b.f)) ({ bus, bike, lorry }[c.kind] || sedan)(c.x, c.f > 0 ? 299 : 290, c.f, c.c, c.taxi, c.word);
 }
 /** Where everybody from the cases lives and what they look like from far away. */
 const LOOK = { iris: { coat: G[4], hair: G[0], band: RED }, theo: { coat: G[3], hair: G[0], band: BROWN }, milo: { coat: G[2], hair: G[3] }, dario: { coat: G[1], hair: G[0], skin: G[3], band: G[4] }, rufus: { coat: G[2], hair: G[4], band: G[4] }, abel: { coat: G[1], hair: G[0], hat: true, skin: G[3] }, magnus: { coat: G[0], hair: G[2], band: RED }, nora: { coat: G[1], hair: G[0], skin: G[3], band: BROWN }, vera: { coat: G[1], hair: G[3] }, otis: { coat: G[2], hair: G[3], skin: G[3] } };
@@ -150,14 +183,19 @@ function neighbours() {
     if (who === 'iris') { const f = pic[2]; g.drawImage(f, 908, 250, 31, 18, 908, 250, 31, 18); }
   }
 }
-/** People with somewhere to go. Most of them have an umbrella. */
+/** People with somewhere to go: alone, in twos, with a child, with a dog, with shopping. Some stop at a window for a while, and when it rains, whoever has no umbrella hurries. */
 let folk = [];
+const WINDOWS = [250, 306, 362, 430, 850, 940, 1166, 1290, 1620, 1712];
 function walkers() {
-  if (t % 20 === 0 && folk.length < 10 && rnd() < .85) { const f = rnd() < .5 ? 1 : -1; folk.push({ x: f > 0 ? cam.x - 14 : cam.x + cam.w + 4, f, v: .55 + rnd(.6), coat: G[1 + (rnd(3) | 0)], up: rnd() < .72 && now.rain > .3, dog: rnd() < .16 }); }
-  folk = folk.filter((p) => (p.x += p.v * p.f) > cam.x - 20 && p.x < cam.x + cam.w + 10);
-  for (const p of folk) { man(p.x, 274, { coat: p.coat, hair: G[1], f: p.f, walk: true }); if (p.up) umbrella(p.x | 0, 252); if (p.dog) { const x = (p.x + (p.f > 0 ? 15 : -13)) | 0, w = (t >> 1) % 2; box(x, 269, 7, 3, G[0]); box(x + (p.f > 0 ? 6 : -2), 267, 3, 3, G[0]); box(x + w, 272, 1, 2, G[0]); box(x + 5 - w, 272, 1, 2, G[0]); box(x + (p.f > 0 ? -1 : 7), 267 + w, 1, 2, G[0]); } }
+  const wet = now.rain > .3; if (t % 18 === 0 && folk.length < (now.title ? 7 : 11) && rnd() < .85) { const f = rnd() < .5 ? 1 : -1, kind = ['', '', '', 'two', 'dog', 'kid', ''][rnd(7) | 0], up = wet && rnd() < .72, run = wet && !up && !kind && rnd() < .7; folk.push({ x: f > 0 ? cam.x - 20 : cam.x + cam.w + 8, y: 273 + (rnd(3) | 0), f, v: run ? 1.7 : kind === 'kid' ? .5 : .55 + rnd(.5), coat: G[2 + (rnd(3) | 0)], coat2: G[2 + (rnd(2) | 0)], hair: G[rnd(3) | 0], up, run, kind, long: rnd() < .4, skirt: rnd() < .25, hat: rnd() < .2, scarf: rnd() < .12, bag: ['', '', 'case', 'sack', 'back'][rnd(5) | 0], stop: rnd() < .5 ? WINDOWS[rnd(WINDOWS.length) | 0] : -1, wait: 0 }); }
+  folk = folk.filter((p) => { if (p.wait > 0) p.wait--; else { const o = p.x; p.x += p.v * p.f; if (!p.run && (o - p.stop) * (p.x - p.stop) <= 0) { p.wait = 40 + rnd(60) | 0; p.stop = -1; } } return p.x > cam.x - 34 && p.x < cam.x + cam.w + 24; });
+  for (const p of folk.sort((a, b) => a.y - b.y)) { const walk = p.wait <= 0 && !calm.matches, y = p.y, o = { coat: p.coat, hair: p.hair, f: p.f, walk, long: p.long, skirt: p.skirt, hat: p.hat && !p.up, bag: p.kind ? '' : p.bag, over: p.run }; mirror(p.x + 1, y, 6, 7, G[1]);
+    if (p.kind === 'two') man(p.x - 11 * p.f, y, { ...o, coat: p.coat2, hair: G[2], long: !p.long, skirt: !p.skirt, hat: false }); if (p.kind === 'kid') child(p.x + (p.f > 0 ? 12 : -9), y, p.f, p.scarf ? RED2 : G[3], { walk, hair: G[1], hand: true });
+    man(p.x, y, o); if (p.scarf && p.kind !== 'kid') box(p.x + 1, y - 16, 6, 1, RED2); if (p.up) umbrella(p.x | 0, y - 22, p.kind === 'two' ? -p.f * 5 : 0); if (p.kind === 'dog') dog(p.x + (p.f > 0 ? 17 : -15), y, p.f, walk, p.x + 4); }
 }
-const umbrella = (x, y) => { box(x + 1, y - 6, 6, 1, G[3]); box(x - 1, y - 5, 10, 1, G[3]); box(x - 3, y - 4, 14, 2, G[2]); box(x + 7, y - 2, 1, 14, G[2]); };
+/** It pulls, stops with its walker and wags. */
+function dog(x, y, f, walk, hand) { x = Math.round(x); const w = walk ? (t >> 1) % 2 : 0, n = Math.abs(hand - x); for (let i = 3; i < n; i += 2) box(hand + (x - hand) * i / n, y - 8 + Math.sin(i / n * 3) * 2 + i / n * 2, 1, 1, G[3]); box(x - 1, y - 7, 9, 6, G[0]); box(x, y - 6, 7, 3, G[2]); box(x + (f > 0 ? 5 : -2), y - 9, 4, 4, G[2]); box(x + (f > 0 ? 9 : -3), y - 7, 1, 1, G[0]); box(x + (f > 0 ? 5 : 1), y - 10, 1, 2, G[1]); box(x + w, y - 3, 1, 3, G[2]); box(x + 2 - w, y - 3, 1, 3, G[1]); box(x + 5 - w, y - 3, 1, 3, G[2]); box(x + 4 + w, y - 3, 1, 3, G[1]); box(x + (f > 0 ? -1 : 7), y - 8 + (t >> 1) % 2, 1, 2, G[2]); }
+const umbrella = (x, y, d = 0) => { x += d; box(x + 4, y - 7, 1, 1, G[3]); box(x, y - 6, 8, 1, G[0]); box(x - 3, y - 5, 14, 1, G[0]); box(x - 5, y - 4, 18, 4, G[0]); box(x + 1, y - 6, 6, 1, G[3]); box(x - 2, y - 5, 12, 1, G[3]); box(x - 4, y - 4, 16, 2, G[2]); for (const i of [-4, 0, 7, 11]) box(x + i, y - 2, 1, 1, G[2]); box(x + 1, y - 5, 1, 3, G[1]); box(x + 6, y - 5, 1, 3, G[1]); box(x + 7 - d, y - 2, 1, 12, G[3]); if (now.rain > .3) { if (t % 7 < 3) box(x - 4, y + (t % 7) * 4, 1, 2, G[3]); if ((t + 4) % 9 < 3) box(x + 11, y + ((t + 4) % 9) * 4, 1, 2, G[3]); } };
 // The title screen tells the case without a word: a crash, an argument, two agencies arrive, somebody goes for the phone. Then again.
 const ACT = { red: 11, brown: 17, call: 27, leave: 41, end: 50 };
 let act = 0, spot = {};
@@ -234,6 +272,41 @@ const CAST = {
   quarrel: () => { sedan(1796, 289, 1, G[3]); sedan(1838, 290, -1, G[1]); for (let i = 0; i < 5; i++) box(1836 + (i * 5) % 9, 287 + i % 3, 1, 1, G[4]); const a = (t >> 4) % 2, z = (t >> 2) % 3; for (const [x, f, on, c, hh] of [[1826, 1, a === 0, G[4], G[1]], [1852, -1, a === 1, G[2], G[4]]]) { man(x, 273, { coat: c, hair: hh, f, arm: on ? 3 + z : 0 }); box(f > 0 ? x + 9 : x - 6, on ? 254 - z : 263, 5, 6, G[4]); box(f > 0 ? x + 10 : x - 5, on ? 256 - z : 265, 3, 1, RED); } },
   locked: () => { const u = Math.min(1, since / 60), b = since > 110; man(b ? 978 - (since - 110) * .5 : 940 + u * 38, 273, { coat: G[3], hair: G[0], f: b ? -1 : 1, walk: b || u < 1, arm: !b && u === 1 && (t >> 2) % 2 ? 5 : 0 }); },
 };
+/** Whether it is a day one can see by; a storm is dark even at noon. */
+const light = () => now.day && now.sky !== 'storm';
+/** The sky behind the towers: flat bands, clouds in three sizes with a lit and a shaded side, now and then an aeroplane. */
+const SKY = new Map();
+function clouds(key, seed, size, mid, top, low) {
+  if (SKY.has(key)) return SKY.get(key); const c = document.createElement('canvas'), W = 960, H = 120; c.width = W; c.height = H; const q = c.getContext('2d'); let n = seed; const r = () => (n = (n * 16807) % 2147483647) / 2147483647, h = new Float32Array(W), d = new Float32Array(W);
+  for (let i = 0; i < 9; i++) { const x0 = i * W / 9 + r() * 60, w = size * (1 + r() * 1.6), base = 30 + r() * 70 | 0; h.fill(0); d.fill(0); for (let b = 0; b < 7; b++) { const cx = (b + .5) / 7 * w, R = (.10 + .14 * r()) * w * (1 - Math.abs(b - 3) / 5); for (let x = Math.ceil(cx - R); x < cx + R; x++) if (x >= 0 && x < W) h[x] = Math.max(h[x], Math.sqrt(R * R - (x - cx) ** 2) * .55); }
+    for (let x = 0; x < w; x++) if (h[x] > 0) { const X = (x0 + x) % W | 0, u = Math.round(h[x]), l = 1 + (Math.sin(x / 9) + 1.2) * 1.4 | 0; q.fillStyle = mid; q.fillRect(X, base - u, 1, u + l); q.fillStyle = top; q.fillRect(X, base - u, 1, Math.min(u, 1 + (u > 7 ? 1 : 0))); q.fillStyle = low; q.fillRect(X, base + l - 2, 1, 2); } }
+  SKY.set(key, c); return c;
+}
+function sky(px) {
+  const d = light(), y0 = cam.y; box(cam.x, y0, cam.w, cam.h, d ? G[3] : G[0]); const dots = (y, c, n) => { for (let i = 0; i < 3; i++) for (let x = cam.x + (i % 2) * 2; x < cam.x + cam.w; x += n) box(x, y + i * 2, 1, 1, c); };
+  if (!d) { box(cam.x, 156, cam.w, 126, G[1]); dots(150, G[1], 4); } if (now.sky === 'clear' && !now.day) heaven(px);
+  const v = now.sky === 'storm' ? 1.1 : now.sky === 'clear' ? .16 : .3; if (now.sky === 'clear' && !d) return plane(px);
+  if (now.sky === 'fog') { if (d) { box(cam.x, 120, cam.w, 160, G[2]); dots(114, G[2], 4); box(cam.x, 190, cam.w, 90, G[2]); } return; }
+  for (const [k, sp, y, size, m, top, low] of d ? [['da', .5, -8, 60, G[3], G[4], G[2]], ['db', 1, 10, 70, G[4], G[4], G[2]]] : [['na', .5, 4, 60, G[0], G[1], G[1]], ['nb', 1, -18, 110, G[0], G[1], G[1]]]) { const c = clouds(k, k.charCodeAt(0) * 97 + k.charCodeAt(1), size, m, top, low), o = ((calm.matches ? 0 : t) * v * sp + px * .3) % 960; for (let yy = y, r = 0; yy > y0 - 130; yy -= 104, r++) { const o2 = (((o - r * 322) % 960) + 960) % 960; for (let x = Math.floor((cam.x + o2) / 960) * 960 - o2; x < cam.x + cam.w; x += 960) g.drawImage(c, Math.round(x), yy); } }
+  plane(px);
+}
+/** Somebody flies over the city and doesn't know it. */
+function plane(px) { if (now.sky === 'fog' || now.sky === 'storm' || calm.matches) return; const u = (t * .7 + 300) % 1500, x = px + 1100 - u, y = 30 + u * .012; if (u > 1100) return; if (light()) { box(x, y, 5, 1, G[1]); box(x + 4, y - 1, 1, 1, G[1]); box(x + 1, y + 1, 2, 1, G[1]); for (let i = 8; i < 60; i += 2) box(x + i, y, 1, 1, G[4]); } else { box(x, y, 1, 1, G[3]); if (t % 14 < 2) box(x + 2, y, 2, 1, RED); if ((t + 5) % 14 < 1) box(x + 5, y, 1, 1, G[4]); } }
+/** What the wind carries: leaves from the bare trees, a sheet of newspaper. */
+let leaves = [], sheet = null;
+const TREES = [712, 478, 1228, 1308, 1528, 1663, 1883, 1960, 1988];
+function wind() {
+  if (calm.matches) return; const hard = now.sky === 'storm' ? 3 : 1;
+  if (t % (hard > 1 ? 4 : 11) === 0 && leaves.length < 16) { const near = TREES.filter((x) => x > cam.x - 60 && x < cam.x + cam.w + 60); if (near.length) leaves.push({ x: near[rnd(near.length) | 0] + rnd(16) - 8, y: 236 + rnd(24), v: .5 + rnd(.7), a: rnd(9), c: rnd() < .3 ? BROWN : G[2 + (rnd(2) | 0)] }); }
+  leaves = leaves.filter((l) => l.a < 200); for (const l of leaves) { l.a += 1; if (l.y < 275 + (l.v * 12 | 0)) { l.y += .55; l.x += Math.sin(l.a / 5) * 1.2 + .3 * hard; } else if ((l.a / 30 | 0) % 3 === 0 || hard > 1) l.x += 1.1 * hard; box(l.x, l.y, l.a % 8 < 4 ? 2 : 1, l.a % 8 < 4 ? 1 : 2, l.c); }
+  if (!sheet && t % 90 === 0 && rnd() < .35 && now.rain < .5) sheet = { x: cam.x - 10, a: 0 }; if (sheet) { const s = sheet; s.a++; const gust = Math.max(0, Math.sin(s.a / 17)); s.x += gust * 3.2 * hard; const y = 277 - Math.abs(Math.sin(s.a / 9)) * 11 * gust, w = 3 + (Math.abs(Math.sin(s.a / 6 * (gust > .1 ? 1 : 0))) * 4 | 0); box(s.x - 1, y - 1, w + 2, 6, G[0]); box(s.x, y, w, 4, G[4]); box(s.x + 1, y + 1, w - 2, 1, G[2]); if (s.x > cam.x + cam.w + 20 || s.a > 900) sheet = null; }
+}
+/** Rain runs off the roofs and awnings, gathers in a gutter, and goes on dripping for a while after it stops. */
+const DRIPS = [[402, 212], [421, 212], [449, 212], [480, 212], [719, 247], [752, 247], [788, 247], [809, 172], [899, 174], [1017, 174], [1027, 187], [1106, 194], [1166, 200], [1201, 239], [1232, 235], [1236, 227], [1304, 227], [1660, 212], [1766, 212], [1452, 197], [1530, 121], [312, 217], [240, 176]];
+function drips() { if (now.rain < .1 || calm.matches) return; DRIPS.forEach(([x, y], i) => { if (x < cam.x || x > cam.x + cam.w) return; const n = now.rain > .5 ? 2 : 1; for (let k = 0; k < n; k++) { const a = (t + i * 13 + k * 9) % 19, q = y + a * a * .55; if (q < 272) box(x, q, 1, 2, G[3]); else if (a < 16) { box(x - 1, 272, 1, 1, G[3]); box(x + 1, 271, 1, 1, G[3]); } } }); }
+/** Rings where drops fall into puddles. */
+const PUDDLES = [[60, 284, 22], [330, 281, 26], [560, 285, 30], [690, 280, 18], [905, 284, 24], [1052, 281, 20], [1226, 285, 28], [1390, 281, 22], [1586, 284, 26], [1816, 282, 24]];
+function puddles() { if (now.rain < .1) return; for (const [x, y, w] of PUDDLES) { if (x + w < cam.x || x > cam.x + cam.w) continue; box(x + 2, y, w - 4, 1, G[2]); box(x, y + 1, w, 2, G[1]); box(x + 3, y + 3, w - 7, 1, G[1]); if (!calm.matches) for (let i = 0; i < 3; i++) { const a = (t + i * 5 + x) % 15, q = x + 4 + ((((t + i * 5 + x) / 15 | 0) * 37 + i * 11) % (w - 8)); if (a < 7) { box(q - a / 2, y + 1, 1 + a, 1, a < 3 ? G[4] : G[3]); } } } }
 /** A frosty night: the stars and a moon that stays where it is. */
 function heaven(px) { for (let i = 0; i < 90; i++) { const x = px + (i * 331) % 1900, y = (i * 47) % 30; if ((t + i * 17) % 71 > 3) box(x, y, 1, 1, G[i % 5 ? 2 : 4]); } for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const d = x * x + y * y; if (d < 34) box(px + 560 + x, 15 + y, 1, 1, G[(x - 2) ** 2 + (y + 1) ** 2 < 3 ? 3 : 4]); else if (d < 66 && (x + y) % 2) box(px + 560 + x, 15 + y, 1, 1, G[1]); } }
 /** The fourteen lamps of Third Street. One goes out every night, from both ends towards the one under your window. now.lit says how many still burn. */
@@ -253,20 +326,18 @@ function gloom() {
 }
 function street() {
   const [far, near, front, wreck] = pic, W = SW, px = Math.round(cam.x * .8);
-  if (cam.y < 0) for (let y = -8; y > cam.y - 8; y -= 8) g.drawImage(far, 0, 0, W, 8, px, y, W, 8);
-  g.drawImage(far, px, 0);
+  sky(px); g.drawImage(far, px, 0);
   if (now.sky === 'storm') { if (!calm.matches && flash <= 0 && rnd() < 1 / (FPS * 20)) { flash = 7; on.event('thunder'); } if (flash > 0) flash--; if ([6, 5, 2].includes(flash)) for (let y = cam.y; y < 160; y += 2) for (let x = cam.x + (y % 4 ? 1 : 0); x < cam.x + cam.w; x += 3) box(x, y, 1, 1, G[3]); }
-  if (now.sky === 'clear' && !now.day) heaven(px);
   // far away: warning lights on the towers, windows going on and off, birds by day
-  if (t % 30 < 15) for (const [x, y] of [[287, 82], [430, 30], [671, 51], [693, 39], [1236, 28]]) box(px + x - 1, y, 2, 2, RED);
+  if (!light() && t % 30 < 15) for (const [x, y] of [[287, 82], [430, 30], [671, 51], [693, 39], [1236, 28]]) box(px + x - 1, y, 2, 2, RED);
   if (!now.day) for (let i = 0; i < 40; i++) { const q = (t + i * 53) / 190 | 0; if ((q * 7 + i * 13) % 5 < 2) box(px + 20 + (i * 397) % 1960, 112 + (i * 71) % 44, 1, 2, G[3]); }
   else if (now.sky !== 'storm') for (let i = 0; i < 6; i++) { const x = cam.x + (t * .8 + i * 9 + (i % 2) * 5) % 900 - 100, y = 44 + i * 3 % 11 + Math.sin(t / 30) * 6, w = (t + i) % 4 < 2; box(x, y, 1, 1, G[0]); box(x - 1, y + (w ? -1 : 0), 1, 1, G[0]); box(x + 1, y + (w ? -1 : 0), 1, 1, G[0]); }
   g.drawImage(near, 0, 0);
   // elevated train
   if (--train < -390) train = Math.round(FPS * (26 + rnd(26))); if (train === 0) { ghost = !now.day && !now.title && rnd() < .3; if (!ghost) on.event('train'); }
-  if (train < 0) for (let c = 0; c < 6; c++) { const x = 2010 + train * 6 + c * 46; box(x, 146, 44, 13, G[1]); box(x, 146, 44, 1, G[2]); for (let i = 3; i < 40; i += 6) box(x + i, 149, 4, 4, ghost ? G[0] : (i + c) % 5 ? G[4] : G[3]); box(x, 156, 44, 1, c === 0 && !ghost ? RED2 : G[2]); }
+  if (train < 0) for (let c = 0; c < 6; c++) { const x = 2010 + train * 6 + c * 46; box(x, 146, 44, 13, G[1]); box(x, 145, 44, 1, G[0]); box(x, 146, 44, 1, G[2]); box(x + 43, 150, 3, 7, G[0]); for (let i = 3; i < 40; i += 6) { box(x + i, 149, 4, 5, ghost ? G[0] : (i + c) % 5 ? G[4] : G[3]); if (!ghost && (i * 7 + c * 5) % 4 === 0) { box(x + i + 1, 150, 2, 2, G[1]); box(x + i, 152, 4, 2, G[1]); } } box(x, 156, 44, 1, c === 0 && !ghost ? RED2 : G[2]); for (const w of [6, 13, 30, 37]) box(x + w + t % 2, 159, 3, 1, G[2]); if (!ghost && c === 2 && t % 23 < 2) for (let i = 0; i < 6; i++) box(x + 20 + rnd(14) - 7, 159 + rnd(7), 1, 1, G[4]); }
   if (now.sky === 'fog') fog(1);
-  g.drawImage(front, 0, 0); if (!now.day) gloom(); lamps();
+  g.drawImage(front, 0, 0); if (!now.day) gloom(); puddles(); lamps();
   // the clock of the depot goes, the drying line and the flag move
   city(); box(550, 158, 1, 1, G[0]); for (let i = 0; i < 6; i++) box(550 + Math.sin(t / 80) * i, 158 - Math.cos(t / 80) * i, 1, 1, RED);
   if (now.boards) { for (let y = 226; y < 269; y++) for (let x = 820 + (y % 2); x < 879; x += 2) box(x, y, 1, 1, G[0]); for (const [y, d] of [[232, 1], [244, -1], [256, 1]]) for (let x = 816; x < 882; x++) box(x, y + d * ((x - 849) / 16 | 0), 1, 4, x % 13 ? G[2] : G[3]); }
@@ -284,12 +355,12 @@ function street() {
   man(1400 + Math.round(Math.sin(t / 60) * 9), 273, { coat: G[1], hair: G[0], f: Math.cos(t / 60) > 0 ? 1 : -1, band: RED, walk: true }); man(1230, 273, { coat: G[2], hair: G[4], f: 1, arm: t % 90 < 14 ? 5 : 0 }); if (now.watch) third(now.watch, 274, 1); for (const k of now.casts || []) CAST[k]();
   // the wet road moves
   if (!calm.matches) for (let y = 274; y < 299; y += 1) { const s = Math.round(Math.sin(t / 5 + y * .9) * (.6 + (y - ROAD) / 22)); if (s) g.drawImage(buf, 0, y - cam.y, cam.w, 1, cam.x + s, y, cam.w, 1); }
-  walkers(); if (!now.title && !now.look) roll(); if (now.cars) g.drawImage(wreck, 812, 272);
+  drips(); walkers(); wind(); if (!now.title && !now.look) roll(); if (now.cars) g.drawImage(wreck, 812, 272);
   shift(() => {
     if (now.guards) { for (const x of [150, 160]) man(x, 212, { coat: G[1], hair: G[0], f: -1, band: RED, arm: x === 150 && (t >> 4) % 5 === 0 ? 4 : 0 }); van(14, 238, 1, RED, tower); }
     if (now.title) { argument(); if (calling()) ring(); }
   });
-  if (t % 5 === 0) puffs.push({ x: [921, 1032, 584, 1300, 207, 1760][t / 5 % 6 | 0] + rnd(3), y: [144, 294, 130, 292, 166, 293][t / 5 % 6 | 0], a: 0, life: 34, c: G[2] }); puffs = puffs.filter((p) => p.a++ < p.life); drawSmoke();
+  if (t % 5 === 0) puffs.push({ x: [921, 1032, 584, 1300, 207, 1760][t / 5 % 6 | 0] + rnd(3), y: [144, 294, 130, 292, 166, 293][t / 5 % 6 | 0], a: 0, life: 40, c: G[2] }); puffs = puffs.filter((p) => p.a++ < p.life); drawSmoke();
   if (now.sky === 'fog') fog(2);
   if (!calm.matches && !now.title && now.sky === 'fog' && rnd() < 1 / (FPS * 30)) on.event('horn');
   if (now.rain > .05) fall(cam.w * .8, cam.x, cam.y, cam.w + 20, SH - cam.y, outside, ROAD);

@@ -1,5 +1,5 @@
 // Words of the interface. English first, Czech second.
-export const VERSION = '1.7.0';
+export const VERSION = '1.8.0';
 export const T = {
   pcOnly: ['Tertius is played on a computer.', 'Tertius se hraje na počítači.'], pcWhy: ['Send yourself the link and open it there. The arbiter’s desk won’t fit on a small screen.', 'Pošli si odkaz a otevři ho tam. Stůl rozhodce se na malou obrazovku nevejde.'], send: ['Send the link', 'Poslat odkaz'],
   start: ['Pick up the phone', 'Zvednout telefon'], resume: ['Back to the case', 'Zpátky k případu'], resumeEnd: ['What is left of it', 'Co po tobě zůstalo'], music: ['Music', 'Hudba'], sound: ['Sounds', 'Zvuky'], on: ['on', 'zapnutá'], off: ['off', 'vypnutá'], on2: ['on', 'zapnuté'], off2: ['off', 'vypnuté'], cont: ['Continue', 'Pokračovat'], again: ['Start over', 'Začít znovu'],
@@ -9,7 +9,7 @@ export const T = {
   declineAsk: ['Turn this case down? They will settle it some other way.', 'Opravdu případ odmítnout? Vyřeší si to jinak.'],
   againAsk: ['Start over? The current game will be lost.', 'Začít znovu? Rozehraná hra se ztratí.'], yes: ['Yes', 'Ano'], no: ['No, go back', 'Ne, zpět'],
   skipFilm: ['Skip', 'Přeskočit'], skip: ['Skip the call', 'Přeskočit hovor'], phoneCall: ['A phone call', 'Telefonát'], tip: ['Silas’s note', 'Silasův lístek'], how: ['How it works here', 'Jak to tu chodí'],
-  look: ['Look around', 'Rozhlédnout se'], lookHelp: ['Traces found: {n} of {m}', 'Nalezené stopy: {n} z {m}'], openFile: ['Open the file', 'Otevřít spis'], lookAgain: ['Look around again', 'Znovu se rozhlédnout'], seen: ['in the file', 'už je ve spisu'],
+  look: ['Look around', 'Rozhlédnout se'], lookHelp: ['Traces found: {n} of {m}', 'Nalezené stopy: {n} z {m}'], leaveIt: ['Leave it for now', 'Zatím nechat být'], fromPlace: ['What else you saw there', 'Co tam bylo ještě vidět'], openFile: ['Open the file', 'Otevřít spis'], lookAgain: ['Look around again', 'Znovu se rozhlédnout'], seen: ['in the file', 'už je ve spisu'],
   file: ['The file', 'Spis'], fileHelp: ['Find two underlined places that don’t fit together.', 'Najdi dvě podtržená místa, která k sobě nesedí.'], from: ['from', 'dodává'], joinHelp: ['Find two underlined places that belong together.', 'Najdi dvě podtržená místa, která patří k sobě.'], joined: ['Together', 'Dohromady'], joinedN: ['What you have put together: {n}', 'Co už dává smysl: {n}'], noJoin: ['These two have nothing to do with each other.', 'Tahle dvě spolu nesouvisí.'], neutral: ['from neither side', 'od nikoho z nich'],
   picked: ['Marked. Now the second place.', 'Označeno. Teď druhé místo.'], found: ['Contradiction', 'Rozpor'], noLink: ['These two don’t contradict each other.', 'Tahle dvě si neodporují.'], againstWho: ['Speaks against', 'Mluví proti'], foundN: ['Contradictions found: {n}', 'Nalezené rozpory: {n}'], buy: ['Buy for {n}', 'Koupit za {n}'], poor: ['You can’t afford it.', 'Na to nemáš.'], forSale: ['For sale', 'Na prodej'],
   toHearing: ['Question them', 'Jít se ptát'], toFile: ['Back to the file', 'Zpátky ke spisu'], hearing: ['Hearing', 'Výslech'],

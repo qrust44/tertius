@@ -1,5 +1,5 @@
 // Ten people play the whole game, each in a way of their own, by clicking what is on the screen. Run: node test/ways.cjs way [seconds]. When the time is up, the game is put aside (WAYS=dir, or the temporary folder) and the next run goes on with it.
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
+const solve = require('./solve.cjs'), { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const ROOT = path.join(__dirname, '..'), TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2', webm: 'video/webm', webp: 'image/webp', json: 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, q.url.split('?')[0] === '/' ? 'index.html' : decodeURI(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] || 'text/plain' }); fs.createReadStream(f).pipe(r); });
 const WAYS = {
@@ -17,6 +17,7 @@ const [way = 'hurry', SECS = 100] = process.argv.slice(2), W = WAYS[way], bag = 
       return { keys: [...(d || document).querySelectorAll('[data-k]')].filter((e) => !e.disabled && e.getClientRects().length).map((e) => ({ k: e.dataset.k, on: e.getAttribute('aria-pressed') === 'true', daily: e.matches('.daily') })), dialog: !!d, body: document.body.className, n: s?.n, phase: s?.phase, picked: [...document.querySelectorAll('.verdict fieldset')].map((f) => !!f.querySelector('[aria-pressed=true]')), odd: (text.match(/undefined|NaN|\[object|\{\w+\}|\[\[/) || [''])[0], wide: document.documentElement.scrollWidth - innerWidth, h1: document.querySelector('h1')?.textContent, busy: !!document.querySelector('.sent') || document.body.matches('.loading') }; });
     if (v.busy) { await p.waitForTimeout(30); continue; }
     if (v.odd) bad.push(`odd text ${v.odd}`); if (v.wide > 1) bad.push(`wider than the window by ${v.wide}`);
+    if (await p.locator('.closeup').count()) { try { await solve(p, !!W.keys); } catch (e) { bad.push(String(e).slice(0, 200)); } continue; }
     const has = (k) => v.keys.find((e) => e.k === k), any = (re) => v.keys.filter((e) => re.test(e.k)), day = (v.n ?? 0) + 1; let go = null;
     const pick = (l) => l.length ? (W.last ? l.at(-1) : l[0]).k : null;
     if (v.phase === 'end' && has('whatif') && !v.dialog) { over = true; break; }

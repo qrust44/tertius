@@ -20,11 +20,11 @@ def city(day=False,near=False):
     yy,xx=np.mgrid[0:SH,0:SW];random.seed(31 if near else 23);Z=60
     v=np.clip((.20 if day else .03)+(.45 if day else .34)*(yy/GR)**1.6,0,1)
     if day:v+=.05*np.sin(xx/47.+3*np.sin(yy/31.))*(yy<150)
-    im=Image.fromarray((np.clip(v,0,1)*255).astype('uint8'));d=ImageDraw.Draw(im);z=Image.new('L',(SW,SH),0);dz=ImageDraw.Draw(z);m=Image.new('L',(SW,SH),0 if near else 255);dm=ImageDraw.Draw(m)
+    im=Image.fromarray((np.clip(v,0,1)*255).astype('uint8'));d=ImageDraw.Draw(im);z=Image.new('L',(SW,SH),0);dz=ImageDraw.Draw(z);m=Image.new('L',(SW,SH),0);dm=ImageDraw.Draw(m)
     def R(q,f):d.rectangle(q,fill=f);dm.rectangle(q,fill=255)
     def L(q,f):d.line(q,fill=f);dm.line(q,fill=255)
     def P(q,f):d.polygon(q,fill=f);dm.polygon(q,fill=255)
-    rows=[(62,135,18 if not day else 62)] if near else [(120,235,62 if not day else 118),(90,180,46 if not day else 96)]
+    rows=[(62,135,18 if not day else 62)] if near else [(120,235,62 if not day else 118),(90,180,46 if not day else 70)]
     for lo,hi,shade in rows:
         x=128 if near else -4
         while x<SW:
@@ -48,7 +48,6 @@ def city(day=False,near=False):
         R([0,Z+116,112,Z+118],0);R([106,Z+100,113,GR],0);R([0,Z+100,4,GR],0)
         for x in range(4,106,17):L([x,Z+103,x,Z+117],0);L([x,Z+117,x+17,Z+103],0);L([x,Z+103,x+17,Z+117],0)
     o=ink(np.array(im)/255.,np.array(z))
-    if not near:return Image.fromarray(o)
     return Image.fromarray(np.dstack([o,np.array(m)]))
 def level(c):return min(4,max(0,int(c/64+.5)))
 RAMPS=[[hx(c) for c in q] for q in(PA,RE,BR)]
@@ -74,8 +73,16 @@ def street(theo="lit",cafe="lit"):
         elif roof=='mans':p.poly([(x0-5,top),(x0+12,top-17),(x1-12,top-17),(x1+5,top)],20);p.line([(x0-5,top),(x0+12,top-17),(x1-12,top-17)],128)
         else:R(x0-2,top-4,x1+2,top,14);p.line([(x0-2,top-4),(x1+2,top-4)],128)
         R(x0,top,x1,G,wall,z)
-        for y in range(top+2,G,4):
-            for x in range(x0+((y//4)%2)*4,x1,8):p.dot(x,y,0)
+        # bricks show only where the plaster has come off, under a cornice, with a darker foot
+        rb=random.Random(x0*7+top);wide=x1-x0;dark=max(0,wall-64) if wall>64 else 0
+        for _ in range(max(3,wide*(G-top)//900)):
+            cx,cy=rb.randint(x0+3,x1-8),rb.randint(top+8,G-10);w,h=rb.randint(5,13),rb.randint(2,4)
+            for j in range(h):
+                e=rb.randint(0,3)
+                for x in range(cx+e+(j%2)*3,min(x1-3,cx+w-rb.randint(0,3)),6):p.line([(x,cy+j*3),(x+3,cy+j*3)],dark)
+        if roof=='flat':R(x0-1,top,x1+1,top+1,wall+64);R(x0,top+3,x1,top+3,dark);[R(x,top+2,x+1,top+3,dark) for x in range(x0+3,x1-2,6)]
+        R(x0,G-5,x1,G,dark);R(x0,G-5,x1,G-5,wall+64)
+        R(x0,top+2,x0,G-6,wall+64)
     def room(x0,y0,x1,y1,wall,light,z=0):
         R(x0-1,y0-1,x1+1,y1+1,4);R(x0,y0,x1,y1,wall,z);R(x0,y1-1,x1,y1,70,2);rooms.append((x0,y0,x1,y1,light,wall))
     def hoarding(x,y,legs,foot):

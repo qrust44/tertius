@@ -8,6 +8,7 @@ import { T, VERSION } from './ui.js';
 import * as scene from './scene.js';
 import * as movie from './film.js';
 import { LINES, TINTS, NAMED } from './lines.js';
+import { TASKS, search } from './search.js';
 import { NIGHTS, play as perform, soon as fetchNight, thing } from './nights.js';
 import { FOLEY } from './foley.js';
 import { lasts } from './synth.js';
@@ -18,7 +19,7 @@ const $ = (s, e = document) => e.querySelector(s), KEY = 'tertius.save', LANG = 
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode: play without saving */ } } };
 let lang = ['en', 'cs'].includes(store.get(LANG)) ? store.get(LANG) : ((navigator.languages || [navigator.language])[0] || '').toLowerCase().startsWith('cs') ? 'cs' : 'en';
 let s = load(), title = true, pick = null, note = '', draft = {}, lastView = '';
-let stage = 'day', arr = 0, seat = '', butt = false, mail = 0, call = 0, again = false, looking = false, trace = '', talkAt = 0, just = '', busy = false, binder = false, page = 0, reading = 0, what = null, trip = null, dark = null;   // where we are inside a scene; not saved
+let stage = 'day', arr = 0, seat = '', butt = false, mail = 0, call = 0, again = false, looking = false, trace = '', near = '', spied = new Set(), talkAt = 0, just = '', busy = false, binder = false, page = 0, reading = 0, what = null, trip = null, dark = null;   // where we are inside a scene; not saved
 let cs = cases[Math.min(s?.n ?? 0, cases.length - 1)], day = DAYS[cs.day];
 
 function load() { try { const x = JSON.parse(store.get(KEY)); return R.valid(x, cases) ? { seen: {}, notes: {}, back: null, ...x } : null; } catch { return null; } }
@@ -176,14 +177,16 @@ const SCREENS = {
   arrival: () => { const lines = coming(), a = lines[arr], end = arr === lines.length - 1; return facing({ ...a, title: c(cs.title), props: laid(lines.slice(0, arr + 1)), role: lines.findIndex((x) => x.who === a.who) === arr, say: c(a.say, a.v), tip: end ? hint(t('how'), c(cs.terms)) : '', table: slips(end ? btn('accept', t('accept'), 'main') + btn('decline', t('decline')) : btn('next', t('cont'), 'main next')) }); },
 
   look: () => { const all = R.traces(s, cs), done = all.filter((d) => s.bought.includes(d.id)), d = all.find((x) => x.id === trace);
-    return { cls: 'looking', scene: cs.site === 'street' ? street({ day: false, look: true, focus: cs.focus || 936, cars: false }) : room({ look: true, mid: (Math.min(...all.map((d) => d.at[0])) + Math.max(...all.map((d) => d.at[0]))) / 2, label: t('scPlace') }), html: `<h1 class="vh">${t('look')}</h1>${tip('look')}
-    ${all.map((x) => `<button type="button" class="spot ${done.includes(x) ? 'seen' : ''}" data-k="look:${x.id}" data-at="${x.at}"><i aria-hidden="true"></i><span>${c(x.spot)}</span></button>`).join('')}
-    <div class="under ${cs.site === 'street' ? 'beside' : ''}">${d ? `<article class="paper trace"><h2>${c(d.title)}</h2>${d.rows.map((r) => `<p>${c(r).replace(/\[\[\w+\|(.+?)\]\]/g, '<b>$1</b>')}</p>`).join('')}</article>` : ''}<div class="choices row"><span class="count">${done.length === all.length && R.dug(s, cs).walk ? t('lookPaid', { n: R.WALK }) : t('lookHelp', { n: done.length, m: all.length })}</span>${btn('open', t('openFile'), done.length === all.length ? 'main next' : '')}</div></div>` }; },
+    return { cls: 'looking', scene: cs.site === 'street' ? street({ day: false, look: true, focus: cs.focus || 936, cars: false }) : room({ look: true, mid: (Math.min(...all.map((d) => d.at[0])) + Math.max(...all.map((d) => d.at[0]))) / 2, label: t('scPlace') }), html: `<h1 class="vh">${t('look')}</h1>
+    <div class="lamplight" aria-hidden="true"></div>${near ? `<section class="closer" aria-label="${c(all.find((x) => x.id === near).spot)}"><p class="ask4">${c(TASKS[`${cs.id}.${near}`].tip)}</p><div class="hole"></div>${btn('leaveit', t('leaveIt'), 'small')}</section>` : ''}
+    ${near ? '' : all.map((x) => `<button type="button" class="spot ${done.includes(x) ? 'seen' : ''} ${spied.has(x.id) || done.includes(x) ? 'lit' : ''}" data-k="look:${x.id}" data-at="${x.at}"><i aria-hidden="true"></i><span>${c(x.spot)}</span></button>`).join('')}
+    <div class="under ${cs.site === 'street' ? 'beside' : ''}" ${near ? 'hidden' : ''}>${d ? `<article class="paper trace"><h2>${c(d.title)}</h2>${d.rows.map((r) => `<p>${c(r).replace(/\[\[\w+\|(.+?)\]\]/g, '<b>$1</b>')}</p>`).join('')}</article>` : tip('look')}<div class="choices row"><span class="count">${done.length === all.length && R.dug(s, cs).walk ? t('lookPaid', { n: R.WALK }) : t('lookHelp', { n: done.length, m: all.length })}</span>${btn('open', t('openFile'), done.length === all.length ? 'main next' : '')}</div></div>` }; },
 
   file: () => { const sale = R.forSale(s, cs), paid = sale.length && tip('buy'); return { scene: desk(), cls: `desk ${s.n ? '' : 'teach'}`, html: `
     <header class="sides"><h1>${t('file')}: ${c(cs.title)}</h1>${parties(true)}</header>
     ${tip(cs.third ? (s.found.length ? 'joined' : 'third') : s.found.length ? 'linked' : pick ? 'picked' : 'file') || `<p class="lead">${t(cs.third ? 'joinHelp' : 'fileHelp')}</p>`}<p class="note" role="status">${note}</p>
-    <div class="papers">${R.documents(s, cs).map((d) => `<article class="paper doc-${d.id} by-${d.by && WHO[d.by].agency || 'none'}">${d.by ? `<p class="by">${t('from')} <b>${WHO[d.by].name}</b> ${chip(d.by)}</p>` : `<p class="by">${t('neutral')}</p>`}<h2>${c(d.title)}</h2>${d.id === 'photo' ? EXTRA.photo() : ''}${d.rows.map((r) => `<p>${marks(c(r))}</p>`).join('')}${d.note ? `<p class="margin">${c(d.note)}</p>` : ''}${d.id === 'statement' ? EXTRA.statement() : ''}</article>`).join('')}
+    <div class="papers">${R.documents(s, cs).filter((d) => !d.small).map((d) => `<article class="paper doc-${d.id} by-${d.by && WHO[d.by].agency || 'none'}">${d.by ? `<p class="by">${t('from')} <b>${WHO[d.by].name}</b> ${chip(d.by)}</p>` : `<p class="by">${t('neutral')}</p>`}<h2>${c(d.title)}</h2>${d.id === 'photo' ? EXTRA.photo() : ''}${d.rows.map((r) => `<p>${marks(c(r))}</p>`).join('')}${d.note ? `<p class="margin">${c(d.note)}</p>` : ''}${d.id === 'statement' ? EXTRA.statement() : ''}</article>`).join('')}
+      ${R.documents(s, cs).some((d) => d.small) ? `<article class="paper place by-none"><p class="by">${t('neutral')}</p><h2>${t('fromPlace')}</h2>${R.documents(s, cs).filter((d) => d.small).map((d) => `<p><b>${c(d.title)}:</b> ${d.rows.map((r) => c(r)).join(' ')}</p>`).join('')}</article>` : ''}
       ${sale.map((d) => `<article class="offer-doc"><p class="by">${t('forSale')}</p><p>${c(d.sale)}</p>${cash(d.paid)}${btn(`buy:${d.id}`, t('buy', { n: d.paid }), '', s.money < d.paid ? 'disabled' : '')}${s.money < d.paid ? `<p class="fine">${t('poor')}</p>` : ''}</article>`).join('')}<svg class="strings" aria-hidden="true"></svg></div>${paid || ''}
     ${s.found.length ? `<section class="found"><h2>${t(cs.third ? 'joinedN' : 'foundN', { n: s.found.length })}</h2>${clashes(true)}</section>` : ''}
     <div class="choices row stick">${btn('go:hearing', t('toHearing'), 'main')}${R.traces(s, cs).length ? btn('around', t('lookAgain')) : ''}${btn('decline', t('decline'))}</div>` }; },
@@ -298,12 +301,27 @@ function follow() {
   else if (b) { const q = side ? scene.at(247, 80) : scene.at(184, 128); document.body.style.setProperty('--desk', `${q.y}px`);
     if (side) { const h = $('.bubble').offsetHeight; b.style.left = `${q.x}px`; b.style.width = `${Math.min(580, innerWidth - q.x - 24)}px`; const room = ($('.table')?.offsetTop ?? innerHeight) - 14, top = Math.max(64, Math.min(q.y - Math.min(h - 30, h * .62), room - b.offsetHeight)); b.style.top = `${top}px`; b.style.setProperty('--tail', `${Math.max(12, Math.min(h - 18, q.y - top))}px`); } else b.removeAttribute('style'); }
   for (const e of document.querySelectorAll('.daily')) { const [x, y] = e.dataset.at.split(',').map(Number), q = scene.at(x, y), k = scene.at(x + 1, y).x - q.x; e.style.setProperty('--z', k); e.style.left = `${Math.max(13 * k + 8, Math.min(innerWidth - 13 * k - 8, q.x))}px`; e.style.top = `${q.y}px`; }
-  for (const e of document.querySelectorAll('.spot')) { const [x, y] = e.dataset.at.split(',').map(Number), q = scene.at(x, y); e.style.left = `${q.x}px`; e.style.top = `${q.y}px`; }
+  for (const e of document.querySelectorAll('.spot')) { const [x, y] = e.dataset.at.split(',').map(Number), q = scene.at(x, y), w = e.lastElementChild.offsetWidth / 2 + 8, X = Math.max(24, Math.min(innerWidth - 24, q.x)); e.style.left = `${X}px`; e.style.top = `${Math.max(124, q.y)}px`; e.style.setProperty('--in', `${Math.max(0, w - X) - Math.max(0, X + w - innerWidth)}px`); }
   tagging();
 }
 function tagging() { for (const e of document.querySelectorAll('.tagname')) { const p = scene.whereabouts(e.dataset.who), q = scene.at(p.x, p.y); e.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,-100%)`; e.hidden = q.x < 30 || q.x > innerWidth - 30; } }
 scene.on.move = follow; setInterval(tagging, 90);
 addEventListener('resize', follow);
+/** Looking around: the place is dim and the lamp is in the hand. What the light finds stays marked; after a while without a find the nearest thing glints by itself. */
+let hands = null, lamp4 = [0, 0], since = 0;
+const handsOff = () => { hands?.stop(); hands = null; };
+function shine(x, y) { lamp4 = [x, y]; const l = $('.lamplight'); if (!l) return; l.style.setProperty('--x', `${x}px`); l.style.setProperty('--y', `${y}px`);
+  for (const e of document.querySelectorAll('.spot:not(.lit)')) { const r = e.getBoundingClientRect(); if (Math.hypot(r.left + r.width / 2 - x, r.top + 20 - y) < innerWidth * .075 + 20) { e.classList.add('lit'); e.classList.remove('hint'); spied.add(e.dataset.k.slice(5)); since = Date.now(); sfx('touch'); } }
+  let best = null, d0 = innerWidth * .06 + 24; for (const e of document.querySelectorAll('.spot')) { const r = e.getBoundingClientRect(), d = Math.hypot(r.left + 18 - x, r.top + 18 - y); if (d < d0) { d0 = d; best = e; } } for (const e of document.querySelectorAll('.spot')) e.classList.toggle('close', e === best); }
+function lantern() {
+  handsOff(); since = Date.now(); if (!lamp4[0]) lamp4 = [innerWidth / 2, innerHeight * .4]; const l = $('.lamplight'); l.style.setProperty('--x', `${lamp4[0]}px`); l.style.setProperty('--y', `${lamp4[1]}px`);
+  const h = $('.hole'); if (!h) return requestAnimationFrame(() => { if ($('.lamplight') && !near) shine(...lamp4); }); const id = near, fit = () => Math.max(1, Math.min(innerWidth / 240 * .9, (innerHeight - 250) / 136, 5) | 0);
+  hands = search(`${cs.id}.${id}`, { c, sfx, still: still.matches, done: () => { hands = null; if (near === id && lastView === 'look') DO.look(id); } }); hands.canvas.style.width = `${240 * fit()}px`; h.append(hands.canvas); hands.canvas.focus({ preventScroll: true });
+}
+addEventListener('pointermove', (e) => { if (lastView !== 'look' || near) return; shine(e.clientX, e.clientY);
+  const p = $('.trace'), r = p?.getBoundingClientRect(); if (r) p.classList.toggle('thin', e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom && [...document.querySelectorAll('.spot:not(.seen)')].some((x) => { const q = x.getBoundingClientRect(); return q.right > r.left && q.left < r.right && q.bottom > r.top && q.top < r.bottom; })); });
+addEventListener('focusin', (e) => { if (e.target.matches?.('.spot')) { const r = e.target.getBoundingClientRect(); shine(r.left + r.width / 2, r.top + 20); } });
+setInterval(() => { if (lastView !== 'look' || near || Date.now() - since < 14000) return; const far = [...document.querySelectorAll('.spot:not(.lit)')].map((e) => { const r = e.getBoundingClientRect(); return [Math.hypot(r.left - lamp4[0], r.top - lamp4[1]), e]; }).sort((a, b) => a[0] - b[0])[0]; if (far) far[1].classList.add('hint'); }, 1000);
 scene.on.event = (n) => { if (n === 'steps' || !document.body.matches('.desk')) sfx(n); };
 const inside = () => !document.body.matches('.title,.mail:not(.archive),.dawn') && !document.body.matches('.film'); setInterval(() => { if (lastView !== 'film') weather(scene.rain(), inside()); }, 1500);
 
@@ -332,7 +350,7 @@ function render(isNew) {
   if (changed) { scrollTo(0, 0); app.scrollTop = 0; const h = $('h1', app); h.tabIndex = -1; if (lastView) h.focus({ preventScroll: true }); }
   else { app.scrollTop = top; scrollTo(0, wtop); if (focus) document.querySelector(`[data-k="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true }); }
   const words = $('.line', app); if (words && changed && v.voice !== undefined) { const go = () => speak(words, v.voice); if (enter && !still.matches) { words.style.visibility = 'hidden'; waiting = setTimeout(() => { words.style.visibility = ''; go(); }, 1000); } else go(); } follow();
-  foley(); around(v.scene.kind === 'desk' ? 'desk' : v.scene.kind === 'street' ? (v.scene.day ? 'town' : 'street') : v.scene.place || 'office');
+  if (name === 'look') lantern(); else handsOff(); foley(); around(v.scene.kind === 'desk' ? 'desk' : v.scene.kind === 'street' ? (v.scene.day ? 'town' : 'street') : v.scene.place || 'office');
   if (name === 'press' && changed && !still.matches) { sfx('whirl'); setTimeout(() => lastView === 'press' && sfx('stamp'), 1050); }
   if (name === 'press') $('.toast')?.remove(); if (changed) document.querySelector('.toast:has(.folded)')?.remove();
   lastView = name; if (name !== 'file') $('.onair')?.remove(); else if (changed) { clearTimeout(airing); airing = setTimeout(air, 6000); } strings(); just = ''; taut.disconnect(); if ($('.papers')) taut.observe($('.papers'));
@@ -428,7 +446,7 @@ const keepMorning = () => { if (what || trip || s.phase !== 'arrival' || s.seen[
 const tomorrow = () => { s = R.act(s, { t: 'next' }, cases); deal(); save(); render(true); };
 function play(a, isNew = true) { s = R.act(s, a, cases); save(); render(isNew); }
 /** A new case on the desk; on the first one of a day the calendar and the phone come before it. */
-function deal() { dark?.live?.stop?.(); dark = null; const c0 = cases[s.n]; cs = c0 || cases.at(-1); shot = 0; stage = s.seen[`film-${reelId()}`] === undefined ? 'film' : 'day'; arr = 0; call = 0; seat = ''; butt = false; mail = 0; pick = null; note = ''; draft = {}; looking = false; trace = ''; talkAt = 0; if (c0) keepMorning(); }
+function deal() { dark?.live?.stop?.(); dark = null; const c0 = cases[s.n]; cs = c0 || cases.at(-1); shot = 0; stage = s.seen[`film-${reelId()}`] === undefined ? 'film' : 'day'; arr = 0; call = 0; seat = ''; butt = false; mail = 0; pick = null; note = ''; draft = {}; looking = false; trace = near = ''; spied.clear(); talkAt = 0; if (c0) keepMorning(); }
 function start() { binder = false; what = trip = null; s = { seen: {}, ...R.newGame(crypto.getRandomValues(new Uint32Array(1))[0]) }; deal(); save(); const go = () => { document.body.classList.remove('leaving'); busy = title = false; render(true); }; if (!title || still.matches) return go(); movie.soon(reel().slice(0, 2).map((q) => q.film)); busy = true; document.body.classList.add('leaving'); scene.leave(); setTimeout(go, 2600); }
 
 const DO = {
@@ -437,8 +455,8 @@ const DO = {
   home: () => { dark?.live?.stop?.(); dark = null; reading = 0; if (what) s = what.was; if (trip) s = trip.was; what = trip = null; stage = ''; title = true; binder = false; render(true); },
   film: () => { if (++shot >= reel().length) DO.skipfilm(); else render(true); }, skipfilm: () => { if (dark) return nightOn(); s.seen[`film-${reelId()}`] = s.n; shot = 0; stage = 'day'; save(); sfx('paper'); render(true); },
   begin: () => { sfx('paper'); call = 0; again = false; stage = day.call.length ? 'call' : 'cover'; setTimeout(sfx, 260, day.call.some((x) => x.dead && R.on(s, x)) ? 'dial' : day.call.length ? 'pickup' : 'knock'); render(true); }, say: () => { const spoken = day.call.filter((x) => R.on(s, x)); if (spoken[call]?.dead && !call) sfx('pickup'); again = false; if (++call >= spoken.length) { stage = 'cover'; sfx('hangup'); } render(true); }, skip: () => { stage = 'cover'; sfx('hangup'); render(true); }, meet: () => { sfx('paper'); stage = 'arrival'; arr = 0; render(true); },
-  lang: (l) => { lang = l; store.set(LANG, l); note = ''; render(); if ($('#dialog').open) menu(); }, next: () => { arr++; render(true); }, accept: () => { looking = R.traces(s, cs).length > 0; trace = ''; play({ t: 'accept' }); }, decline: () => ask(t('declineAsk'), () => { if (!R.actions(s, cases).some((a) => a.t === 'decline')) return render(true); mail = 0; play({ t: 'decline' }); }),
-  look: (d) => { trace = d; sfx(s.bought.includes(d) ? 'touch' : 'pencil'); if (s.bought.includes(d)) render(); else { const had = s.money; play({ t: 'look', d }, false); earned(had); } }, open: () => { looking = false; sfx('paper'); render(true); }, around: () => { looking = true; trace = ''; render(true); },
+  lang: (l) => { lang = l; store.set(LANG, l); note = ''; render(); if ($('#dialog').open) menu(); }, next: () => { arr++; render(true); }, accept: () => { looking = R.traces(s, cs).length > 0; trace = near = ''; spied.clear(); play({ t: 'accept' }); }, decline: () => ask(t('declineAsk'), () => { if (!R.actions(s, cases).some((a) => a.t === 'decline')) return render(true); mail = 0; play({ t: 'decline' }); }),
+  leaveit: () => { near = ''; render(); }, look: (d) => { const T = `${cs.id}.${d}`; if (TASKS[T] && !s.bought.includes(d) && near !== d) { near = d; trace = ''; sfx('touch'); return render(); } near = ''; trace = d; spied.add(d); sfx(s.bought.includes(d) ? 'touch' : 'pencil'); if (s.bought.includes(d)) render(); else { const had = s.money; play({ t: 'look', d }, false); earned(had); } }, open: () => { looking = false; near = ''; sfx('paper'); render(true); }, around: () => { looking = true; trace = near = ''; render(true); },
   turn: () => { sfx('chair'); seat = cs.seats.find((x) => x !== seat); s.talk = null; render(true); }, then: () => { butt = true; render(true); }, heard: () => { butt = false; s.talk = null; save(); render(true); }, letter: () => { mail++; sfx('paper'); if (what && mail === s.result.events.length) what.then = R.onwards(s, what.was.log, cases); render(true); if (!what && mail === s.result.events.length && s.result.income) sfx('coin'); },
   evening: () => DO.letter(), whatif: () => { if (what) s = what.was; what = null; stage = 'whatif'; sfx('creak'); render(true); }, wake: () => { if (what) s = what.was; what = null; stage = ''; sfx('paper'); render(true); },
   retry: (i) => { const was = s; s = R.rewind(was, +i); deal(); stage = ''; what = { was, i: +i }; looking = s.phase === 'file' && R.traces(s, cs).length > 0; sfx('paper'); render(true); }, radio, tune: (id) => { tune(id); $('.set')?.replaceWith(document.createRange().createContextualFragment(dial())); radio(); document.querySelector(`[data-k="tune:${id}"]`)?.focus(); },

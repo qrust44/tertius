@@ -16,4 +16,5 @@ import tax from './tax.js';
 import third from './third.js';
 import { BACK } from '../visits.js';
 import { MORE, EXTRA } from '../replies.js';
-export default [coat, parking, kitchen, television, web, tables, nose, courts, dog, jaw, tree, door, candor, tax, third].map((c) => ({ ...c, questions: [...c.questions, ...(EXTRA[c.id] || [])].map((q) => (MORE[c.id]?.[q.id] ? { ...q, more: MORE[c.id][q.id] } : q)), ...(BACK[c.id] ? { back: BACK[c.id] } : {}) }));
+import { AROUND } from '../around.js';
+export default [coat, parking, kitchen, television, web, tables, nose, courts, dog, jaw, tree, door, candor, tax, third].map((c) => ({ ...c, documents: [...c.documents, ...(AROUND[c.id] || [])], questions: [...c.questions, ...(EXTRA[c.id] || [])].map((q) => (MORE[c.id]?.[q.id] ? { ...q, more: MORE[c.id][q.id] } : q)), ...(BACK[c.id] ? { back: BACK[c.id] } : {}) }));

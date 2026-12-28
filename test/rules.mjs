@@ -5,6 +5,7 @@ import cases from '../js/cases/index.js';
 import * as story from '../js/story.js';
 import * as paper from '../js/paper.js';
 import * as visits from '../js/visits.js';
+import { TASKS } from '../js/search.js';
 import * as nights from '../js/nights.js';
 import people from '../js/people.js';
 import * as R from '../js/rules.js';
@@ -55,6 +56,8 @@ for (const [n, cs] of cases.entries()) {
     total.ends++; assert.equal(s.phase, 'after'); assert.ok(Number.isFinite(s.money)); for (const t of Object.values(s.trust)) assert.ok(t >= 0 && t <= 100);
     assert.ok(s.result.events.length); for (const e of s.result.events) { assert.ok(LETTERS[e], `${cs.id}: no text for ${e}`); events.add(e); for (const [, v] of LETTERS[e].text.en.matchAll(/\{(\w+)\}/g)) assert.ok(v in s.result.vars, `${cs.id}: ${e} needs {${v}}`); }
   };
+  const small = (id) => cs.documents.find((d) => d.id === id).small, spots = cs.documents.filter((d) => d.at); assert.ok(spots.length >= 4 && spots.length <= 7, `${cs.id}: ${spots.length} traces`); assert.equal(new Set(cs.documents.map((d) => d.id)).size, cs.documents.length, `${cs.id}: two papers of one name`); for (const a of spots) for (const b of spots) if (a !== b) assert.ok(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) >= 18, `${cs.id}: ${a.id} on ${b.id}`);
+  for (const k of Object.keys(TASKS).filter((k) => k.startsWith(`${cs.id}.`))) { assert.ok(spots.some((d) => `${cs.id}.${d.id}` === k), `${k}: a close look at nothing`); assert.ok(TASKS[k].tip.en && TASKS[k].tip.cs, k); }
   const stack = (CONTEXT[cs.id] || [{}]).map((flags) => ({ ...R.newGame(1), n, money: 5000, flags }));
   while (stack.length) {
     const s = stack.pop(), k = JSON.stringify([s.phase, [...s.found].sort(), [...s.asked].sort(), [...s.bought].sort(), s.said.filter((x) => opens.has(x)).sort(), R.replies(s, cs).some((x) => opens.has(x.id)) && s.talk, s.offer, s.flags, s.money]); if (seen.has(k)) continue; seen.add(k);
@@ -63,7 +66,8 @@ for (const [n, cs] of cases.entries()) {
         const seed = SEEDS[(i + seen.size) % 12], _ = Object.entries(v).forEach(([k, x]) => { chosen.add(`${k}:${x}`); if (R.reasoning({ ...s, verdict: v }, cs).fits) pairs.add(`${k}:${x}`); }), trust = i % 2 ? s.trust : { sureguard: 60, ironhold: 35, pennywatch: 40, people: cs.third ? 30 : 70 }, e = R.act({ ...s, seed, trust }, { t: 'verdict', ...v }, cases); done(e);
         if (e.result.why.points === 3) { const id = JSON.stringify(v); (sound.get(id) || sound.set(id, new Set()).get(id)).add(e.result.events.join()); } } continue; }
     if (s.phase === 'arrival') for (const seed of SEEDS) done(R.act({ ...s, seed }, { t: 'decline' }, cases));
-    const as = R.actions(s, cases); assert.ok(as.length, `stuck in ${k}`); for (const a of as) if (a.t !== 'decline' && a.t !== 'phone' && (a.t !== 'reply' || opens.has(a.r))) stack.push(R.act(s, a, cases));
+    const as = R.actions(s, cases); assert.ok(as.length, `stuck in ${k}`); { let all = s; for (const a of as) if (a.t === 'look' && small(a.d)) all = R.act(all, a, cases); if (all !== s) stack.push(all); }   // the small things decide nothing: none of them, or all at once
+    for (const a of as) if (!(a.t === 'look' && small(a.d)) && a.t !== 'decline' && a.t !== 'phone' && (a.t !== 'reply' || opens.has(a.r))) stack.push(R.act(s, a, cases));
   }
   for (const e in cs.events) assert.ok(events.has(e), `${cs.id}: event never happens: ${e}`);
   for (const p of cs.parts) { assert.ok(p.options.length >= 2, `${cs.id}: ${p.id} is no choice`); for (const o of p.options) assert.ok(chosen.has(`${p.id}:${o.id}`) && pairs.has(`${p.id}:${o.id}`), `${cs.id}: nobody can choose ${p.id} ${o.id} with a reason that fits`); }
