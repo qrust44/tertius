@@ -37,6 +37,8 @@ def hold(name, act, secs, cut=0):
     def at(u):
         act(u * secs); q = u * u * (3 - 2 * u); z, x, y = c[:3]; x += ((c[3] if len(c) > 3 else x) - x) * q; y += ((c[4] if len(c) > 4 else y) - y) * q
         return cam.location.copy(), cam.rotation_euler.copy(), cam.data.lens, z, x, y
+    if isinstance(cut, tuple):   # more cuts than one
+        e = (0, *cut, secs); P = [at((a + b) / 2 / secs) for a, b in zip(e, e[1:])]; return lambda t: P[sum(t >= c for c in cut)]
     if cut: x, y = at(cut / secs * .5), at((1 + cut / secs) / 2); return lambda t: x if t < cut else y   # the shot says itself where it is cut
     a, m, b = at(.22), at(.5), at(.78); f = lambda s: s[1].to_matrix() @ Vector((0, 0, -1)); w = lambda s: 36 / (s[2] * s[3])   # w: how wide the picture is a metre away
     turn = f(a).angle(f(b)) / w(m); shift = abs(a[4] - b[4]) * m[3] + abs(a[5] - b[5]) * m[3]; go = (a[0] - b[0]).length / 4 / w(m); size = max(w(a) / w(b), w(b) / w(a))

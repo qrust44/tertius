@@ -294,7 +294,7 @@ class Person:
         return self
     def rings(self, R, P, O):
         c = self.coat; n, m, th = self.sn, self.sm, self.th; rt = IX['root']; hj = (self.J[IX['upperleg01.L']] + self.J[IX['upperleg01.R']]) / 2; H = R[rt] @ hj + O[rt]; Wc = R[rt] @ np.array([0, (self.g1[1] + self.g1[2]) / 2, self.wz]) + O[rt]; cy = (self.g2[1] + self.g2[2]) / 2
-        leng = {'long': .72, 'coat': .47, 'dress': .52, 'apron': .44}[c]; ex, ey = {'long': (.016, .016), 'coat': (.014, .014), 'dress': (.012, .012), 'apron': (.022, .020)}[c]; a1 = self.g1[0] + ex, (self.g1[1] - self.g1[2]) / 2 + ey; a2 = self.g2[0] + ex, (self.g2[1] - self.g2[2]) / 2 + ey; flare = {'long': .035, 'coat': .02, 'dress': .02, 'apron': .02}[c]; paths = []
+        leng = getattr(self, 'leng', 0) or {'long': .72, 'coat': .47, 'dress': .52, 'apron': .44}[c]; ex, ey = {'long': (.016, .016), 'coat': (.014, .014), 'dress': (.012, .012), 'apron': (.022, .020)}[c]; a1 = self.g1[0] + ex, (self.g1[1] - self.g1[2]) / 2 + ey; a2 = self.g2[0] + ex, (self.g2[1] - self.g2[2]) / 2 + ey; flare = {'long': .035, 'coat': .02, 'dress': .02, 'apron': .02}[c]; paths = []
         for s in 'LR':
             S, K, A = self.knee[s]; l1, l2 = np.linalg.norm(K - S), np.linalg.norm(A - K); paths.append((S, K, A, l1, l2))
         top = np.linalg.norm(Wc - H); tot = top + leng; V = np.zeros((m, n, 3)); ct, st = np.cos(th), np.sin(th)

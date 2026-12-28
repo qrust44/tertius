@@ -25,8 +25,8 @@ def flat(v, who, near=.10, steps=(1, 1)):
             for x in (-1, 0, 1): q = shift(v, y * d, x * d); g = np.exp(-((q - v) / near) ** 2) * (shift(who, y * d, x * d) == who); s += q * g; k += g
         v = s / k
     return v
-def draw(rgb, who, mask, glow=None, gain=1., back=1., fig=1., air=1., veil=False):
-    """rgb: 0..1, who: 1..127 people (eight parts each), 128.. things; mask: bits 1 outline, 2 crease, 4 inner side of an outline. Gives the level (0..4) and the ramp (0 grey, 1 red, 2 brown). back: how much the place steps back, fig: how much people are lit up against it, veil: faces and hands stay in the dark."""
+def draw(rgb, who, mask, glow=None, gain=1., back=1., fig=1., air=1., veil=False, crowd=False, lit=None):
+    """rgb: 0..1, who: 1..127 people (eight parts each), 128.. things; mask: bits 1 outline, 2 crease, 4 inner side of an outline. Gives the level (0..4) and the ramp (0 grey, 1 red, 2 brown). back: how much the place steps back, fig: how much people are lit up against it, veil: faces and hands stay in the dark, crowd: somebody comes into this shot sooner or later, lit: the place behind people is a light one (measured, if not said)."""
     # brown is the red that has more green than blue; a red thing that shines has as much of both
     a = np.clip(rgb * gain, 0, 1.5); a = np.where(a > .75, .75 + (a - .75) * .33, a); v = np.clip(a.max(-1), 0, 1); red = ((a[..., 0] - a[..., 1]) > .08) & (a[..., 1] < a[..., 0] * .66); brown = red & (a[..., 1] > a[..., 0] * .36) & (a[..., 1] - a[..., 2] > .12 * a[..., 0]); man = who < 128
     v = np.where(man, flat(v, who), flat(v, who, .13, (1, 1, 2, 4, 6, 3, 1))); v = np.clip(v + .55 * (v - blur(v, 9)) + .35 * (v - blur(v, 2.5)), 0, 1)
@@ -38,8 +38,9 @@ def draw(rgb, who, mask, glow=None, gain=1., back=1., fig=1., air=1., veil=False
         near = blur(man.astype(float), 14); near = np.clip(near / max(.05, near.max()) * 1.6, 0, 1)
         lo, hi = np.percentile(v[man], (6, 94)); u = np.clip((v - lo) / max(.12, hi - lo), 0, 1); who_ = .15 + .85 * u ** .85; who_ = .75 * fig * who_ + (1 - .75 * fig) * v
         amb = float((v * near)[~man].sum() / max(1e-6, near[~man].sum()))   # how light the place right behind them is
-        lit = amb > .52; bg = v if lit else v ** (1.06 + .24 * back) * (1 - .24 * back * near); who_ = who_ ** 1.35 * .85 if lit else who_
+        lit = amb > .52 if lit is None else lit; bg = v if lit else v ** (1.06 + .24 * back) * (1 - .24 * back * near); who_ = who_ ** 1.35 * .85 if lit else who_
         v = np.where(man, who_, bg)
+    elif crowd and not lit: v = v ** (1.06 + .24 * back)   # nobody is there yet or any more, but the room must not get lighter for it
     raw = rgb.max(-1) * gain   # what the lamp burnt out is still in here
     for h in np.unique(who[man & ((who - 1) % 8 == 4)]):   # a face that came out as one white patch gets its shadows back: eyes, nose, the side away from the lamp
         face = head(who, h); n = face.sum()

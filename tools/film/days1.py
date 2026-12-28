@@ -1,4 +1,5 @@
 """Days 1 to 7."""
+import people
 from sets import *
 import life
 from shots import shot
@@ -211,28 +212,37 @@ def disc():
     s = third_street(lit=(0, 1, 2), cafe=False); p = third(); g = group([rod((0, -.02, 0), (0, .02, 0), .36, mat(.75, .1), n=36), rod((0, -.028, 0), (0, .028, 0), .30, mat(.25, .05), n=36)]); p.hold(g, 'm', (0, .16, .05), (0, 0, 0)); c = P_('woman', 'coat', .12, wide=.86); look((-4.0, -5.4, 1.45), (-3.6, 2, 1.55), 28)
     def up(t): p.walk(1.8 - t * .92, 1.2, -pi / 2, t * 1.5, lh=(-.24, .40, 1.10), rh=(.24, .40, 1.10), lean=-.04); c.walk(-9 + t * .35, 1.9, pi / 2, t * .9)
     return up
-@shot(13, cut=6.4)
+@shot(19, cut=(5.4, 9.6, 15.8), key=.50)
 def theft():
-    """The cafe at night. Nothing is broken: the door opens, somebody in a grey coat comes in, takes the television down from the wall and carries it away. The lamp in the street is dark, so nobody could see a face."""
-    # neither the face nor the hands get any light
-    s = cafe(night=True, lampon=False, warm=False); s['street'].power(.05); T = s['tv']; T2 = tv(0, 0, 0); p = P_('man', 'long', .17, .05); p.hold(T2, 'm', (0, .13, -.30), (0, 0, pi)); shade = mat(.035, .9); [(setattr(q, 'link', 'OBJECT'), setattr(q, 'material', shade)) for part, o in p.obs if part.kind == 'skin' for q in o.material_slots]; leaf = s['leaf']; lamp(.4, -1.9, 2.6, 46, .5); lamp(-1.4, .2, 2.5, 30, .4); lamp(2.6, 7.2, 3.2, 260, .4); wire = tube([(-3.36, 1.9, 1.72), (-3.3, 1.9, 1.2), (-3.2, 1.95, .7), (-3.25, 2.0, .5)], .014, .02)
-    def line(t, P):   # (second, x, y): from one to the next
+    """The cafe at night. Somebody in a short grey coat walks past, stops, looks in through the glass, lets himself in, listens, unplugs the television, works it off its shelf and carries it out. Nothing is broken and nobody could see a face."""
+    s = cafe(night=True, lampon=False, warm=False); s['street'].power(.05); T = s['tv']; T2 = tv(0, 0, 0); p = P_('man', 'coat', .20, .05, wear=people.WORK); p.leng = .27; p.hold(T2, 'm', (0, .13, -.30), (0, 0, pi)); shade = mat(.035, .9); [(setattr(q, 'link', 'OBJECT'), setattr(q, 'material', shade)) for part, o in p.obs if part.kind == 'skin' for q in o.material_slots]; leaf = s['leaf']
+    lamp(.4, -1.9, 2.6, 46, .5); lamp(-.6, -.6, 2.5, 22, .4); lamp(2.6, 7.2, 3.2, 260, .4); plugged = tube([(-3.36, 1.62, 1.85), (-3.37, 1.50, 1.5), (-3.38, 1.46, .9), (-3.38, 1.45, .35)], .014, .02); loose = tube([(-3.36, 1.62, 1.72), (-3.3, 1.58, 1.2), (-3.2, 1.62, .7), (-3.12, 1.70, .06), (-2.95, 1.85, .03)], .014, .02)
+    def way(t, P):   # (second, x, y): from one to the next, gently
         for (a, x0, y0), (b, x1, y1) in zip(P, P[1:]):
             if t < b: u = span(t, a, b); return mix(x0, x1, u), mix(y0, y1, u), math.atan2(x1 - x0, y1 - y0) if abs(x1 - x0) + abs(y1 - y0) > .01 else None
         return *P[-1][1:], None
     def up(t):
-        first = t < 6.4; look(*(((-1.7, -1.5, 1.5), (.75, 3.4, 1.18), 25) if first else ((1.0, -1.25, 1.5), (-2.05, 2.0, 1.28), 25)))
-        leaf.rotation_euler.z = -1.25 * ease(span(t, 2.7, 3.7)) + .85 * ease(span(t, 5.0, 6.2)); got = t >= 9.35; T.children_recursive and [setattr(o, 'hide_render', got) for o in T.children_recursive]; [setattr(o, 'hide_render', not got) for o in T2.children_recursive]; wire.hide_render = not got
-        if first:
-            x, y, w = line(t, [(.5, -1.6, 5.7), (2.3, 1.75, 5.7), (2.9, 1.98, 5.35), (3.4, 1.98, 5.30), (4.6, 1.9, 3.7), (5.5, 1.2, 2.55), (6.6, .1, 2.2)]); p.hide(t < .5); w = .0 if w is None else w
-            if 2.3 < t < 3.3: p.pose(x, y, pi + .1, rh=mix((.24, .05, .86), (.16, .46, 1.04), ease(span(t, 2.3, 2.7))), nod=.15)
-            else: p.walk(x, y, w, t)
-        elif t < 7.9: x, y, w = line(t, [(6.3, -.7, 2.0), (7.8, -2.36, 1.9), (9, -2.36, 1.9)]); p.walk(x, y, -pi / 2, t)
-        elif t < 10.5:
-            up_ = ease(span(t, 8.0, 8.8)); tug = math.sin(pi * span(t, 8.9, 9.35)); dn = ease(span(t, 9.4, 10.2)); h = mix((.25, .12, .90), (.33, .50, 2.02), up_); h = mix(h, (.31, .36, 1.16), dn)
-            p.pose(-2.36 + .16 * dn, 1.9, -pi / 2, hip=.94 - .07 * math.sin(pi * span(t, 9.3, 10.3)), lh=(-h[0], h[1], h[2]), rh=h, nod=-.22 * up_ + .3 * dn, lean=.06 * up_ - .10 * tug, heavy=dn)
-        else:
-            x, y, w = line(t, [(10.4, -2.2, 1.9), (10.9, -2.05, 2.0), (13.2, .45, 1.45)]); p.walk(x, y, w or 1.8, t, lh=(-.31, .36, 1.14), rh=(.31, .36, 1.14), heavy=1)
+        look(*(((-1.5, -1.0, 1.5), (.45, 4.3, 1.25), 27) if t < 5.4 else ((.35, -.2, 1.5), (1.55, 4.0, 1.12), 27) if t < 9.6 else ((1.0, -1.25, 1.5), (-2.05, 2.0, 1.28), 25) if t < 15.8 else ((.35, -.2, 1.5), (1.55, 4.0, 1.12), 27)))
+        a = -1.32 * ease(span(t, 5.5, 6.7)) + .10 * ease(span(t, 7.4, 9.0)) + .5 * ease(span(t, 17.9, 19.2)); leaf.rotation_euler.z = a; knob = ('w', 1.5 + .84 * math.cos(a), 4.68 + .84 * math.sin(a), 1.06); got = t >= 13.9; out_ = t >= 12.35
+        [setattr(o, 'hide_render', got) for o in T.children_recursive]; [setattr(o, 'hide_render', not got) for o in T2.children_recursive]; plugged.hide_render = out_; loose.hide_render = not out_; rock = math.sin((t - 13.0) * 9) * .045 * (13.0 < t < 13.9); T.rotation_euler.z = pi / 2 + .30 + rock
+        if t < 5.4:   # past the window, a step back to the glass, both hands around the eyes, then on to the door
+            if t < 1.7: x, y, w = way(t, [(-.3, -3.4, 5.75), (1.7, -1.05, 5.7)]); p.walk(x, y, w, t, look=.75 * ease(span(t, .7, 1.5)))
+            elif t < 3.7: e = ease(span(t, 2.1, 2.7)) * (1 - ease(span(t, 3.3, 3.7))); p.pose(-.95, 5.7 - .55 * ease(span(t, 1.7, 2.3)), pi if t < 3.5 else pi / 2 + .5, lean=.20 * e, nod=.10 * e, look=.35 * math.sin((t - 2.6) * 3.2) * e, lh=mix((-.24, .06, .86), (-.24, .44, 1.22), e) if e > .02 else None, rh=mix((.24, .06, .86), (.08, .23, 1.60), e) if e > .02 else None)
+            else: x, y, w = way(t, [(3.6, -.95, 5.2), (4.9, 1.65, 5.42), (5.0, 1.85, 5.3)]); p.walk(x, y, w or pi, t) if t < 4.95 else p.pose(1.98, 5.28, pi, lh=mix((-.24, .06, .86), (-.30, .44, 1.04), ease(span(t, 4.95, 5.3))), nod=.2, look=-.5 * ease(span(t, 4.9, 5.3)))
+        elif t < 9.6:   # the door before him, one step, a look back, a look round, on tiptoe to the left
+            if t < 6.1: p.pose(2.08, 5.22, pi, lh=knob, nod=.12, lean=.05)
+            elif t < 7.2: x, y, w = way(t, [(6.0, 2.08, 5.22), (7.2, 2.06, 3.72)]); p.walk(x, y, pi, t, **({'lh': knob} if t < 6.75 else {}))
+            elif t < 8.5: p.pose(2.06, 3.72, pi + .1, look=.95 * ease(span(t, 7.2, 7.55)) * (1 - ease(span(t, 7.75, 8.1))) - .55 * ease(span(t, 7.8, 8.2)), hip=.925, lean=.06, rh=(.20, .26, 1.00), lh=(-.22, .22, .98))
+            else: x, y, w = way(t, [(8.4, 2.06, 3.72), (9.9, .55, 2.35)]); p.walk(x, y, w, t, hip=.915, lean=.09)
+        elif t < 15.4:
+            if t < 10.9: x, y, w = way(t, [(9.4, -.4, 2.35), (10.9, -2.22, 1.94)]); p.walk(x, y, w, t, nod=-.10)
+            else:   # looks up at it, a hand behind it for the plug, both hands under it, left, right, and it comes with its whole weight
+                plug = ease(span(t, 11.3, 11.9)) * (1 - ease(span(t, 12.4, 12.8))); pull = ease(span(t, 12.1, 12.35)); up_ = ease(span(t, 12.4, 13.0)); dn = ease(span(t, 13.9, 14.55)); sag = math.sin(pi * span(t, 13.9, 14.9)); hitch = math.sin(pi * span(t, 14.9, 15.3))
+                h = mix((.25, .10, .88), (.33, .50, 2.02), up_); h = mix(h, (.31, .34, 1.12 + .05 * hitch), dn); g = mix((-.24, .08, .86), (-.30, .56 - .14 * pull, 1.84 - .22 * pull), plug); x = -2.32 + .10 * dn + .20 * ease(span(t, 14.0, 14.6))
+                p.pose(x, 1.9 + rock * .8, -pi / 2 + .25 * ease(span(t, 15.0, 15.4)), hip=.94 + .02 * up_ * (1 - dn) - .10 * sag + .02 * hitch, lh=((-h[0], h[1] + rock, h[2] + rock * .6) if up_ > .02 else g), rh=(h[0], h[1] - rock, h[2] - rock * .6) if up_ > .02 else (.25, .06, .87), side=rock * .5, nod=-.26 * (1 - dn) * ease(span(t, 10.9, 11.3)) + .16 * sag, lean=.05 * up_ - .16 * sag, look=.25 * plug, heavy=dn)
+        elif t < 15.8: x, y, w = way(t, [(15.35, -2.02, 1.9), (16.4, -1.0, 2.3)]); p.walk(x, y, w, t, lh=(-.31, .34, 1.12), rh=(.31, .34, 1.12), heavy=1)
+        else:   # out the way he came: he stops in the doorway, turns the thing sideways and is gone
+            x, y, w = way(t, [(15.4, .35, 2.2), (17.2, 1.98, 3.65), (17.5, 2.05, 3.8), (18.6, 2.12, 5.5), (19.5, 3.4, 6.0)]); p.walk(x, y, w, t, lh=(-.31, .34, 1.12), rh=(.31, .34, 1.12), heavy=1, look=.6 * ease(span(t, 16.8, 17.1)) * (1 - ease(span(t, 17.4, 17.7))))
     return up
 @shot(7)
 def morning_after():
