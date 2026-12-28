@@ -1,5 +1,5 @@
 // Words of the interface. English first, Czech second.
-export const VERSION = '1.9.2';
+export const VERSION = '1.10.0';
 export const T = {
   pcOnly: ['Tertius is played on a computer.', 'Tertius se hraje na počítači.'], pcWhy: ['Send yourself the link and open it there. The arbiter’s desk won’t fit on a small screen.', 'Pošli si odkaz a otevři ho tam. Stůl rozhodce se na malou obrazovku nevejde.'], send: ['Send the link', 'Poslat odkaz'],
   start: ['Pick up the phone', 'Zvednout telefon'], resume: ['Back to the case', 'Zpátky k případu'], resumeEnd: ['What is left of it', 'Co po tobě zůstalo'], music: ['Music', 'Hudba'], sound: ['Sounds', 'Zvuky'], on: ['on', 'zapnutá'], off: ['off', 'vypnutá'], on2: ['on', 'zapnuté'], off2: ['off', 'vypnuté'], cont: ['Continue', 'Pokračovat'], again: ['Start over', 'Začít znovu'],
@@ -27,6 +27,8 @@ export const T = {
   purse: ['Your purse', 'Tvoje peněženka'], pFee: ['Income', 'Příjem'], pCaught: ['Deposits of those you caught', 'Zálohy těch, kdo se zapletli'], pWalk: ['For a thorough look around', 'Za pořádnou prohlídku'], pNight: ['For the evening', 'Za večerní práci'], lookPaid: ['Everything found: +{n} nokts', 'Našlo se všechno: +{n} noktů'], pBuy: ['Evidence', 'Důkazy'], pLiving: ['Rent and food', 'Nájem a jídlo'], have: ['You have', 'Máš'],
   endDay: ['Blow out the candle', 'Sfouknout svíčku'], finish: ['Put the paper away', 'Odložit noviny'], openDoor: ['Open', 'Otevřít'],
   endLaw: ['The law you made', 'Právo, které po tobě zůstalo'], endMost: ['Your most frequent reason:', 'Nejčastější důvod:'], endFate: ['What became of them', 'Co s nimi bylo dál'], endP: ['Nobody will tell you whether it was right.', 'Jestli to bylo správně, ti nikdo neřekne.'], playAgain: ['Play again', 'Hrát znovu'],
+  town: ['Town map', 'Mapa města'], townHelp: ['The street from the river to the radio. A place comes up on the map once its day has come.', 'Ulice od řeky po rádio. Místo se na mapě objeví, až na něj dojde řada.'],
+  others: ['What came out later', 'Co vyšlo najevo později'], othersHelp: ['Every case can turn out in more than one way. A new game may show you another.', 'Každý případ může dopadnout víc způsoby. Nová hra ti může ukázat jiný.'],
   ends: ['Endings', 'Konce'], endsHelp: ['Three pictures belong to every ending: you, the street and the agencies.', 'Ke každému konci patří tři obrázky: ty, ulice a agentury.'], 'ends-you': ['You', 'Ty'], 'ends-street': ['The street', 'Ulice'], 'ends-power': ['The agencies', 'Agentury'], notYet: ['not yet', 'zatím ne'],
   binder: ['Your verdicts', 'Tvoje verdikty'], scBinder: ['The office. What people have brought here because of your verdicts stands on the desk and hangs on the wall.', 'Kancelář. Na stole stojí a na zdi visí, co sem lidé kvůli tvým verdiktům přinesli.'],
   wordsAsk: ['Note', 'Poznámka'], enough: ['Leave it at that', 'Nechat to být'],

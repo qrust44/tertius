@@ -211,3 +211,12 @@ export const THEEND = { logo: true, secs: 7 };
 /** What the city adds to its billboards, as numbers of pictures in img/boards.png: by flag, by day. Nobody ever points at them. */
 export const ADS = [['rufusBroke', 8], ['hammer', 9], ['darioListed', 12], ['ruleSigned', 11], ['racket', 2], ['theoOut', 8], ['irisWeb', 14], ['darioGone', 6], ['treeCut', 10], ['otisListed', 12]];
 export const MARQUEE = { 1: 'RAIN AGAIN', 2: 'THE LINE', 3: 'WARPED', 4: 'THE EMPTY CHAIR', 5: 'PAID AHEAD', 6: 'FIFTY CHAIRS', 7: 'COLD HANDS', 8: 'TWO TWICE', 9: 'THE FENCE', 10: 'NO HANDLE', 11: 'THE BRANCH', 12: 'WRONG FLOOR', 13: 'NO NAME', 14: 'NOTHING HAPPENS', 15: 'THE THIRD' };
+
+/** The town map in the menu: the street from the river to the radio, as it is in the picture. Under each building the places
+ *  of the cases that happened there (keys of PLACES). A place shows up once its day has been reached; the third only then. */
+export const TOWN = [
+  ['river', t('River', 'Řeka'), ['cabin']], ['sawmill', t('Sawmill', 'Pila'), []], ['laundry', t('Laundry', 'Prádelna'), []], ['pawn', t('Pawnbroker', 'Zastavárna'), []],
+  ['pennywatch', 'Pennywatch', []], ['market', t('Market', 'Trh'), ['studio']], ['depot', t('Depot', 'Depo'), ['cell']], ['theo', t('Theo and your office', 'Theo a tvoje kancelář'), ['office', 'kitchen', 'flat', 'third']],
+  ['cafe', t('Café', 'Kavárna'), ['cafe', 'closed', 'yard']], ['bar', t('Bar', 'Bar'), ['bar']], ['sureguard', 'Sureguard', []], ['codex', 'Codex', ['hall']], ['ironhold', 'Ironhold', []],
+  ['libra', 'Libra', []], ['candor', 'Candor', ['vault']], ['hotel', t('Hotel', 'Hotel'), ['ballroom']], ['cinema', t('Cinema', 'Kino'), []], ['park', t('Car park', 'Parkoviště'), ['lot']], ['radio', t('Radio', 'Rádio'), []],
+];

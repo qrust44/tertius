@@ -1,6 +1,6 @@
 import cases from './cases/index.js';
 import WHO from './people.js';
-import { CALLER, DAYS, TIPS, COMMON, ENDINGS, STREETS, POWERS, MORNING, ROUTINE, FATES, PLACES, SENDERS, FILMS, LAST, LAMPS, FLATS, UNSEEN, THEEND, ADS, MARQUEE, WATCH, SEEN, DAILY } from './story.js';
+import { CALLER, DAYS, TIPS, COMMON, ENDINGS, STREETS, POWERS, MORNING, ROUTINE, FATES, PLACES, SENDERS, FILMS, LAST, LAMPS, FLATS, UNSEEN, THEEND, ADS, MARQUEE, WATCH, SEEN, DAILY, TOWN } from './story.js';
 import { HEADS, SMALL, AIR } from './paper.js';
 import { TRIFLES, ADDS, TALKS, RETURNED, STRAY } from './visits.js';
 import * as R from './rules.js';
@@ -16,7 +16,7 @@ import { lasts } from './synth.js';
 import { sfx, say, foley, foresee, duck, wake, weather, around, toggle, mood, off, tune, station, STATIONS } from './sound.js';
 import { ADDRESSES, COFFEE, LIBERA } from './support.js';
 
-const $ = (s, e = document) => e.querySelector(s), KEY = 'tertius.save', LANG = 'tertius.lang', ENDS = 'tertius.ends';
+const $ = (s, e = document) => e.querySelector(s), KEY = 'tertius.save', LANG = 'tertius.lang', ENDS = 'tertius.ends', TRUTHS = 'tertius.truths';
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode: play without saving */ } } };
 let lang = ['en', 'cs'].includes(store.get(LANG)) ? store.get(LANG) : ((navigator.languages || [navigator.language])[0] || '').toLowerCase().startsWith('cs') ? 'cs' : 'en';
 let s = load(), title = true, pick = null, note = '', draft = {}, lastView = '';
@@ -345,7 +345,7 @@ function render(isNew) {
   cs = cases[Math.min(s?.n ?? 0, cases.length - 1)]; day = DAYS[cs.day];
   document.documentElement.lang = lang; fresh = !!isNew; hush();
   if (!s?.log.length) binder = false; const name = title || !s ? 'title' : dark ? duskName() : reading ? 'press' : binder ? 'archive' : s.phase === 'arrival' && (stage === 'back' || (['cover', 'arrival'].includes(stage) && R.comeback(s, cases))) ? 'back' : s.phase === 'after' && stage === 'guest' ? 'guest' : s.phase === 'after' && stage === 'rest' ? (toy ? 'toy' : 'rest') : s.phase === 'arrival' || (s.phase === 'end' && stage === 'film') ? stage : s.phase === 'file' && looking ? 'look' : s.phase === 'end' && stage === 'whatif' ? 'whatif' : s.phase === 'after' && what && mail >= s.result.events.length ? 'compare' : s.phase === 'after' && mail > s.result.events.length ? 'press' : s.phase, v = SCREENS[name](), app = $('#app'), focus = document.activeElement?.dataset?.k, changed = isNew || name !== lastView, top = app.scrollTop, wtop = scrollY;
-  if (name === 'end') store.set(ENDS, JSON.stringify([...new Set([...had(), ...Object.values(R.fate(s))])]));
+  if (name === 'end') { store.set(ENDS, JSON.stringify([...new Set([...had(), ...Object.values(R.fate(s))])])); keepTruths(); }
   document.body.className = v.cls; 
   if (name !== 'toy') { toy?.live?.stop(); toy = null; }
   $('#bar').innerHTML = name === 'title' || name === 'film' || name === 'night' ? '' : `${['archive', 'day', 'end', 'film', 'press', 'whatif', 'compare', 'guest', 'back', 'dusk', 'gift', 'rest', 'toy'].includes(name) ? '' : `${btn('days', `<i>${c(day.when)}</i><b>${what ? '2:10' : t('day', { n: cs.day })}</b>`, 'cal', `title="${t('toDays')}"`)}${name === 'call' ? '' : btn('sheet', `<i>${t('caseNo')} ${s.n + 1}</i><b>${c(cs.title)}</b>`, 'tab', `title="${t('toCase')}"`)}`}${purse(name)}${set(name, v) ? dial() : ''}${writes(name) ? book() : ''}${btn('menu', t('menu'), 'small')}`;
@@ -472,7 +472,7 @@ const tomorrow = () => { s = R.act(s, { t: 'next' }, cases); deal(); save(); ren
 function play(a, isNew = true) { s = R.act(s, a, cases); save(); render(isNew); }
 /** A new case on the desk; on the first one of a day the calendar and the phone come before it. */
 function deal() { dark?.live?.stop?.(); dark = null; const c0 = cases[s.n]; cs = c0 || cases.at(-1); shot = 0; stage = s.seen[`film-${reelId()}`] === undefined ? 'film' : 'day'; arr = 0; call = 0; seat = ''; butt = false; mail = 0; pick = null; note = ''; draft = {}; looking = false; trace = near = ''; spied.clear(); talkAt = 0; if (c0) keepMorning(); }
-function start() { binder = false; what = trip = null; s = { seen: {}, ...R.newGame(crypto.getRandomValues(new Uint32Array(1))[0]) }; deal(); save(); const go = () => { document.body.classList.remove('leaving'); busy = title = false; render(true); }; if (!title || still.matches) return go(); movie.soon(reel().slice(0, 2).map((q) => q.film)); busy = true; document.body.classList.add('leaving'); scene.leave(); setTimeout(go, 2600); }
+function start() { binder = false; what = trip = null; s = { seen: {}, ...R.newGame(crypto.getRandomValues(new Uint32Array(1))[0]) }; const fl = nextFlip(); if (fl.length) s.flip = fl; deal(); save(); const go = () => { document.body.classList.remove('leaving'); busy = title = false; render(true); }; if (!title || still.matches) return go(); movie.soon(reel().slice(0, 2).map((q) => q.film)); busy = true; document.body.classList.add('leaving'); scene.leave(); setTimeout(go, 2600); }
 
 const DO = {
   new: () => { start(); }, restart: () => ask(t('againAsk'), start), continue: () => { title = false; mail = 0; butt = false; if (['arrival', 'end'].includes(s.phase)) deal(); render(true); }, nightgo: () => { sfx('match'); nightOn(); }, nightend: () => { const { menu: m, d } = dark; dark.live?.stop?.(); dark = null; if (m) { title = m === 'title'; stage = title ? '' : stage; render(true); return menu(); } s.seen[`slept-${d}`] = s.n; tomorrow(); }, things,
@@ -522,8 +522,8 @@ function menu() {
   const w = trip ? trip.was : what ? what.was : s, now = w && w.phase !== 'end' ? cases[w.n].day : 0, got = gathered(), all = done(), kept = mornings();
   const days = Object.keys(DAYS).map(Number).map((d) => { const open = w && (kept[d] || d === now || w.log[d - 1]?.at || (d === cases.length && R.belated(w, cases))); return `<li>${open ? btn(`chapter:${d}`, `${still4(d)}<span>${t('day', { n: d })}${all ? `<i class="sheetlet${got.includes(d) ? '' : ' none'}" title="${t(got.includes(d) ? 'hasPaper' : 'noPaper')}"><span class="vh">${t(got.includes(d) ? 'hasPaper' : 'noPaper')}</span></i>` : ''}</span>`, `quiet tile${d === now ? ' now' : ''}`) : `<span class="tile shut"><i aria-hidden="true"></i><span>${t('day', { n: d })}</span></span>`}</li>`; }).join('');
   dialog(`<h2>${t('menu')}</h2>${w ? `<div class="have">${cash(w.money)}<span><b>${num(w.money)}</b> ${t('marks')}</span></div>` : ''}
-  <h3>${t('chapters')}</h3><ol class="days">${days}</ol>
-  ${all ? `<h3>${t('collection')}</h3><div class="choices row">${btn('papers', `${t('papers')} <b>${got.length}/${Object.keys(DAYS).length}</b>`)}${btn('ends', `${t('ends')} <b>${had().length}/${ORDER.length}</b>`)}${nightsHad().length ? btn('things', t('things')) : ''}</div>` : ''}
+  <h3>${t('chapters')}</h3><ol class="days">${days}</ol>${w ? `<div class="choices row">${btn('town', t('town'))}</div>` : ''}
+  ${all ? `<h3>${t('collection')}</h3><div class="choices row">${btn('papers', `${t('papers')} <b>${got.length}/${Object.keys(DAYS).length}</b>`)}${btn('ends', `${t('ends')} <b>${had().length}/${ORDER.length}</b>`)}${btn('others', `${t('others')} <b>${truthsHad()}/${truthsAll()}</b>`)}${nightsHad().length ? btn('things', t('things')) : ''}</div>` : ''}
   <div class="sets"><div><h3>${t('sound')}</h3><div class="hears">${hears()}</div></div><div><h3>${t('lang')}</h3><div class="langs">${btn('lang:en', 'English', 'small', `lang="en" aria-pressed="${lang === 'en'}"`)}${btn('lang:cs', 'Čeština', 'small', `lang="cs" aria-pressed="${lang === 'cs'}"`)}</div></div></div>
   <div class="choices row foot">${trip ? btn('comehome', t('tripEnd'), 'main') : ''}${s?.log.length && !title && !binder && !what && !trip ? btn('binder', t('binder')) : ''}${w && !trip ? btn('restart', t('again')) : ''}${title ? '' : btn('leave', t('home'))}<span class="small">${t('version')} ${VERSION}${!title && all && lastPaper() ? ` · ${btn('paper', t('lastPaper'), 'quiet')}` : ''}</span></div>`, 'broad menu');
 }
@@ -545,6 +545,22 @@ function begin(m, d) { $('#dialog').close(); m = JSON.parse(JSON.stringify(m)); 
 /** What was missing has been found after the end: the game goes on with one more day. */
 DO.late = () => { const m = R.belated(trip ? trip.was : what ? what.was : s, cases); if (!m) return; $('#dialog').close(); dark?.live?.stop?.(); s = m; trip = what = dark = null; title = binder = false; reading = 0; delete s.seen['film-end']; deal(); save(); sfx('paper'); render(true); };
 DO.resume4 = () => { $('#dialog').close(); if (title) DO.continue(); };
+/** The other ending of a case: what turns out later (events marked late). Each case has more than one, which one comes
+ *  depends on the verdict and a roll. They are kept across games; a case whose truth is not all known yet goes the other way next time. */
+const truths = () => { try { const x = JSON.parse(store.get(TRUTHS) || '{}'); return { seen: x && typeof x.seen === 'object' && x.seen ? x.seen : {}, flip: Array.isArray(x?.flip) ? x.flip : [] }; } catch { return { seen: {}, flip: [] }; } };
+const lates = (x) => Object.keys(x.events).filter((e) => x.events[e].late);
+function keepTruths() { const T = truths(); for (const l of s.log) { const x = cases.find((y) => y.id === l.case), got = x ? l.events.filter((e) => x.events[e]?.late) : []; if (got.length) T.seen[l.case] = [...new Set([...(T.seen[l.case] || []), ...got])]; } T.flip = s.flip || []; store.set(TRUTHS, JSON.stringify(T)); }
+const nextFlip = () => { const T = truths(); return cases.filter((x) => { const all = lates(x), got = T.seen[x.id] || []; return got.length && all.some((e) => !got.includes(e)) && !T.flip.includes(x.id); }).map((x) => x.id); };
+const truthsHad = () => { const T = truths(); return cases.reduce((a, x) => a + lates(x).filter((e) => T.seen[x.id]?.includes(e)).length, 0); }, truthsAll = () => cases.reduce((a, x) => a + lates(x).length, 0);
+function others() { const T = truths(); dialog(`<h2>${t('others')}</h2><p>${t('othersHelp')}</p>${cases.filter((x) => lates(x).length).map((x) => `<section class="truths"><h3>${c(x.title)} <span class="fine">${t('day', { n: x.day })}</span></h3><ul>${lates(x).map((e) => (T.seen[x.id]?.includes(e) ? `<li><b>${c(x.events[e].from)}</b> ${c(x.events[e].text)}</li>` : `<li class="none">${t('notYet')}</li>`)).join('')}</ul></section>`).join('')}`, 'broad'); }
+DO.others = others;
+/** The town map: the street in order, under each building the places of the cases. What has not happened yet is a blank lot. */
+function town() {
+  const w = trip ? trip.was : what ? what.was : s; if (!w) return; const now = w.phase !== 'end' ? cases[w.n].day : 0, kept = mornings();
+  const open = (d) => kept[d] || d === now || w.log[d - 1]?.at || (d === cases.length && R.belated(w, cases)), at = (p) => cases.find((x) => x.place === p);
+  dialog(`<h2>${t('town')}</h2><p>${t('townHelp')}</p><ol class="town">${TOWN.map(([k, name, L]) => `<li class="b-${k}"><h3>${c(name)}</h3><ul>${L.map(at).filter((x) => x && (x.day < cases.length || open(x.day))).map((x) => `<li>${open(x.day) ? btn(`chapter:${x.day}`, `<b>${c(PLACES[x.place] || x.title)}</b><span>${t('day', { n: x.day })} · ${c(x.title)}</span>`, x.day === now ? 'now' : '') : `<span class="lot" title="${t('notYet')}"><span class="vh">${t('notYet')}</span></span>`}</li>`).join('')}</ul></li>`).join('')}</ol>`, 'broad');
+}
+DO.town = town;
 /** Endings somebody has already had. The others are only outlines: no numbers, and none of them is the good one. */
 function ends() { const got = had(); dialog(`<h2>${t('ends')}</h2><p>${t('endsHelp')}</p>${PARTS.map(([k, all, ids]) => `<section><h3>${t(`ends-${k}`)}</h3><ul class="shelf">${ids.map((id) => `<li>${emblem(id, got.includes(id))}${got.includes(id) ? `<b>${c(all[id].name)}</b>` : `<span class="vh">${t('notYet')}</span>`}</li>`).join('')}</ul></section>`).join('')}`, 'broad'); }
 DO.leave = () => { $('#dialog').close(); DO.home(); };

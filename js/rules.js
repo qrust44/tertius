@@ -181,7 +181,8 @@ function kit(s, cs, res) {
   const has = (id) => s.asked.includes(id) || s.found.includes(id) || s.bought.includes(id) || s.offer === id || (s.said || []).includes(id);
   const k = {
     v: s.verdict, offer: s.offer, flags: s.flags, trust: s.trust, has, why: s.verdict ? reasoning(s, cs) : null,
-    roll: (name) => roll(s.seed, `${cs.id}:${name}`),
+    // flip: a case whose late truth this player has already read goes the other way in the next game (see TRUTHS in app.js)
+    roll: (name) => { const r = roll(s.seed, `${cs.id}:${name}`); return name === 'truth' && s.flip?.includes(cs.id) ? 1 - r : r; },
     move: (who, by) => { s.trust[who] = clamp(s.trust[who] + by); },
     ev: (...ids) => res.events.push(...ids),
     flag: (f, x = true) => { s.flags[f] = x; },
@@ -280,7 +281,7 @@ export function valid(s, cases) {
   return city(s) && list(s.log, (l) => past(l, s.log.indexOf(l))) && s.log.length === s.n + (s.phase === 'after' ? 1 : 0)
     && (!cs || (desk(cs, s) && (s.talk === null || ids(cs.questions)(s.talk)))) && (s.phase !== 'offer' || !!cs.offer) && (s.phase === 'explain' ? verdict(cs, s.verdict, s) && !!echo(s, cs) : s.phase === 'after' && !s.log.at(-1).declined ? verdict(cs, s.verdict, s) : s.verdict === null)
     && (s.phase !== 'after' || (obj(s.result) && letters(cs, s.result.events) && vars(s.result.vars) && num(s.result.income) && num(s.result.living) && obj(s.result.before) && num(s.result.before.money) && trusty(s.result.before.trust)))
-    && (s.seen === undefined || obj(s.seen)) && (s.notes === undefined || (obj(s.notes) && Object.values(s.notes).every((x) => typeof x === 'string')))
+    && (s.seen === undefined || obj(s.seen)) && (s.flip === undefined || list(s.flip, (x) => cases.some((c) => c.id === x))) && (s.notes === undefined || (obj(s.notes) && Object.values(s.notes).every((x) => typeof x === 'string')))
     && list(s.guests, (g) => obj(g) && EVENINGS.includes(g.day) && (g.day < 12 ? Number.isInteger(g.i) && g.i >= 0 && g.i < TRIFLES : g.i === null) && Number.isInteger(g.o) && g.o >= 0 && g.o < ANSWERS)
     && (!s.back || (obj(s.back) && Number.isInteger(s.back.at) && (!s.back.how || (['change', 'keep'].includes(s.back.how) && s.back.at < cases.length && !!s.log[s.back.i] && cases[s.back.i].back?.[s.back.k]?.who === s.back.who))));
 }
