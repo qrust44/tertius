@@ -390,6 +390,12 @@ const HUM = {
 /* ---- the sets: pictures that only the films use ---- */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], bayer = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16;
 let blink = 0;
+/** What stands around for the evenings (toys.js). */
+const STANDING = {
+  telescope: () => { for (let i = 0; i < 44; i++) { box(70 - i * .3, 90 + i, 3, 1, G[0]); box(71 - i * .3, 90 + i, 1, 1, G[3]); box(73 + i * .3, 90 + i, 3, 1, G[0]); box(74 + i * .3, 90 + i, 1, 1, G[2]); } for (let i = 0; i < 40; i++) { const y = 92 - i * .55, h = i < 8 ? 5 : i > 32 ? 11 : 8; box(54 + i, y - h / 2 - 1, 1, h + 2, G[0]); box(54 + i, y - h / 2, 1, h, i === 8 || i === 32 ? G[4] : G[2]); box(54 + i, y - h / 2, 1, 2, G[3]); } },
+  chess: () => { box(130, 141, 42, 14, G[0]); for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) box(131 + i * 5, 142 + j * 3, 5, 3, (i + j) % 2 ? G[1] : G[3]); for (const [x, y, h, c] of [[133, 142, 6, RED], [148, 142, 8, RED], [163, 143, 5, RED], [138, 150, 5, G[4]], [153, 151, 8, G[4]], [158, 150, 5, G[4]], [167, 152, 6, G[4]]]) { box(x - 1, y - h - 1, 5, h + 2, G[0]); box(x, y - h, 3, h, c); box(x + 1, y - h - 1, 1, 1, c); } },
+  tape: () => { box(191, 140, 42, 18, G[0]); box(192, 141, 40, 16, G[2]); box(192, 141, 40, 1, G[4]); box(195, 144, 20, 8, G[0]); for (const x of [199, 208]) { box(x, 146, 4, 4, G[4]); box(x + 1, 147, 2, 2, G[0]); } box(218, 144, 11, 5, G[4]); for (let i = 0; i < 4; i++) box(195 + i * 6, 153, 5, 3, G[3]); box(222, 153, 7, 3, RED); },
+};
 function room() {
   const [back, front, stub, fire, sheet] = pic, place = now.place || 'office', panes = PANES[place];
   if (cam.y < 0) for (let y = -8; y > cam.y - 8; y -= 8) g.drawImage(back, 0, 0, 400, 8, 0, y, 400, 8);
@@ -416,6 +422,7 @@ function room() {
   // once in a while the light in the room sinks for a moment, the candle doesn't
   if (dull > 0) { dull--; if (dull > 9 || dull < 3 || dull === 6) dusk(); } else if (!calm.matches && !now.dim && rnd() < 1 / (FPS * 100)) { dull = 13; on.event('sag'); }
   candle(stub, fire, now.look ? 306 : 208, 116, 44, 42);
+  if (now.toys) for (const k of now.toys) STANDING[k]?.();
   if (now.dim) dusk(); if (now.ringing) { const q = (t >> 1) % 14; if (q === 0 && t % 2 === 0) on.event('ring'); if (q < 8) for (const [x, y] of q % 2 ? [[PHONE[0] - 14, 122], [PHONE[0] + 12, 122], [PHONE[0] - 1, 114]] : [[PHONE[0] - 18, 126], [PHONE[0] + 16, 126], [PHONE[0] - 10, 116], [PHONE[0] + 8, 116]]) box(x, y, 3, 2, RED); }
   // dust in the lamplight, steam from the mug, a bulb that is not quite well
   for (let i = 0; i < 9; i++) { const p = (t * .22 + i * 37) % 46, q = now.dim ? 138 - p : 92 + p; box(108 + Math.sin(i * 9 + t / 31) * (6 + p * .5), q, 1, 1, G[i % 3 ? 2 : 3]); }

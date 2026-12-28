@@ -1,5 +1,5 @@
 // Words of the interface. English first, Czech second.
-export const VERSION = '1.8.0';
+export const VERSION = '1.9.0';
 export const T = {
   pcOnly: ['Tertius is played on a computer.', 'Tertius se hraje na počítači.'], pcWhy: ['Send yourself the link and open it there. The arbiter’s desk won’t fit on a small screen.', 'Pošli si odkaz a otevři ho tam. Stůl rozhodce se na malou obrazovku nevejde.'], send: ['Send the link', 'Poslat odkaz'],
   start: ['Pick up the phone', 'Zvednout telefon'], resume: ['Back to the case', 'Zpátky k případu'], resumeEnd: ['What is left of it', 'Co po tobě zůstalo'], music: ['Music', 'Hudba'], sound: ['Sounds', 'Zvuky'], on: ['on', 'zapnutá'], off: ['off', 'vypnutá'], on2: ['on', 'zapnuté'], off2: ['off', 'vypnuté'], cont: ['Continue', 'Pokračovat'], again: ['Start over', 'Začít znovu'],
@@ -42,6 +42,7 @@ export const T = {
   revisit: ['Play this day again', 'Zahrát si ten den znovu'], revisitP: ['Your story stays as it is. In the evening you come back.', 'Tvůj příběh zůstane, jak je. Večer se vrátíš zpátky.'], rewrite: ['Go on from here', 'Pokračovat odsud'], rewriteP: ['Everything after day {n} will be decided again.', 'Všechno po dni {n} se bude rozhodovat znovu.'], rewriteAsk: ['Go on from day {n}? What you decided later will be lost.', 'Pokračovat ode dne {n}? Pozdější rozhodnutí se ztratí.'],
   tripEnd: ['Back to your story', 'Zpátky do svého příběhu'], goOn: ['Go on', 'Pokračovat'], backMenu: ['Back to the menu', 'Zpátky do nabídky'],
   nCellar: ['Move the candle with the mouse. Click: take or open. Hold: cover the flame.', 'Svíčkou hýbeš myší. Klik: vzít nebo otevřít. Podržet: schovat plamen za ruku.'], nBoard: ['Click a fuse, then its socket.', 'Klikni na pojistku a pak na zdířku.'], nCafe: ['Listen. Then click a drink and the one who ordered it.', 'Poslouchej. Pak klikni na pití a na toho, kdo si ho objednal.'], nRepeat: ['Ask them again', 'Zeptat se znovu'], nBag: ['What you have', 'Co máš u sebe'],
+  restName: ['The evening in the office', 'Večer v kanceláři'], toyEnd: ['Back to the office', 'Zpátky do kanceláře'], toyLine: ['One line, nobody will read it.', 'Jedna věta, nikdo ji číst nebude.'],
   nSleep: ['Go to sleep', 'Jít spát'], nPut: ['Put it in the drawer', 'Dát do šuplíku'], night: ['Night', 'Noc'], nPlay: ['Play the night', 'Zahrát si noc'], things: ['Things from the nights', 'Věci z nocí'], thingsP: ['You kept them. Nobody has asked for them yet.', 'Zůstaly ti. Zatím se po nich nikdo neptal.'],
   papers: ['Newspapers', 'Noviny'], blankFront: ['Today’s date, but the front page is still blank. You put it in your coat for the evening.', 'Dnešní datum, ale titulní strana je ještě prázdná. Jde do kabátu na večer.'], toEnd: ['Go on', 'Dál'],
   made: ['Made by', 'Vytvořili'], and: ['and Claude', 'a Claude'], support: ['Support me', 'Podpoř mě'], version: ['Version', 'Verze'], code: ['Code on GitHub', 'Kód na GitHubu'],

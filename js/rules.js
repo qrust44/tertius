@@ -32,6 +32,7 @@ export function trail(s) {
   const past = s.log.length; let n = 0;
   for (const l of s.log) n += (l.at?.said || []).filter((x) => /^(heard|phone)-/.test(x)).length + ((l.at?.bought || []).includes(SIGNS[l.case]) ? 1 : 0);
   for (let d = 1; d <= past; d++) { if (s.seen?.[`paper-${d}`] !== undefined) n++; if (s.flags[`night${d}`]) n += 2; }
+  for (const k of ['toy-ladder', 'toy-tape', 'toy-drawer']) if (s.seen?.[k] < past) n++;
   return n + (s.guests || []).filter((g) => g.i === null && g.o === 2 && g.day <= past).length;
 }
 /** Texts, questions and papers can depend on what was decided before: when: 'flag', '!flag' or a list where everything has to hold. '@5' holds from a trail of five on, '!@5' below it. */

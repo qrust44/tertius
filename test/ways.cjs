@@ -36,7 +36,9 @@ const [way = 'hurry', SECS = 100] = process.argv.slice(2), W = WAYS[way], bag = 
     else if (W.heard && has('phone') && !slept) go = 'phone';
     else if (any(/^(heard|reply:)/).length && W.ask) go = (W.heard && any(/heard/)[0]?.k) || pick(any(/^(heard|reply:)/));
     else if (W.ask && any(/^ask:/).length) go = (W.heard && any(/^ask:/)[steps % any(/^ask:/).length].k) || pick(any(/^ask:/));
-    else for (const k of ['begin', 'more', 'say', 'meet', 'next', 'open', 'then', 'go:hearing', 'close', W.take ? 'offer:later' : 'offer:no', 'explain:explain', 'letter', 'evening', 'onward', 'back:change', 'done', 'nightend', 'wake', 'turn']) if (has(k)) { go = k; break; }
+    else if (has('toyend')) go = 'toyend';
+    else if (W.look && any(/^toy:/).some((e) => !trail.includes(`${v.n}${e.k}`))) go = any(/^toy:/).find((e) => !trail.includes(`${v.n}${e.k}`)).k;   // whoever looks around tries what stands in the office as well
+    else for (const k of ['tobed', 'begin', 'more', 'say', 'meet', 'next', 'open', 'then', 'go:hearing', 'close', W.take ? 'offer:later' : 'offer:no', 'explain:explain', 'letter', 'evening', 'onward', 'back:change', 'done', 'nightend', 'wake', 'turn']) if (has(k)) { go = k; break; }
     go ||= pick(any(/^offer:/)) || pick(any(/^guest:/)) || pick(any(/^explain:/)) || pick(v.keys.filter((e) => !/^(menu|radio|notebook|binder|paper|around|go:file|home|skip|tune|toggle|decline)/.test(e.k)));
     if (!go) { if (++stuck > 40) bad.push(`stuck on ${v.body} ${v.h1}: ${v.keys.map((e) => e.k)}`); await p.waitForTimeout(60); continue; }
     if (go === `${before}` && ++at > 60) bad.push(`goes round in circles at ${go} on ${v.body} (${v.keys.map((e) => e.k)})`); else if (go !== before) at = 0; if (trail.slice(-160).length === 160 && trail.slice(-160).every((e) => e.startsWith(`${v.n}`)) && !W.tongues && !W.visits) bad.push(`160 steps in one day on ${v.body}`); stuck = 0; before = go; if (go.startsWith('revisit:')) { visited[day] = 1; away = 16; } if (go === 'comehome') away = 0; trail.push(`${v.n}${go}`); steps++;

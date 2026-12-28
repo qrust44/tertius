@@ -70,6 +70,7 @@ export const SENDERS = { Iris: [913, 'iris'], Theo: [840, 'theo'], Milo: [662, '
 /** Silas's notes: shown the first time a thing comes up, in the first case step by step. */
 export const TIPS = {
   look: t('Look around first. You are holding the lamp: whatever it finds, you can take a closer look at. What you find goes into the file.', 'Nejdřív se rozhlédni. Lampu držíš v ruce: na co posvítíš a co se ukáže, to si můžeš prohlédnout zblízka. Co najdeš, přijde do spisu.'),
+  rest: t('Evenings are long here. Whatever stands around the office is yours to use now. Or go to sleep, nobody will hold it against you.', 'Večery tu bývají dlouhé. Co v kanceláři stojí, je teď tvoje. Nebo jdi spát, nikdo ti to nevyčte.'),
   file: t('These are the evidence. Click an underlined place in one paper, then the place in another one that contradicts it.', 'Tohle jsou důkazy. Klikni na podtržené místo v jednom papíru a pak na místo v jiném, které mu odporuje.'),
   picked: t('One is marked. Now find the place that says the opposite.', 'První je označené. Teď najdi místo, které říká opak.'),
   linked: t('That’s it. A contradiction opens a new question. And whoever is caught loses the deposit, that money is yours.', 'Přesně tak. Rozpor otevře novou otázku. A kdo se zapletl, přijde o zálohu, ty peníze jsou tvoje.'),
