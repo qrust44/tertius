@@ -8,6 +8,7 @@ import { T, VERSION } from './ui.js';
 import * as scene from './scene.js';
 import * as movie from './film.js';
 import { LINES, TINTS, NAMED } from './lines.js';
+import { HEADS as MOUTHS } from './heads.js';
 import { TASKS, search } from './search.js';
 import { NIGHTS, play as perform, soon as fetchNight, thing } from './nights.js';
 import { TOYS, WORDS, open as openToy } from './toys.js';
@@ -103,7 +104,8 @@ const reelId = () => (dark ? `night${dark.d}-${dark.i}` : s.phase === 'end' ? 'e
 let cut = { key: '' };
 /** What is said in a shot, and where it is. In the last film the shots from before come back without a word. */
 const words = (q) => (q.quiet || !LINES[q.film]) ? [] : LINES[q.film];
-const line = (l) => l.place ? `<p class="place">${c(l.place)}</p>` : `<p class="line ${TINTS[l.who]} x${l.x}">${NAMED.includes(l.who) ? `<b>${WHO[l.who]?.name || CALLER.name}</b>` : ''}<span>${c(l.say)}</span></p>`;
+/** h: what heads.js knows about it: the colour of the coat of whoever says it, if they aren't grey. */
+const line = (l, h) => l.place ? `<p class="place">${c(l.place)}</p>` : `<p class="line ${h?.c || TINTS[l.who]} x${l.x}">${NAMED.includes(l.who) ? `<b>${WHO[l.who]?.name || CALLER.name}</b>` : ''}<span>${c(l.say)}</span></p>`;
 /** The shots of a cutscene. An ending is put together: the pictures from before, a year in between, the agencies, the street, you, his lamps and his flat. */
 function reel() {
   const key = `${s.seed}-${s.n}-${reelId()}`; if (cut.key === key) return cut.list; const f = R.fate(s);
@@ -370,9 +372,19 @@ let lines = [];
 function talkies(q) {
   lines.forEach(clearTimeout); lines = []; if (still.matches) return; const box = $('.spoken');
   const all = words(q); for (const l of all) lines.push(setTimeout(() => {
-    if (!box.isConnected) return; box.querySelector(l.place ? '.place' : '.line')?.remove(); box.insertAdjacentHTML('beforeend', line(l)); const p = box.lastElementChild;
+    if (!box.isConnected) return; box.querySelector(l.place ? '.place' : '.line')?.remove(); const h = l.place ? null : MOUTHS[q.film]?.[all.filter((x) => !x.place).indexOf(l)]; box.insertAdjacentHTML('beforeend', line(l, h)); const p = box.lastElementChild; if (h) bubble(box, p, h);
     if (l.place) lines.push(setTimeout(() => p.remove(), 4200)); else speak(p.querySelector('span'), l.who, null, (all.find((x) => !x.place && x.at > l.at)?.at ?? q.secs) - l.at - .5);
   }, l.at * 1000));
+}
+/** Puts what somebody says into a bubble at their head: over it if there is room, or else beside it, wherever it covers nobody. It goes along with them when they walk. */
+function bubble(box, e, h) {
+  const first = h.at.find(Boolean); e.classList.add('bubble'); const top = box.getBoundingClientRect().top, high = box.clientHeight, w = e.offsetWidth, d = e.offsetHeight, wide = innerWidth, gap = 20, px = (r) => { const a = movie.spot(r[0], r[1]), b = movie.spot(r[2], r[3]); return { l: a.x, t: a.y - top, r: b.x, b: b.y - top }; }, put = (r, side) => {
+    const x = (r.l + r.r) / 2, y = (r.t + r.b) / 2, keep = (v, a, b) => Math.max(a, Math.min(b, v)); return side === 'up' ? { l: keep(x - w / 2, 12, wide - w - 12), t: r.t - d - gap } : side === 'down' ? { l: keep(x - w / 2, 12, wide - w - 12), t: Math.min(high - d - 10, r.b + (r.b - r.t) * 1.6) } : { l: side === 'left' ? r.l - w - gap : r.r + gap, t: keep(y - d * .45, 8, high - d - 8) }; };
+  const sign = box.querySelector('.place')?.getBoundingClientRect(), bad = (q, r) => { const over = (o) => Math.max(0, Math.min(q.l + w, o.r) - Math.max(q.l, o.l)) * Math.max(0, Math.min(q.t + d, o.b) - Math.max(q.t, o.t)) / Math.max(1, (o.r - o.l) * (o.b - o.t)); return over(r) * 6 + (sign ? over({ l: sign.left - 8, r: sign.right + 8, t: sign.top - top - 8, b: sign.bottom - top + 8 }) * 3 : 0) + h.by.reduce((n, o) => n + over(px(o)) * 3, 0) + Math.max(0, 6 - q.t) / 20 + Math.max(0, 6 - q.l) / 20 + Math.max(0, q.l + w + 6 - wide) / 20; };
+  const r0 = px(first), side = [['up', 0], ['right', .25], ['left', .25], ['down', .8]].map(([k, n]) => [k, n + bad(put(r0, k), r0)]).sort((a, b) => a[1] - b[1])[0][0]; e.dataset.side = side;
+  const go = (r) => { const q = put(r, side), x = (r.l + r.r) / 2 - q.l, y = (r.t + r.b) / 2 - q.t; e.style.transform = `translate(${Math.round(q.l)}px,${Math.round(q.t)}px)`; e.style.setProperty('--at', `${Math.round(side === 'up' || side === 'down' ? Math.max(22, Math.min(w - 22, x)) : Math.max(20, Math.min(d - 20, y)))}px`); };
+  go(r0); void e.offsetWidth; const q = put(r0, side); if (sign && q.l < sign.right + 12 && q.l + w > sign.left - 12 && q.t < sign.bottom - top + 12) Object.assign(box.querySelector('.place').style, { top: 'auto', bottom: '14px' });   // the sign gives way
+  h.at.forEach((r, i) => { if (i && r) lines.push(setTimeout(() => { if (!e.isConnected) return; e.classList.add('goes'); go(px(r)); }, i * 500)); });
 }
 function roll(v, changed) {
   const q = v.movie, list = reel(); lastView = 'film'; sitter = ''; $('.onair')?.remove(); $('#app').className = ''; mood(s.phase === 'end' ? 'last' : q.night ? 'night' : cs.day > 8 ? 'film2' : 'film'); if (!changed) return;

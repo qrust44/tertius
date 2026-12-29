@@ -165,7 +165,7 @@ def car(x, y, rz=0, c=.35, lights=True, taxi=False, van=False, stripe=None, sign
     for a in ((-1.45, 1.5) if van else (-1.35, 1.35)):
         for s in (-1, 1): parts += [rod((a, s * (w / 2 - .20), .33), (a, s * (w / 2 + .01), .33), .33, .015, n=24), rod((a, s * (w / 2), .33), (a, s * (w / 2 + .025), .33), .18, mat(.5, .3, metal=1), n=18)]
     fx = 2.36 if van else 2.17; bx = -2.31 if van else -2.14
-    for s in (-1, 1): parts += [rod((fx - .06, s * .62, .64), (fx + .02, s * .62, .64), .11, mat(1., emit=12 if lights else .02), n=18), box(bx, s * .68, .62, .04, .22, .13, mat(RED, .3, emit=2.5 if lights else 0))]
+    for s in (-1, 1): parts += [rod((fx - .06, s * .62, .64), (fx + .02, s * .62, .64), .11, mat(1., emit=12) if lights else mat(.10, .2), n=18), box(bx, s * .68, .62, .04, .22, .13, mat(RED, .3, emit=2.5 if lights else 0))]
     for q in (fx + .03, bx - .02): parts.append(box(q, 0, .38, .08, w * .96, .13, mat(.6, .25, metal=1), rz=.12 if dent and q > 0 else 0))
     if stripe is not None: parts += [box(-.4, s * (w / 2 + .006), .95 if van else .55, 3.6, .012, .20 if van else .12, mat(stripe, .4)) for s in (-1, 1)]
     if sign and van: parts += [sign(-.9, s * (w / 2 + .02), 1.22, 0 if s < 0 else math.pi) for s in (-1, 1)]

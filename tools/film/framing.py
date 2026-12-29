@@ -4,7 +4,7 @@ import math
 from kit import bpy, Vector
 import people, life
 CLOSE = dict(
-    lamplighter=(1.2, .02, .03), lampsrow=(1.5, -.05, -.04), crash=(1.15, 0, -.02), standoff=(1.25, 0, -.03), judge=(1.25, 0, 0), leaving=(1.15, .02, -.03, -.08), coat_dario=(1.5, -.02, -.02), coat_milo=(1.5, -.02, -.02), coat_cafe=(1.35, .06, 0), lampout2=(1.2, 0, -.02),
+    lamplighter=(1.1, 0, 0), nofight=(1.15, 0, 0), hearing=(1.1, 0, 0), evidence=(1.1, 0, 0), settled=(1.15, 0, 0), key=(1.1, 0, 0), lampsrow=(1.5, -.05, -.04), crash=(1.05, 0, 0), standoff=(1.25, 0, -.03), judge=(1.1, 0, 0), leaving=(1.15, .02, -.03, -.08), coat_dario=(1.5, -.02, -.02), coat_milo=(1.5, -.02, -.02), coat_cafe=(1.35, .06, 0), lampout2=(1.2, 0, -.02),
     sitting=(1.2, 0, -.02), cafe_shut=(1.5, .10, -.05, .20), mending=(1.15, -.03, .05), dripping=(1.15, .02, 0), crooked=(1.35, -.02, -.03, .06), workshop_empty=(1.25, .02, -.02), workshop_plane=(1.4, -.03, 0), theft=(1.1, 0, 0), disc=(1.6, .24, -.07, -.26), morning_after=(1.5, -.08, -.02),
     calling=(1.35, 0, -.02), milo_night=(1.5, -.08, -.02), studio_dark=(1.25, .02, 0, .14), web_works=(1.1, 0, 0), lampout6=(1.2, 0, -.02), rent=(1.1, 0, 0), tables_half=(1.25, -.14, -.02, .10), tables_full=(1.25, -.03, -.03), tables_street=(1.5, .17, -.07),
     greetings=(1.15, .02, -.03), stepover=(1.5, -.02, -.04), punch=(2.5, 0, -.045), abel_alone=(1.5, -.10, -.04), abel_greeted=(1.6, -.14, -.04), clockback=(1.1, .04, 0), twice=(1.4, .02, -.05), court_libra=(1.35, -.16, -.03), court_candor=(1.35, .16, -.03), lampout9=(1.2, 0, -.02),

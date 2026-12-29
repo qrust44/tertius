@@ -1,5 +1,5 @@
 // Words of the interface. English first, Czech second.
-export const VERSION = '1.10.0';
+export const VERSION = '1.11.0';
 export const T = {
   pcOnly: ['Tertius is played on a computer.', 'Tertius se hraje na počítači.'], pcWhy: ['Send yourself the link and open it there. The arbiter’s desk won’t fit on a small screen.', 'Pošli si odkaz a otevři ho tam. Stůl rozhodce se na malou obrazovku nevejde.'], send: ['Send the link', 'Poslat odkaz'],
   start: ['Pick up the phone', 'Zvednout telefon'], resume: ['Back to the case', 'Zpátky k případu'], resumeEnd: ['What is left of it', 'Co po tobě zůstalo'], music: ['Music', 'Hudba'], sound: ['Sounds', 'Zvuky'], on: ['on', 'zapnutá'], off: ['off', 'vypnutá'], on2: ['on', 'zapnuté'], off2: ['off', 'vypnuté'], cont: ['Continue', 'Pokračovat'], again: ['Start over', 'Začít znovu'],

@@ -5,18 +5,23 @@ const t = (en, cs) => ({ en, cs });
 const l = (at, who, en, cs, x = 0) => ({ at, who, say: t(en, cs), x });
 /** A place or an hour: second of the shot, words. */
 const p = (en, cs, at = .6) => ({ at, place: t(en, cs) });
-/** People without a name have only a colour. The one in the grey coat never gets a name here. */
-export const TINTS = { iris: 'iron', magnus: 'iron', guard: 'iron', driver: 'iron', theo: 'sure', brolly: 'sure', vera: 'sure', her: 'iron', nora: 'sure', dario: 'sure', otis: 'sure', silas: 'dust', landlord: 'iron', him: 'sure', milo: 'bone', rufus: 'bone', abel: 'bone', ada: 'bone', woman: 'bone', child: 'bone', third: 'grey' };
+/** The same colour as the coat they wear in the film (TINT in tools/film/develop.py). People without a name are grey there and have a pale bubble here. The one in the grey coat never gets a name here. */
+export const TINTS = { iris: 'ochre', theo: 'blue', dario: 'green', milo: 'violet', rufus: 'green', abel: 'blue', nora: 'violet', otis: 'ochre', vera: 'blue', ada: 'violet', landlord: 'ochre', magnus: 'iron', guard: 'iron', brolly: 'sure', silas: 'bone', driver: 'bone', her: 'bone', him: 'bone', woman: 'bone', man: 'bone', child: 'bone', third: 'grey' };
 export const NAMED = ['iris', 'magnus', 'theo', 'vera', 'nora', 'dario', 'otis', 'silas', 'milo', 'rufus', 'abel', 'ada'];
 const MORNING = ['Good morning.', 'Dobré ráno.'];
 export const LINES = {
   // day 1
   lamplighter: [p('Third Street, nine in the evening', 'Třetí ulice, devět večer', 1.4)],
   lampsrow: [l(4, 'woman', 'They’re on. Come inside!', 'Už svítí. Pojď domů!', 1)],
-  crash: [p('The car park by the cinema', 'Parkoviště u kina', .4), l(7.6, 'him', 'Where did you come from?', 'Odkud jste se tu vzala?', -1), l(10, 'driver', 'I was going straight on!', 'Já jela rovně!', 1)],
-  standoff: [l(3, 'guard', 'Ironhold. She pays us.', 'Ironhold. Tahle paní platí nás.', -1), l(5.5, 'brolly', 'Sureguard. And he pays us.', 'Sureguard. A tenhle pán zase nás.', 1)],
-  judge: [p('The arbiter’s office', 'Kancelář rozhodce', .3), l(2.7, 'silas', 'Half each. And shake hands.', 'Každý půlku. A podejte si ruce.'), l(5.9, 'him', 'All right.', 'Dobře.', -1)],
-  leaving: [p('A year later, October', 'Po roce, v říjnu', .3), l(3, 'third', 'Good night, Silas.', 'Dobrou noc, pane Silasi.', 1)],
+  crash: [p('The car park by the cinema', 'Parkoviště u kina', .4), l(8.4, 'him', 'Where did you come from?', 'Odkud jste se tu vzala?', 1), l(10.6, 'woman', 'And where are your lights?', 'A kde máte světla?', -1)],
+  standoff: [l(2.8, 'guard', 'Ironhold. She pays us.', 'Ironhold. Tahle paní platí nás.', -1), l(5.4, 'brolly', 'Sureguard. And he pays us.', 'Sureguard. A tenhle pán zase nás.', 1)],
+  nofight: [l(1.2, 'guard', 'Shall we fight over a bumper?', 'Budeme se kvůli nárazníku prát?', -1), l(4.6, 'brolly', 'An arbiter is cheaper.', 'Rozhodce vyjde levněji.', 1), l(7.4, 'guard', 'All right. Let him decide.', 'Tak dobře. Ať to rozsoudí.', -1)],
+  hearing: [p('The arbiter’s office, an hour later', 'Kancelář rozhodce, o hodinu později', .2), l(.7, 'him', 'She came out of nowhere!', 'Vyjela odnikud!', 1), l(3.4, 'woman', 'He was driving without lights!', 'Jel bez světel!', -1), l(6.2, 'him', 'My lights don’t work. How is that my fault?', 'Nefungují mi. Za to snad nemůžu.', 1), l(8.8, 'silas', 'I’ll go and have a look at that car.', 'Tak já se na to auto půjdu podívat.')],
+  evidence: [l(8, 'silas', 'They work. He just didn’t turn them on.', 'Fungují. Jen je nezapnul.', -1)],
+  judge: [l(.8, 'silas', 'You had no lights on. You pay two thirds.', 'Nesvítil jste. Zaplatíte dvě třetiny.'), l(4.8, 'him', 'And if I don’t?', 'A když ne?', 1), l(7.5, 'silas', 'Then people will remember it. Nobody else will make you.', 'Pak si to lidi zapamatují. Nikdo jiný vás nedonutí.')],
+  settled: [l(4.4, 'woman', 'Thank you.', 'Děkuju.', -1), l(6.1, 'him', 'Next time I’ll turn them on.', 'Příště si rozsvítím.', 1)],
+  key: [p('A year later, in October', 'O rok později, v říjnu', .3)],
+  leaving: [l(3, 'third', 'Good night, Silas.', 'Dobrou noc, pane Silasi.', 1)],
   // the nights
   n1_dark: [p('Sunday, half past ten at night', 'Neděle, půl jedenácté večer')],
   n1_ada: [l(1.6, 'ada', 'It’s the fuses. It’s always the fuses.', 'To jsou pojistky. Vždycky jsou to pojistky.', 1), l(5.2, 'ada', 'They’re in the cellar. I don’t go down there.', 'Jsou ve sklepě. Já tam nechodím.', 1)],
@@ -140,7 +145,7 @@ export const LINES = {
   y_paid: [l(3, 'guard', 'It’s nothing. Only a thank-you.', 'Nic to není. Jen poděkování.', 1)],
   y_talk: [l(1, 'him', 'And if I gave you half?', 'A kdybych dal půlku?', -1), l(4, 'her', 'Then we needn’t go up there.', 'Tak nahoru ani nemusíme.', 1)],
   y_tables: [l(1.8, 'nora', 'Move up a little!', 'Posuňte se kousek!', 1)],
-  y_law: [l(1, 'child', 'He started it!', 'On si začal!', -1), l(3.8, 'child', 'One after the other.', 'Jeden po druhém.')],
+  y_law: [l(1, 'child', 'She started it!', 'Ona si začala!', -1), l(3.8, 'child', 'One after the other.', 'Jeden po druhém.')],
   y_names: [l(1.8, 'him', 'Am I on it?', 'Jsem tam?', 1)],
   y_quarrel: [l(1.2, 'him', 'You again!', 'To jste zase vy!', -1), l(4, 'driver', 'Me? You!', 'Já? Vy!', 1)],
   a_sought: [l(1.2, 'him', 'Have you been waiting long?', 'Čekáte dlouho?', 1), l(4, 'woman', 'Since Tuesday.', 'Od úterka.', 1)],

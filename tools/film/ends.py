@@ -178,8 +178,8 @@ def l_ladder():
 @shot(12)
 def l_stairs():
     """Your stairs at night, seen from your door. The lights go out and wet prints appear, one after another."""
-    s = stairs(8, light=22, opened=0); w = mat(.0, .9); F = [ball((-.12, .12)[i % 2], s['step'](i)[0], s['step'](i)[1] + .006, .10, w, (.6, 1.45, .06)) for i in range(13)]; [setattr(o, 'visible_shadow', False) for o in F]; look((.35, -2.8, 1.6), (0, 1.8, 1.5), 28)
-    def up(t): s['land'].data.energy = 22 * (0 if 2.0 < t < 2.3 or 6.1 < t < 6.5 or t > 11 else 1); [setattr(o, 'hide_render', t < 1.2 + i * .74) for i, o in enumerate(F)]
+    s = stairs(8, light=22, opened=0); w = mat(.8, .3, emit=.32); F = [group([ball(0, .05, 0, .085, w, (.72, 1.15, .06)), ball(0, -.115, 0, .055, w, (.85, .85, .08))], (-.15, .15)[i % 2], s['step'](i)[0], s['step'](i)[1] + .012, 0) for i in range(13)]; F = [o for g in F for o in g.children_recursive]; [setattr(o, 'visible_shadow', False) for o in F]; look((.25, -1.9, 2.35), (0, 1.55, 1.05), 27)
+    def up(t): s['land'].data.energy = 22 * (0 if 2.0 < t < 2.3 or 6.1 < t < 6.5 or t > 11 else 1); [setattr(o, 'hide_render', t < 1.2 + i // 2 * .74) for i, o in enumerate(F)]
     return up
 def frost(b):
     """Frosted glass: light from the stairs, and something softer and darker in it that may be only the banister."""

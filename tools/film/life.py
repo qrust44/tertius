@@ -15,12 +15,12 @@ def start(name, secs, loop=0):
     if 'LINES' not in globals(): LINES = json.loads(subprocess.run(['node', '-e', "import('./js/lines.js').then(m=>console.log(JSON.stringify(m.LINES)))"], cwd=ROOT, capture_output=True, text=True).stdout or '{}')
     S.update(words=[dict(at=l['at'], end=min(secs - .3, l['at'] + .5 + .052 * len(l['say']['en'])), who=l['who'], x=l.get('x', 0), man=None) for l in LINES.get(name, []) if 'who' in l], amount=AMOUNT.get(name, 1.), stiff=STIFF.get(name, 1.), loop=loop, last=0., seed=sum(map(ord, name)))
 def cast(people, cam):
-    """Which of the people in the picture says each line: the one with that name, or a man or a woman on the right side of the picture."""
+    """Which of the people in the picture says each line: the one with that name (or the one the shot has named so: p.says), or a man or a woman on the right side of the picture."""
     from people import CH
     inv = cam.matrix_world.inverted()
     people = [p for p in people if not hasattr(p, 'extra')]
     for w in S['words']:
-        c = [p for p in people if p.who == w['who']] or [p for p in people if p.who != 'third' and w['who'] in MEN and (CH[p.who]['g'] > .5) == bool(MEN[w['who']])] or ([p for p in people if p.who != 'third'] if w['who'] in ('child', 'landlord') else [])
+        c = [p for p in people if getattr(p, 'says', p.who) == w['who']] or [p for p in people if p.who != 'third' and w['who'] in MEN and (CH[p.who]['g'] > .5) == bool(MEN[w['who']])] or ([p for p in people if p.who != 'third'] if w['who'] in ('child', 'landlord') else [])
         if c: q = lambda p: (lambda v: v.x / max(.1, -v.z))(inv @ p.root.matrix_world.translation); w['man'] = min(c, key=lambda p: (p.hidden, abs(q(p) - .3 * w['x'])))
 def ease(u): u = min(1, max(0, u)); return u * u * (3 - 2 * u)
 def wave(f, ph=0.):

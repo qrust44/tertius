@@ -169,7 +169,7 @@ export const ROUTINE = {
  *  '@5' and '!@5': a shot about the third for those who have noticed something, and for the others one about the rest of the city instead (tools/film/more.py).
  *  A number is the day it opens, a word is the ending it belongs to. The third is never seen in the face. quiet: the same shot again, without its words. */
 const f = (film, secs, o = {}) => ({ film, secs, ...o }), R = { rain: .5 }, N = { night: true }, W = { rain: .8, night: true };
-export const FILMS = { 1: [f('lamplighter', 9, W), f('lampsrow', 10, W), f('crash', 13, R), f('standoff', 8, R), f('judge', 9), f('leaving', 10, R), f('ringing', 8)],
+export const FILMS = { 1: [f('lamplighter', 9, W), f('lampsrow', 10, W), f('crash', 13, R), f('standoff', 8, R), f('nofight', 10, R), f('hearing', 12), f('evidence', 11, R), f('judge', 13), f('settled', 10), f('key', 10), f('leaving', 10, R), f('ringing', 8)],
   2: [f('coat_dario', 9, { when: 'coatDario' }), f('coat_milo', 9, { when: 'coatMilo' }), f('coat_cafe', 7, { when: 'coatCafe' }), f('lampout2', 8, W), f('sitting', 9, { when: '@3' }), f('post', 8, { when: '!@3' }), f('bump', 12, R)],
   3: [f('cafe_shut', 7, { ...R, when: 'irisShut' }), f('bay_empty', 7, { ...R, when: '!irisShut' }), f('mending', 9, { ...W, when: '@5' }), f('gossip', 9, { when: '!@5' }), f('dripping', 9), f('crooked', 8)],
   4: [f('workshop_empty', 8, { ...R, when: 'rufusBroke' }), f('workshop_plane', 7, { when: '!rufusBroke' }), f('pencils', 8, { when: '@7' }), f('tvnight', 8, { ...N, when: '!@7' }), f('disc', 10, { ...W, when: '@7' }), f('theft', 19, N), f('morning_after', 7)],

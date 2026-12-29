@@ -27,7 +27,7 @@ No framework, no build step, no tracking. The game is saved only in your browser
 The films and the photographs in the paper are rendered in Blender (Cycles) by the scripts in `tools/film` and only the finished pictures are part of the game, on purpose in few and large pixels. To shoot them again: / Filmy a fotky v novinách kreslí Blender (Cycles) skripty v `tools/film`, ve hře jsou jen hotové obrázky, schválně z mála velkých bodů. Nové natočení:
 
 ```bash
-python3 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy numpy pillow scikit-image OpenEXR
+python3 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy numpy pillow scipy scikit-image OpenEXR
 ```
 
 ```bash
@@ -39,12 +39,22 @@ mkdir -p /tmp/tertius-humans && curl -L https://registry.npmjs.org/ara3d-data/-/
 ```
 
 ```bash
-python3 tools/film/develop.py /tmp/raw img/films judge
+/tmp/bl/bin/python tools/film/cast.py judge
+```
+
+```bash
+/tmp/bl/bin/python tools/film/develop.py /tmp/raw img/films judge
+```
+
+```bash
+/tmp/bl/bin/python tools/film/heads.py /tmp/raw
 ```
 
 ```bash
 /tmp/bl/bin/python tools/film/press.py cafe_dario
 ```
+
+`cast.py` writes down who is in the shot and who says what, `heads.py` where their heads are, for the bubbles. / `cast.py` zapíše, kdo je v záběru a kdo co říká, `heads.py` kde má hlavu, kvůli bublinám.
 
 The cellar, the fuse board and the cups of the night games come from `tools/film/stills.py` (`cellar 0 1`, `board`, `things`, `meta`, `maps`, then `join`). / Sklep, rozvaděč a hrnky z nočních her dělá `tools/film/stills.py`.
 
