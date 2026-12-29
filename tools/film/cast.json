@@ -128,7 +128,7 @@
 "twocourts": {"who": ["man", "landlord", "theo"], "say": [0, 1, 2]},
 "u_cake": {"who": ["iris"], "say": [0]},
 "u_ladder": {"who": ["man", "milo", "woman"], "say": [0, 1]},
-"vans3": {"who": ["guard", "guard", "guard", "guard", "guard"], "say": [4]},
+"vans3": {"who": ["guard", "guard", "guard", "guard", "guard"], "say": [0]},
 "waiting": {"who": ["landlord", "woman", "man", "nora", "otis"], "say": [0, 1]},
 "web_works": {"who": ["-", "milo", "iris", "woman"], "say": [2, 3]},
 "wetstep": {"who": [], "say": []},

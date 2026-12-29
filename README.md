@@ -43,6 +43,14 @@ mkdir -p /tmp/tertius-humans && curl -L https://registry.npmjs.org/ara3d-data/-/
 ```
 
 ```bash
+/tmp/bl/bin/python tools/film/floats.py judge
+```
+
+```bash
+/tmp/bl/bin/python tools/film/floats.py --leaps judge
+```
+
+```bash
 /tmp/bl/bin/python tools/film/develop.py /tmp/raw img/films judge
 ```
 
@@ -53,6 +61,8 @@ mkdir -p /tmp/tertius-humans && curl -L https://registry.npmjs.org/ara3d-data/-/
 ```bash
 /tmp/bl/bin/python tools/film/press.py cafe_dario
 ```
+
+`floats.py` finds what hangs in the air, with `--leaps` what appears or jumps in the middle of a shot. / `floats.py` najde, co visí ve vzduchu, s `--leaps` co se uprostřed záběru objeví nebo skočí.
 
 `cast.py` writes down who is in the shot and who says what, `heads.py` where their heads are, for the bubbles. / `cast.py` zapíše, kdo je v záběru a kdo co říká, `heads.py` kde má hlavu, kvůli bublinám.
 

@@ -177,6 +177,14 @@ def tower_sign(x, y, z, rz=0, k=.6):
 def brolly_sign(x, y, z, rz=0, k=.6):
     w = .9; pts = [(math.cos(a) * k * .38, -.012, k * .42 + math.sin(a) * k * .36) for a in np.linspace(0, math.pi, 14)]; return group([box(0, 0, 0, k, .012, k, mat(BROWN, .5, emit=.12)), quad(pts, w), box(0, -.012, k * .12, k * .04, .012, k * .32, w), box(k * .06, -.012, k * .12, k * .14, .012, k * .04, w)], x, y, z, rz)
 def umbrella(c=.06, r=.55): return group([rod((0, 0, .55), (0, 0, .78), r, mat(c, .4), .02, 10), rod((0, 0, -.05), (0, 0, .82), .01, .4)])
+def fall(p, v, q, a=0., turns=(2, 0)):
+    """Something small thrown from p with the speed v, q seconds later: (where, how it is turned). It falls, jumps once, slides a little and stays lying flat on the ground. turns: how often it turns over on the way, whole turns only."""
+    G = 9.8; q = max(0, q); t1 = (v[2] + math.sqrt(v[2] ** 2 + 2 * G * p[2])) / G; up_ = .28 * (G * t1 - v[2]); t2 = 2 * up_ / G; far = min(q, t1) + .45 * min(max(0, q - t1), t2) + .16 * (1 - math.exp(-6 * max(0, q - t1 - t2))) * .45
+    z = p[2] + v[2] * q - G / 2 * q * q if q < t1 else up_ * (q - t1) - G / 2 * (q - t1) ** 2 if q < t1 + t2 else 0; k = min(1, q / (t1 + t2))
+    return (p[0] + v[0] * far, p[1] + v[1] * far, max(0, z) + .003), (math.tau * turns[0] * k, math.tau * turns[1] * k, a + 5 * v[0] * (far if q < t1 + t2 else far))
+def car_door(g, c, side=-1):
+    """The front door of a car(): opens with rotation_euler.z = side * -1.1. Without it nobody gets out of a car, they just stand next to it."""
+    y = side * .862; m = mat(c, .22); hole = box(.28, side * .853, .37, .96, .006, .50, mat(.012, .3)); d = group([box(-.5, 0, .35, 1.0, .035, .54, m), box(-.98, 0, .88, .035, .03, .44, m), box(-.52, 0, 1.30, .95, .03, .03, m), rod((-.04, 0, .88), (-.46, 0, 1.32), .017, m), box(-.86, side * .025, .76, .14, .02, .025, mat(.6, .25, metal=1))], .78, y); d.parent = hole.parent = g; return d
 def suitcase(k=1.): return group([box(0, 0, -.40 * k, .16 * k, .56 * k, .38 * k, mat(.10, .45), bevel=.02), *[box(0, a * k, -.40 * k, .165 * k, .03, .385 * k, .3) for a in (-.17, .17)], tube([(0, -.07, -.02), (0, -.06, .02), (0, .06, .02), (0, .07, -.02)], .011, .05)])
 def crate(k=1.): return group([box(0, 0, 0, .52 * k, .36 * k, .02, .3)] + [box(0, s * .17 * k, .03 + i * .10 * k, .52 * k, .015, .075 * k, .34) for i in range(3) for s in (-1, 1)] + [box(s * .25 * k, 0, .03 + i * .10 * k, .015, .36 * k, .075 * k, .3) for i in range(3) for s in (-1, 1)] + [ball((i % 4 - 1.5) * .11 * k, (i // 4 - 1) * .10 * k, .27 * k, .062 * k, mat(RED if i % 5 == 2 else .4, .4)) for i in range(12)])
 def ladder(L=3.2, w=.42, c=.42): return group([box(s * w / 2, 0, 0, .05, .035, L, mat(c, .6)) for s in (-1, 1)] + [rod((-w / 2, 0, .3 + i * .3), (w / 2, 0, .3 + i * .3), .016, c) for i in range(int((L - .3) / .3) + 1)])
@@ -203,7 +211,7 @@ def ground(x0=-40, x1=40, kerb=0, wet=True, far=-7.4):
     """Road along x. The pavement in front of the houses begins at y = kerb and the houses at kerb + 3."""
     people.PAVE.append((kerb, far)); box((x0 + x1) / 2, (kerb + far) / 2, -.12, x1 - x0, kerb - far, .10, mat(.045, .55, wet=wet, scale=.55, name='road')); box((x0 + x1) / 2, kerb + 1.6, -.1, x1 - x0, 3.2, .22, mat(.11, .5, wet=wet, scale=.9, name='pave', noise=.2)); box((x0 + x1) / 2, kerb + .06, -.1, x1 - x0, .14, .235, mat(.24, .6)); box((x0 + x1) / 2, far - 1.6, -.1, x1 - x0, 3.2, .22, mat(.11, .5, wet=wet, scale=.9, name='pave', noise=.2)); [box(x, kerb + 1.6, .118, .02, 3.1, .004, .04) for x in np.arange(x0, x1, 1.6)]
     dress.road(x0, x1, kerb, int(kerb * 10)); dress.litter(max(x0, -18), min(x1, 30), kerb + .15, kerb + 2.9, 70, int(kerb * 10), .122); dress.litter(max(x0, -18), min(x1, 30), kerb - .9, kerb - .05, 34, 9, -.018)
-def facade(x0, x1, y, floors=3, seed=1, c=.13, shop=None, fh=3.1, base=3.4, lit=.3, face=-1, win=(1.0, 1.55), gap=1.9, skip=(), rooms=(), free=None):
+def facade(x0, x1, y, floors=3, seed=1, c=.13, shop=None, fh=3.1, base=3.4, lit=.3, face=-1, win=(1.0, 1.55), gap=1.9, skip=(), rooms=(), free=None, foot=.12):
     """One house. Its front looks towards -y (face=-1) or +y. shop: a function that fills the ground floor, or None for a plain one with a door."""
     r = random.Random(seed); old = set(bpy.data.objects); w = x1 - x0; n = max(1, int(w / gap)); st = w / n; h = base + floors * fh; m = dress.wallmat(c, r.choice((.15, .35, .6, 1)), seed); r = random.Random(seed); hs = []
     for f in range(floors):
@@ -224,6 +232,7 @@ def facade(x0, x1, y, floors=3, seed=1, c=.13, shop=None, fh=3.1, base=3.4, lit=
     dress.front(x0, x1, y, hs[:floors * n], shop, base, h, seed, free)
     rod((x1 - .12, y - .24, 0), (x1 - .12, y - .24, h), .05, .05)
     g = [o for o in bpy.data.objects if o not in old and o.parent is None]
+    for o in g: o.location.z = foot if abs(o.location.z - .12) < 1e-4 else o.location.z   # what stands in front of the house stands on the ground there
     if face > 0: e = group(g); e.matrix_world = Matrix.Translation((x0 + x1, 2 * y, 0)) @ Matrix.Rotation(math.pi, 4, 'Z')
     return h
 def skyline(y=60, seed=3, x0=-70, x1=70):

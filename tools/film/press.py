@@ -75,9 +75,9 @@ def street_people(): street(); who('nora', -2.7, 1.7, pi / 2 + .5, how='front');
 @photo
 def street_shut(): street(cafe=False, cam=((-2.4, -5.4, 1.6), (-2.6, 1.5, 1.5))); who('man', -3.5, 2.2, .5, how='hip', look=-.3); who('woman', -2.3, 1.7, -pi / 2 - .4, how='front')
 @photo
-def lot_cars(): lot(); lamp(0, -6, 5, 700, .8); car(-2.3, 1.2, 0, .55, False); car(2.3, 1.1, pi + .06, .10, False); look((0, -6.6, 1.6), (0, 1.5, 1.0), 28)
+def lot_cars(): lot(middle=True); lamp(0, -6, 5, 700, .8); car(-2.3, 1.2, 0, .55, False); car(2.3, 1.1, pi + .06, .10, False); look((0, -6.6, 1.6), (0, 1.5, 1.0), 28)
 @photo
-def lot_theo(): lot(); lamp(0, -6, 5, 700, .8); car(2.6, 2.2, pi + .06, .12, False); who('theo', .35, 1.0, pi / 2 + .75, how='pocket', rh=(.10, .42, 1.02), lean=.12, nod=.25); look((0, -5.2, 1.5), (.3, 1.5, 1.05), 30)
+def lot_theo(): lot(middle=True); lamp(0, -6, 5, 700, .8); car(2.6, 2.2, pi + .06, .12, False); who('theo', .35, 1.0, pi / 2 + .75, how='pocket', rh=(.10, .42, 1.02), lean=.12, nod=.25); look((0, -5.2, 1.5), (.3, 1.5, 1.05), 30)
 def kitch():
     room(6.4, 4, 2.8, .34, .14, holes=[(1.9, 2.8, 1.0, 2.2)]); frame(1.9, 2.8, 1.0, 2.2, 4.); lamp(3, 6, 3.4, 300, .2); m = mat(.52, .4); box(-.7, 3.7, 0, 4.6, .6, .9, mat(.10, .5)); box(-.7, 3.62, .9, 4.7, .74, .05, .75); box(-.7, 3.85, 1.55, 4.6, .3, .8, mat(.05, .6)); r = random.Random(3)
     for i in range(7):
@@ -169,7 +169,7 @@ def face(s, a):
 INKS = np.array([(20, 20, 22), (78, 73, 67), (128, 121, 111), (180, 171, 155), (226, 217, 198)], 'uint8')
 def tone(a, who, line):
     """The greys of the print, flat and with the same lines as in the films. There is no red in this paper."""
-    lv, _ = ink.draw(np.repeat(a.max(-1)[..., None], 3, -1), who, line, back=-1., fig=.75); return Image.fromarray(INKS[lv]).quantize(5)
+    lv, _ = ink.draw(np.repeat(a.max(-1)[..., None], 3, -1), who, line, back=-1., fig=.75); return Image.fromarray(INKS[np.clip(np.round(lv), 0, 4).astype(int)]).quantize(5)
 if __name__ == '__main__':
     os.makedirs('img/press', exist_ok=True); bpy = kit.bpy; tmp = f'/tmp/press-{os.getpid()}'
     for n in sys.argv[1:] or P:

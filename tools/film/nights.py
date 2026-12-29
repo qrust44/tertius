@@ -91,15 +91,22 @@ def n1_ada():
     T_, D_ = 13 * .19, 13 * .27; s = stairs(0, light=0, opened=1.25); a = P_('ada', 'dress'); c, l = flame(.5); a.hold(c, 'r', (.04, .14, .02)); sh = shiver(l, .5); lamp(.3, -1.6, 2.3, 34, .3); lamp(-.5, D_ - .7, T_ + 2.2, 1.6, .3); T, D = s['T'], s['D']; look((.05, -1.9, 1.75), (0, D, T + .75), 37)
     def up(t): u = ease(span(t, 0, 1.6)); a.pose(mix(-.05, .02, u), D + mix(1.3, .28, u), pi, z=T, lean=.10 + .06 * u, rh=(.26, .36, 1.22), lh=(-.34, .30, .98) if t < 4.6 else (-.22, .55, 1.0 + .05 * math.sin(t * 6) * (t < 7)), nod=.16, look=.0); sh(t)
     return up
+def my_arm(c):
+    """Whoever looks down the stairs: only the right sleeve and the hand that carries the candle. A candle doesn't come along by itself."""
+    import bmesh, framing; from people import BONES; p = P_('theo', 'shirt', .30); p.hold(c, 'r', (-.01, .085, .015)); c.scale = (.8,) * 3; p.draw(.06, -.74, 0, z=-.45, rh=(.25, .52, 1.20), lh=(-.25, 0, .86)); arm = [i for i, b in enumerate(BONES) if b.endswith('.R') and any(w in b for w in ('arm', 'wrist', 'hand', 'finger', 'metacarpal'))]
+    for q, o in p.obs:
+        keep = q.w[:, arm].sum(1) > .6; m = bmesh.new(); m.from_mesh(o.data); m.verts.ensure_lookup_table(); bmesh.ops.delete(m, geom=[v for v in m.verts if not keep[v.index]], context='VERTS'); m.to_mesh(o.data); m.free()
+    if p.skirt: p.skirt.hide_render = True
+    p.root.location += Vector((-.05, .20, -.50)); framing.ALL.remove(p); return p
 @shot(8, spp=8)
 def n1_down():
     """Down the cellar steps. The candle is ours; the two lights at the bottom are not."""
     n = 9; h, d = .21, .28; w = wallmat(.24, .6, 4, 1.0, .9)
     for i in range(n): box(0, i * d, -(i + 1) * h - .5, 1.5, d, .5, WOOD(.26) if i != 2 else WOOD(.38), ry=.03 if i == 2 else 0); box(0, i * d + d / 2, -(i + 1) * h - .02, 1.5, .03, .022, .5)
     Z = -n * h; box(0, 5, Z - .1, 6, 5.4, .1, mat(.16, .45, noise=.4, scale=2)); [box(q * .86, 1.1, Z - .5, .2, 3.6, 5.5, w) for q in (-1, 1)]; wall(-3, 3, Z, Z + 2.4, 5.6, w); [box(q * 1.9, 3.0, Z, 2.0, .2, 2.4, w) for q in (-1, 1)]; box(0, 2.4, Z + 2.15, 1.6, .16, .16, WOOD(.14)); put(boxes(3), -.55, 5.0, Z, .1); put(sack(.36), .45, 5.0, Z); g = put(cat(.05), .42, 4.72, Z + .02, pi); g.scale = (2.3,) * 3
-    rod((.70, -.3, .72), (.70, n * d, .72 + Z), .026, .5); eyes = [o for o in g.children if o.name.startswith('ball')][-2:]; [o.data.materials.clear() or o.data.materials.append(mat(1., emit=5)) for o in eyes]; [setattr(o, 'scale', (1.5,) * 3) for o in eyes]; c, l = flame(7, .17); c.location = (.34, .45, .52); sh = shiver(l, 7); look((0, -.75, 1.15), (0.02, 2.6, -1.0), 30); lamp(-.2, 3.4, Z + 1.9, 13, .3)
+    rod((.70, -.3, .72), (.70, n * d, .72 + Z), .026, .5); eyes = [o for o in g.children if o.name.startswith('ball')][-2:]; [o.data.materials.clear() or o.data.materials.append(mat(1., emit=5)) for o in eyes]; [setattr(o, 'scale', (1.5,) * 3) for o in eyes]; c, l = flame(5, .11); arm_ = my_arm(c).root; z0 = arm_.location.z; sh = shiver(l, 4); look((0, -.75, 1.15), (0.02, 2.6, -1.0), 30); lamp(-.2, 3.4, Z + 1.9, 13, .3)
     def up(t):
-        sh(t); on = t > 2.4 and not 4.4 < t < 4.6 and not 6.6 < t < 6.8
+        arm_.location.z = z0 + .007 * math.sin(t * 1.7); sh(t); on = t > 2.4 and not 4.4 < t < 4.6 and not 6.6 < t < 6.8
         for e in eyes: e.hide_render = not on
     return up
 @shot(7.5, spp=8)
@@ -144,7 +151,7 @@ def parlour(order, night=True):
     s = cafe(night=night, counter=False, tvset=True, wall_tv=False, lampon=False); 
     for o in [o for o in bpy.data.objects if o.parent is None and o.type == 'EMPTY' and o.children and abs(o.location.y - 3.3) < .5 and abs(o.location.x) < 2.4]: [setattr(c, 'hide_render', True) for c in o.children_recursive]; o.hide_render = True
     for o in list(bpy.data.objects):   # what stood on the two old tables
-        if o.parent is None and .70 < o.location.z < .80 and o.location.y < 4: o.hide_render = True; [setattr(c, 'hide_render', True) for c in o.children_recursive]
+        if o.parent is None and (.70 < o.location.z < .80 or o.name.startswith('tube') and abs(o.location.z - .82) < 1e-4) and o.location.y < 4: o.hide_render = True; [setattr(c, 'hide_render', True) for c in o.children_recursive]
     for x, r in ((-1.76, .50), (.10, .40), (1.85, .50)): round_table(x, 2.05, r, .74, .20); put(candle_glass(), x, 2.22, .74)
     s['l'] = [bulb(x, 2.35, 2.12, 17, .78) for x in (-1.76, .10, 1.85)]; P = {}
     for i, n in enumerate(order): coat, tone = GUESTS[n]; chair(SEATS[i], 2.72, pi); P[n] = P_(n, coat, tone, mood='smile' if n in ('abel', 'nora') else 'calm', wide=.86 if n == 'nora' else 1.)
@@ -183,7 +190,7 @@ def mesh_cloth():
 @shot(11, spp=6)
 def n2_book():
     """A table that rocks, a book of debts, and what the book is really good for."""
-    s = cafe(night=True, counter=True, lampon=True, tvset=True); [setattr(c, 'hide_render', True) for o in bpy.data.objects if o.parent is None and .70 < o.location.z < .80 and o.location.y < 4 for c in (o, *o.children_recursive)]
+    s = cafe(night=True, counter=True, lampon=True, tvset=True); [setattr(c, 'hide_render', True) for o in bpy.data.objects if o.parent is None and (.70 < o.location.z < .80 or o.name.startswith('tube') and abs(o.location.z - .82) < 1e-4) and o.location.y < 4 for c in (o, *o.children_recursive)]
     for o in [o for o in bpy.data.objects if o.parent is None and o.type == 'EMPTY' and o.children and abs(o.location.y - 3.3) < .5 and abs(o.location.x) < 1.5]: [setattr(c, 'hide_render', True) for c in o.children_recursive]
     T = group([box(0, 0, .70, 1.0, .62, .045, WOOD(.34)), *[box(a * .43, b * .25, .02 if (a, b) == (1, -1) else 0, .055, .055, .70, WOOD(.26)) for a in (-1, 1) for b in (-1, 1)], put(cup(), -.15, 0, .745), put(cup(), .22, .10, .745)], 0, 2.0); chair(-.95, 2.05, -pi / 2); o = P_('otis', 'jacket', .20, mood='smile'); w = P_('iris', 'apron', .30, wide=.86)
     bk = group([box(0, 0, 0, .20, .27, .05, mat(RED, .6)), box(.004, 0, .008, .19, .26, .034, .8)]); lamp(.4, -.6, 1.5, 24, .3); look((.15, -2.05, 1.18), (.05, 2.2, .82), 29)

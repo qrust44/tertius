@@ -104,9 +104,9 @@ def paperpile(x, y, n, seed=1): r = random.Random(seed); return [box(x + r.unifo
 @shot(8)
 def papers3():
     """Newspapers in front of flat 3. The light over the door flickers. One more falls on the pile."""
-    s = corridor(50); paperpile(-1.475, 1.62, 6); q = P_('guard', 'coat', .10); f = box(0, 0, 0, .36, .27, .03, .8); cam = dolly((1.0, -2.6, 1.4), (-.4, -1.5, 1.1), (-.9, 2, 1.05), (-1.4, 2, .75), 8, 30)
+    s = corridor(50); paperpile(-1.475, 1.62, 6); q = P_('guard', 'coat', .10); f = box(0, 0, 0, .36, .27, .03, .8); g = box(0, 0, 0, .27, .36, .03, .8); q.hold(g, 'r', (0, .10, .0)); cam = dolly((1.0, -2.6, 1.4), (-.4, -1.5, 1.1), (-.9, 2, 1.05), (-1.4, 2, .75), 8, 30)
     def up(t):
-        k = 0 if (2.0 < t < 2.12 or 2.3 < t < 2.4 or 6.4 < t < 6.7) else 1; s['l'].data.energy = 50 * k + 1; u = min(1, max(0, t - 2.9) / .55); f.location = (mix(-.1, -1.45, u), mix(.9, 1.6, u), mix(1.0, .20, u * u)); f.rotation_euler = (0, 2.2 * u * (1 - u), .3 + 3 * (1 - u)); f.hide_render = t < 2.9; q.walk(1.9 - t * 1.0, .75, -pi / 2, t * 1.7, rh=(.2, .42, 1.05) if t < 3 else None) if t < 2.6 else q.walk(-.7 - (t - 2.6) * .9, .75, -pi / 2, t * 1.7); cam(t)
+        k = 0 if (2.0 < t < 2.12 or 2.3 < t < 2.4 or 6.4 < t < 6.7) else 1; s['l'].data.energy = 50 * k + 1; u = min(1, max(0, t - 2.9) / .42); f.location = (mix(-1.36, -1.45, u), mix(1.22, 1.6, u), mix(1.02, .20, u * u)); f.rotation_euler = (0, .9 * u * (1 - u), .3 + .9 * (1 - u)); f.hide_render = t < 2.9; g.hide_render = t >= 2.9; toss = ease(span(t, 2.55, 2.9)); x = 1.9 - t if t < 2.6 else -.7 - (t - 2.6) * .9; q.walk(x, .75, -pi / 2, t * 1.7, rh=mix((.2, .42, 1.05), (.44, .30, 1.03), toss) if t < 2.9 else mix((.44, .30, 1.03), (.26, .05, .88), ease(span(t, 2.95, 3.5))) if t < 3.5 else None); cam(t)   # he drops it out of his hand as he passes
     return up
 @shot(8)
 def neglected():
@@ -174,7 +174,7 @@ def vans3():
     s = third_street(lit=(1,), cafe=False); A = car(-16, -2.2, 0, .10, False, van=True, stripe=RED, sign=tower_sign); B = car(-23, -2.2, 0, .10, False, van=True, stripe=RED, sign=tower_sign); G = [P_('guard', 'coat', .04, pin=RED) for _ in range(5)]; lamp(-2, -6, 5, 160, .5); look((1.4, -7.4, 2.0), (-.2, 1, 1.6), 27)
     def up(t):
         u = ease(span(t, 0, 3)); A.location.x = -16 + 14.6 * u; B.location.x = -23 + 15.2 * u
-        for i, g in enumerate(G): h = span(t, 3.4 + i * .5, 6.4 + i * .5); g.hide(h <= 0); h > 0 and g.walk(1.4 + 5.4 * h, -.9 + 2.4 * h ** .5, pi / 2 - .3 * (1 - h), t * 2.4 + i, lean=.12, rh=(.24, .30, 1.05))
+        for i, g in enumerate(G): h = span(t, 3.1 + i * .5, 6.5 + i * .5); g.hide(h <= 0); h > 0 and g.walk(-.7 + 7.5 * h, -.95 + 2.4 * max(0, h - .22) ** .6, pi / 2 - .3 * (1 - h), t * 2.4 + i, lean=.12, rh=(.24, .30, 1.05))
     return up
 @shot(10)
 def wrongdoor():
@@ -196,7 +196,7 @@ def ironhold(on=True, n=0):
     ground(-20, 20); facade(-7, 7, 3.2, 3, 81, shop=1, lit=.05 if not on else .5, c=.08); shopwin(-6.65, 6.65, 3.2, None, light=130 if on else 0); box(0, 2.95, 2.75, 13.2, .1, .55, mat(.03)); text('IRONHOLD', .3, 2.88, 3.02, .46, mat(RED if on else .05, emit=6 if on else 0)); tower_sign(-2.1, 2.88, 2.8, k=.44); facade(7.2, 16, 3.2, 2, 82, lit=.1); facade(-16, -7.2, 3.2, 2, 83, lit=.1); Lamp(-5.5, .6, watts=200); iron_things(on); box(0, 4.4, .12, 3.4, .6, .95, mat(.12, .3))
 @shot(7)
 def iron_dark():
-    ironhold(False); g = P_('guard', 'coat', .06, pin=RED); [box(x, 2.99, 1.0 + z, .5, .01, .35, .8, ry=r) for x, z, r in ((-1.6, .3, .05), (.4, .5, -.04), (2.2, .25, .08))]; lamp(1, -3, 4, 120, .5); look((.6, -5.4, 1.5), (.2, 3, 1.8), 27); return lambda t: g.pose(1.2, 1.4, pi, look=.7 * math.sin(t * .8), lh=(-.27, .02, .85))
+    ironhold(False); g = P_('guard', 'coat', .06, pin=RED); [box(x, 3.02, .55, .07, .05, 2.2, .20) for x in (-3.6, -1.6, .4, 2.2, 4.2)]; [box(x, 2.99, 1.0 + z, .5, .01, .35, .8, ry=r) for x, z, r in ((-1.6, .3, .05), (.4, .5, -.04), (2.2, .25, .08))]; lamp(1, -3, 4, 120, .5); look((.6, -5.4, 1.5), (.2, 3, 1.8), 27); return lambda t: g.pose(1.2, 1.4, pi, look=.7 * math.sin(t * .8), lh=(-.27, .02, .85))
 @shot(7)
 def iron_lit():
     ironhold(True); P = [P_(w, 'coat', c, wide=q) for w, c, q in (('man', .1, 1), ('woman', .3, .86), ('nora', .15, .86), ('theo', .1, 1), ('landlord', .1, 1.1))]; g = P_('guard', 'coat', .05, pin=RED); look((.6, -5.4, 1.5), (.2, 3, 1.8), 27)

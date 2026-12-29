@@ -37,7 +37,7 @@ export const LINES = {
   coat_cafe: [l(1.4, 'iris', 'Then let it hang here.', 'Tak ať tu visí.', 1)],
   lampout2: [p('Monday, before dawn', 'Pondělí před svítáním')],
   sitting: [p('Your stairs', 'Tvoje schody'), l(3.6, 'third', ...MORNING)],
-  bump: [p('The car park by the cinema, eight o’clock', 'Parkoviště u kina, osm ráno'), l(9.1, 'iris', 'That’s my car!', 'To je moje auto!', -1), l(10.5, 'theo', 'I didn’t see it there.', 'Já ho neviděl.', 1)],
+  bump: [p('The car park by the cinema, eight o’clock', 'Parkoviště u kina, osm ráno'), l(9.3, 'iris', 'That’s my car!', 'To je moje auto!', -1), l(10.65, 'theo', 'I didn’t see it there.', 'Já ho neviděl.', 1)],
   // day 3
   cafe_shut: [l(2, 'iris', 'No car, no flour.', 'Bez auta není mouka.', 1)],
   mending: [l(1.6, 'woman', 'It’s flickering again.', 'Už to zase bliká.', 1), l(4.8, 'him', 'Somebody will see to it.', 'Někdo to spraví.', 1)],
@@ -91,7 +91,7 @@ export const LINES = {
   // day 12
   stump: [l(1.8, 'abel', 'It had this year’s buds on already.', 'Už měla pupeny na jaro.', 1)],
   tree_stands: [l(1.8, 'iris', 'See? It’s standing.', 'Vidíte? Stojí.', -1)],
-  vans3: [p('Thursday, three in the morning', 'Čtvrtek, tři ráno', .1), l(3.4, 'guard', 'Number three. Quietly.', 'Trojka. Potichu.', 1)],
+  vans3: [p('Thursday, three in the morning', 'Čtvrtek, tři ráno', .1), l(3.9, 'guard', 'Number three. Quietly.', 'Trojka. Potichu.', 1)],
   wrongdoor: [l(.8, 'guard', 'Is this the one?', 'Je to tady?', -1), l(3, 'guard', 'It says three.', 'Je tu trojka.', 1), l(5.7, 'guard', 'Ironhold! On the floor!', 'Ironhold! Na zem!', -1)],
   glimpse: [l(2.4, 'guard', 'There’s nobody here.', 'Nikdo tu není.'), l(5.4, 'guard', 'Then it’s next door.', 'Tak to bude vedle.')],
   // day 13

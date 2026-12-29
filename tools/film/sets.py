@@ -52,7 +52,7 @@ def office(night=True, lampon=True, tidy=True, desk=True, back=4.6):
     s['phone'], s['hs'] = phone(.62, 1.5, .80, .35); s['candle'] = candle(.28, 1.75, .80, .16, 4 if lampon else 0)
     rod((-.8, 1.72, .80), (-.8, 1.72, .83), .09, .1); rod((-.8, 1.72, .8), (-.8, 1.72, 1.15), .012, .4); rod((-.8, 1.66, 1.12), (-.8, 1.66, 1.26), .17, mat(.05, .3), .07); s['lamp'] = lamp(-.8, 1.62, 1.12, 26 if lampon else 0, .05); s['bulb'] = ball(-.8, 1.64, 1.13, .035, mat(1., emit=12 if lampon else .01)); s['bulb'].visible_shadow = False
     return s
-def desk_chair(x=0, y=2.45, rz=pi): return group([box(0, 0, .44, .52, .50, .07, mat(.05, .35)), box(0, -.24, .52, .50, .07, .62, mat(.05, .35)), rod((0, 0, .06), (0, 0, .44), .035, .3), *[rod((0, 0, .08), (.28 * math.cos(a), .28 * math.sin(a), .04), .02, .2) for a in np.linspace(0, 2 * pi, 6)[:5]], *[box(q * .28, 0, .66, .05, .34, .03, .1) for q in (-1, 1)]], x, y, 0, rz)
+def desk_chair(x=0, y=2.45, rz=pi): return group([box(0, 0, .44, .52, .50, .07, mat(.05, .35)), box(0, -.24, .52, .50, .07, .62, mat(.05, .35)), rod((0, 0, .06), (0, 0, .44), .035, .3), *[rod((0, 0, .08), (.28 * math.cos(a), .28 * math.sin(a), .04), .02, .2) for a in np.linspace(0, 2 * pi, 6)[:5]], *[box(q * .28, 0, .66, .05, .34, .03, .1) for q in (-1, 1)], *[box(q * .27, .02, .46, .025, .04, .21, .1) for q in (-1, 1)]], x, y, 0, rz)
 def stairs(top=60, night=False, light=22, opened=.35, plate=True):
     """Thirteen steps up to your door. The first step is at y=0, z rises .19 a step, depth .27."""
     n = 13; h, d = .19, .27; w = wallmat(.24, .05, 2, .1, 1)
@@ -92,7 +92,7 @@ def bar_set():
     text('BAR', -2.4, 4.85, 2.1, .7, mat(RED, emit=7)); lamp(-2.4, 4.3, 2.1, 25, .3, c=(1, .25, .25)); [bulb(x, 3.3, 2.1, 26, .9) for x in (.1, 1.7, 3.2)]; [group([rod((0, 0, 0), (0, 0, .72), .03, .3), rod((0, 0, .70), (0, 0, .76), .17, mat(RED, .4)), rod((0, 0, 0), (0, 0, .03), .18, .2)], x, 2.85) for x in (-.4, .6, 1.6, 2.6)]
 def yard(cut=False, sway=0):
     """Behind the cafe: a cherry tree against the wall of Theo's house."""
-    box(0, 4, -.1, 22, 16, .1, mat(.10, .6, wet=True, scale=.8)); yard_things(); facade(-9, .4, 7.4, 3, 71, lit=.25, c=.14); facade(1.0, 9, 6.2, 3, 72, lit=0, c=.17, skip=(0,)); old = set(bpy.data.objects); r = random.Random(5)
+    box(0, 4, -.1, 22, 16, .1, mat(.10, .6, wet=True, scale=.8)); yard_things(); facade(-9, .4, 7.4, 3, 71, lit=.25, c=.14, foot=0); facade(1.0, 9, 6.2, 3, 72, lit=0, c=.17, skip=(0,), foot=0); old = set(bpy.data.objects); r = random.Random(5)
     if cut: rod((-.6, 4, 0), (-.6, 4, .42), .34, mat(.10, .9), .30, 20); rod((-.6, 4, .42), (-.6, 4, .425), .29, .6, n=20); return None, None
     def grow(p, d, L, rad, n):
         q = p + d * L; rod(p, q, rad, mat(.045, .9), rad * .72, 8); out = []

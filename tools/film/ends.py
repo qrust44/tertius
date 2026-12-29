@@ -51,7 +51,7 @@ def lamps_few(): return lamps_after(5)
 @shot(8)
 def lamps_iron():
     def ex(L):
-        [tower_sign(1.5 + 6.2 * i + 2.4 + 0, .40, 2.0, k=.6) for i in range(4)]; [tower_sign(1.5 + 6.2 * i, -8.1, 2.0, rz=-pi / 2 * 0, k=.6) for i in range(4)]; g = [P_('guard', 'coat', .05, pin=RED) for _ in range(2)]; return lambda t: [p.walk(2 + t * .9 + i * .3, -.8 - i * .8, pi / 2, t * 1.7) for i, p in enumerate(g)]
+        [tower_sign(1.5 + 6.2 * i + 2.4 + 0, .50, 2.0, k=.6) for i in range(4)]; [tower_sign(1.5 + 6.2 * i, -8.0, 2.0, rz=-pi / 2 * 0, k=.6) for i in range(4)]; g = [P_('guard', 'coat', .05, pin=RED) for _ in range(2)]; return lambda t: [p.walk(2 + t * .9 + i * .3, -.8 - i * .8, pi / 2, t * 1.7) for i, p in enumerate(g)]
     return lamps_after([0, 1, 4, 5, 8, 9, 12, 13], ex=ex)
 @shot(8)
 def lamps_own():
@@ -110,7 +110,7 @@ def y_gone():
     s = third_street(lit=(1,), cafe=False, glow=.03, shut='shop'); [box(x, 3.0, .7 + i * .5, 2.6, .05, .26, .35, ry=(-1) ** i * .04) for x in (-12.4, -7.0, -4.2) for i in range(4)]; lamp(-6, -6, 5, 260, 1.); d, legs, tail = dog(); look((-5.6, -5.8, 1.5), (-5.8, 2, 1.7), 27); return lambda t: (setattr(d, 'location', (-9.4 + t * .9, 1.2, .12)), setattr(d, 'rotation_euler', (0, 0, -pi / 2)), [setattr(l, 'rotation_euler', (.5 * math.sin(t * 9 + i * 2.3), 0, 0)) for i, l in enumerate(legs)])
 @shot(8)
 def y_quarrel():
-    lot(); car(-3.2, 1.2, 0, .3); car(1.3, 1.0, pi - .1, .1); m, w = P_('landlord', 'jacket', .10, mood='angry', wide=1.1), P_('nora', 'coat', .42, mood='angry', wide=.86); look((-.6, -6.2, 1.6), (-.6, 1.5, 1.2), 28); return lambda t: (m.pose(-1.55, -.6, pi / 2, **row(t, [(.9, 2.2), (5.6, 7)], 1, 1.3)), w.pose(-.35, -.6, -pi / 2, **row(t, [(2.4, 3.4), (3.9, 5.6)], -1, 1.2)))
+    lot(middle=True); car(-3.2, 1.2, 0, .3); car(1.3, 1.0, pi - .1, .1); m, w = P_('landlord', 'jacket', .10, mood='angry', wide=1.1), P_('nora', 'coat', .42, mood='angry', wide=.86); look((-.6, -6.2, 1.6), (-.6, 1.5, 1.2), 28); return lambda t: (m.pose(-1.55, -.6, pi / 2, **row(t, [(.9, 2.2), (5.6, 7)], 1, 1.3)), w.pose(-.35, -.6, -pi / 2, **row(t, [(2.4, 3.4), (3.9, 5.6)], -1, 1.2)))
 # who holds the power, a year later
 @shot(8)
 def y_tax():
@@ -118,7 +118,7 @@ def y_tax():
     s = evening(cafe=False); g, q = P_('guard', 'coat', .05, pin=RED), P_('guard', 'coat', .05, pin=RED); p = P_('iris', 'apron', .35, mood='away', wide=.86); tower_sign(.32, 2.93, 1.3, k=.3); m = box(0, 0, 0, .16, .08, .02, .85); p.hold(m, 'r', (0, .05, 0)); look((-1.0, -2.6, 1.5), (-.3, 2.4, 1.35), 30); return lambda t: (p.pose(-.1, 2.45, pi + .35, z=.12, rh=mix((.25, .1, .9), (.10, .50, 1.12), ease(span(t, 1.5, 2.6))), nod=.35), g.pose(.62, 1.75, -.85, lh=(-.02, .46, 1.10), rh=(.27, .05, .85), nod=.1), q.pose(-1.05, 1.75, .85, rh=(.02, .46, 1.10), lh=(-.27, .05, .85), nod=.1))
 @shot(8)
 def y_boycott():
-    ironhold(False); [box(x, 2.99, .8, 2.4, .03, 1.2, .3) for x in (-3.6, -1, 1.6)]; P = [P_(w, 'coat', c, wide=q) for w, c, q in (('man', .1, 1), ('woman', .3, .86), ('theo', .15, 1))]; lamp(1, -4, 4, 150, .5); look((.2, -5.4, 1.5), (.0, 3, 1.8), 27); return lambda t: [p.walk((-5 + t * 1.0, 5 - t * .9, -7.5 + t * 1.05)[i], 1.4 - .3 * i, (1, -1, 1)[i] * pi / 2, t * 1.8) for i, p in enumerate(P)]
+    ironhold(False); [box(x, 3.03, .55, .07, .05, 2.2, .20) for x in (-4.7, -2.3, .3, 2.7, 4.6)]; [box(x, 2.99, .8, 2.4, .03, 1.2, .3) for x in (-3.6, -1, 1.6)]; P = [P_(w, 'coat', c, wide=q) for w, c, q in (('man', .1, 1), ('woman', .3, .86), ('theo', .15, 1))]; lamp(1, -4, 4, 150, .5); look((.2, -5.4, 1.5), (.0, 3, 1.8), 27); return lambda t: [p.walk((-5 + t * 1.0, 5 - t * .9, -7.5 + t * 1.05)[i], 1.4 - .3 * i, (1, -1, 1)[i] * pi / 2, t * 1.8) for i, p in enumerate(P)]
 @shot(8)
 def y_bell():
     """The agency rings at a door like anybody else, cap in hand, and waits."""
@@ -143,7 +143,7 @@ def a_house():
     s = evening(); v = car(3.4, -1.7, pi, .5, False, van=True); [box(.9 + (i % 3) * .6, 1.7 + .5 * (i // 3 % 2), .12 + .42 * (i // 3 % 2) * 0, .52, .45, .42, .4) for i in range(5)]; P = [P_('man', 'shirt', .3), P_('milo', 'shirt', .2)]; B = [box(0, 0, 0, .5, .4, .4, .42) for _ in P]; [p.hold(b, 'm', (0, .2, -.08)) for p, b in zip(P, B)]; look((.6, -5.4, 1.6), (.8, 2, 1.8), 27); return lambda t: [p.walk(2.6 - i * 1.2 - t * .28, 1.3, -pi / 2, t * 1.4 + i * .5, lh=(-.24, .36, 1.05), rh=(.24, .36, 1.05)) for i, p in enumerate(P)]
 @shot(8)
 def a_broke():
-    s = third_street(lit=(1,), you=False, cafe=True); c = suitcase(); c.location = (-.95, 1.8, .92); sg = box(1.0, 2.96, 1.0, .5, .02, .34, .9); text('TO LET', 1.0, 2.94, 1.17, .13, .03); look((.5, -4.6, 1.5), (.2, 2, 1.8), 28); return lambda t: None
+    s = third_street(lit=(1,), you=False, cafe=True); c = suitcase(); c.location = (-.95, 1.8, .52); sg = box(1.0, 2.96, 1.0, .5, .02, .34, .9); text('TO LET', 1.0, 2.94, 1.17, .13, .03); look((.5, -4.6, 1.5), (.2, 2, 1.45), 28); return lambda t: None
 @shot(8)
 def a_empty():
     s = third_street(lit=(1,)); P = [P_('man', 'coat', .1), P_('woman', 'coat', .3, wide=.86)]; look((.8, -6.0, 1.6), (.6, 2, 2.3), 27); return lambda t: [p.walk((-4.4 + t * 1.0, 6 - t * .95)[i], 1.0 + .4 * i, (1, -1)[i] * pi / 2, t * 1.8) for i, p in enumerate(P)]
@@ -167,7 +167,7 @@ def a_open():
 # the last night
 @shot(8)
 def l_clock():
-    s = office(lampon=False); lamp(1.2, -.6, 2.4, 6, .3); clock(.62, 4.05, 1.72, .30, (2, 9)); lamp(.3, 3.2, 2.4, 14, .1, 'SPOT', (.62, 4.1, 1.7), spot=.7); cam = dolly((.1, .8, 1.6), (.5, 2.5, 1.68), (.6, 4, 1.65), (.62, 4, 1.71), 8, 34); return lambda t: (set_clock(2, 9 + (1 if t > 4 else 0)), cam(t))
+    s = office(lampon=False); lamp(1.2, -.6, 2.4, 6, .3); clock(.62, 4.12, 1.72, .30, (2, 9)); lamp(.3, 3.2, 2.4, 14, .1, 'SPOT', (.62, 4.1, 1.7), spot=.7); cam = dolly((.1, .8, 1.6), (.5, 2.5, 1.68), (.6, 4, 1.65), (.62, 4, 1.71), 8, 34); return lambda t: (set_clock(2, 9 + (1 if t > 4 else 0)), cam(t))
 @shot(10)
 def l_on():
     """The lamp under your window, dark for a year. It lights itself."""
